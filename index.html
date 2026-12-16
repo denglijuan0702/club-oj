@@ -48,7 +48,7 @@
   .tag-TLE { background: #e67e22; } .tag-RE { background: #c0392b; } .tag-Pending { background: #7f8c8d; }
   .tag-Judging { background: #3498db; }
   .unread-dot { display: inline-block; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
-  .problem-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+  .problem-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; gap: 10px; }
   .problem-item:last-child { border-bottom: none; }
   .problem-link { color: #2a5298; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; }
   .problem-link:hover { text-decoration: underline; color: #1e3c72; }
@@ -68,7 +68,7 @@
   .reply-item .time { font-size: 12px; color: #aaa; margin-left: 8px; }
   .hidden { display: none !important; }
   .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
-  .modal { background: #fff; border-radius: 10px; padding: 24px; width: 92%; max-width: 720px; max-height: 90vh; overflow-y: auto; }
+  .modal { background: #fff; border-radius: 10px; padding: 24px; width: 92%; max-width: 760px; max-height: 90vh; overflow-y: auto; }
   .modal h3 { margin-bottom: 14px; }
   .section-title { font-size: 15px; font-weight: 600; margin: 14px 0 8px; color: #1e3c72; }
   .backend-bar { background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -109,6 +109,37 @@
   .param-table td { padding: 7px 6px; font-size: 13px; border-bottom: 1px solid #f0f0f0; }
   .param-table td:first-child { color: #888; width: 82px; }
   .param-table td:last-child { font-weight: 600; color: #333; }
+
+  /* ===== 新增：题目分类 / 题单卡片 / 搜索样式 ===== */
+  .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .search-row input { flex: 1; max-width: 340px; margin: 0; }
+  .topic-banner { background: linear-gradient(135deg, #f8fafc, #eef3fa); border: 1px solid #e2eaf4; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .topic-banner h2 { font-size: 18px; color: #1e3c72; margin-bottom: 4px; }
+  .topic-banner p { font-size: 13px; color: #667; }
+  .topic-banner .meta { font-size: 13px; color: #667; }
+  .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cat-tab { background: #fff; border: 1px solid #e0e6ef; color: #445; padding: 7px 14px; border-radius: 18px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; transition: all .15s; }
+  .cat-tab:hover { border-color: #2a5298; color: #1e3c72; }
+  .cat-tab.active { background: #fff5e6; border-color: #e6b87a; color: #9a5b00; font-weight: 600; }
+  .cat-tab .cnt { font-size: 12px; color: #889; background: rgba(0,0,0,.05); padding: 1px 6px; border-radius: 10px; }
+  .cat-tab.active .cnt { background: rgba(230,184,122,.25); color: #9a5b00; }
+  .sub-header { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 12px; flex-wrap: wrap; gap: 8px; }
+  .sub-header .title { font-size: 16px; font-weight: 700; color: #1e3c72; display: flex; align-items: center; gap: 8px; }
+  .sub-header .desc { font-size: 12px; color: #889; margin-top: 4px; }
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .topic-card { background: #fff; border: 1px solid #e6ecf4; border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all .18s; display: flex; flex-direction: column; justify-content: space-between; min-height: 138px; }
+  .topic-card:hover { border-color: #2a5298; box-shadow: 0 4px 14px rgba(42,82,152,.12); transform: translateY(-1px); }
+  .topic-card.active { border-color: #2a5298; background: #f5f9ff; box-shadow: 0 3px 10px rgba(42,82,152,.15); }
+  .topic-card .order { font-size: 12px; color: #889; margin-bottom: 6px; }
+  .topic-card .name { font-size: 17px; font-weight: 700; color: #1e3c72; margin-bottom: 14px; }
+  .topic-card .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: #667; margin-bottom: 6px; }
+  .topic-card .progress-bar { height: 6px; background: #edf1f7; border-radius: 4px; overflow: hidden; }
+  .topic-card .progress-fill { height: 100%; background: #d99b4e; border-radius: 4px; }
+  .topic-card .status-text { color: #9a5b00; }
+  .filter-chip { display: inline-flex; align-items: center; gap: 6px; background: #eef3fc; color: #1e3c72; padding: 4px 10px; border-radius: 14px; font-size: 12px; margin-left: 8px; cursor: pointer; }
+  .filter-chip:hover { background: #dce8fa; }
+  .cat-badge { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 11px; background: #eef3fc; color: #2a5298; margin-left: 6px; }
+  .topic-badge { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 11px; background: #fff5e6; color: #9a5b00; margin-left: 6px; }
   @media (max-width: 700px) {
     header nav button { padding: 6px 8px; font-size: 12px; }
     header .logo { font-size: 14px; }
@@ -181,12 +212,46 @@
 
 <script>
 /* =========================================================
-   默认云同步配置
+   默认云同步配置（你的 Bin ID 与 Master Key）
    ========================================================= */
 const DEFAULT_CLOUD_URL = 'https://api.jsonbin.io/v3/b/6b2223931b791d55a1f72c9e';
 const DEFAULT_CLOUD_KEY = '$2a$10$KdAKe95zf5jilr/EtAYoWuUq6BwUZddkr7MKOGNJv5yWsolKToSu2';
-const DB_KEY = 'oj_platform_db_v11';
+const DB_KEY = 'oj_platform_db_v12';
 const RECENT_KEY = 'oj_recent_accounts_v1';
+
+/* 标准分类和题单 */
+const STD_CATEGORIES = [
+  { name: '编程启航', icon: '💻', desc: '从零开始熟悉输入输出与基础语法。' },
+  { name: '基础进阶', icon: '🧩', desc: '掌握数组、字符串、循环与常见模拟题。' },
+  { name: '核心算法', icon: '💡', desc: '从尝试与计算中寻找规律，认识常用解题方法，逐步把问题转化为清晰的算法。' },
+  { name: '算法进阶', icon: '⚙️', desc: '深入学习动态规划、贪心、搜索剪枝与高级技巧。' },
+  { name: '数据结构', icon: '🌲', desc: '栈、队列、树、图与常见数据结构应用。' },
+  { name: '考级备战', icon: '🎯', desc: '针对等级考试与基础认证的专项训练。' },
+  { name: '竞赛挑战', icon: '🏆', desc: 'CSP-S 备赛与高难度综合题训练。' }
+];
+const STD_TOPICS = [
+  '顺序结构', '分支与循环', '数组与字符串', '模拟与枚举',
+  '递推', '贪心', '进制转换', '高精度运算', '递归进阶', '深度优先搜索-DFS', '广度优先搜索-BFS',
+  '动态规划', '分治与二分', '图论基础', '栈与队列', '树与堆', '综合练习'
+];
+
+function inferCategoryAndTopic(title, desc, source) {
+  const t = `${title || ''} ${desc || ''} ${source || ''}`;
+  if (/迷宫|DFS|深度优先|搜索|路径/.test(t)) return { category: '核心算法', topic: '深度优先搜索-DFS' };
+  if (/递推|斐波那契|台阶/.test(t)) return { category: '核心算法', topic: '递推' };
+  if (/贪心|硬币|活动选择|区间调度/.test(t)) return { category: '核心算法', topic: '贪心' };
+  if (/进制|二进制|八进制|十六进制/.test(t)) return { category: '核心算法', topic: '进制转换' };
+  if (/高精度|大整数/.test(t)) return { category: '核心算法', topic: '高精度运算' };
+  if (/递归|汉诺塔|阶乘/.test(t)) return { category: '核心算法', topic: '递归进阶' };
+  if (/动态规划|背包|最大子段|DP/i.test(t)) return { category: '算法进阶', topic: '动态规划' };
+  if (/二分|分治/.test(t)) return { category: '算法进阶', topic: '分治与二分' };
+  if (/最短路|图论|并查集|拓扑/.test(t)) return { category: '算法进阶', topic: '图论基础' };
+  if (/栈|队列|链表|堆/.test(t)) return { category: '数据结构', topic: '栈与队列' };
+  if (/树|二叉树/.test(t)) return { category: '数据结构', topic: '树与堆' };
+  if (/回文|字符串|数组/.test(t)) return { category: '基础进阶', topic: '数组与字符串' };
+  if (/A \+ B|求和|输入输出/i.test(t)) return { category: '编程启航', topic: '顺序结构' };
+  return { category: '基础进阶', topic: '综合练习' };
+}
 
 function loadDB() {
   const raw = localStorage.getItem(DB_KEY);
@@ -215,7 +280,8 @@ function loadDB() {
     ],
     problems: [
       {
-        id: 1, problemNo: '1', title: 'A + B Problem', difficulty: 'easy', source: '本地示例',
+        id: 1, problemNo: '1001', title: 'A + B Problem', category: '编程启航', topic: '顺序结构', topicOrder: 1,
+        difficulty: 'easy', source: '本地示例',
         description: '输入两个整数 a 和 b，输出它们的和。',
         inputFormat: '一行两个整数 a, b（-10^9 <= a,b <= 10^9）',
         outputFormat: '一个整数，表示 a+b',
@@ -224,7 +290,8 @@ function loadDB() {
         testCases: [ { input: '1 2', output: '3' }, { input: '-5 8', output: '3' }, { input: '1000000000 1000000000', output: '2000000000' } ]
       },
       {
-        id: 2, problemNo: '2', title: '最大子段和', difficulty: 'medium', source: '本地示例',
+        id: 2, problemNo: '1002', title: '最大子段和', category: '算法进阶', topic: '动态规划', topicOrder: 1,
+        difficulty: 'medium', source: '本地示例',
         description: '给定 n 个整数，求一个连续子段，使其和最大。',
         inputFormat: '第一行 n，第二行 n 个整数',
         outputFormat: '一个整数，最大子段和',
@@ -233,7 +300,8 @@ function loadDB() {
         testCases: [ { input: '5\n1 -2 3 4 -1', output: '7' }, { input: '3\n-1 -2 -3', output: '-1' } ]
       },
       {
-        id: 3, problemNo: '3', title: '回文串判断', difficulty: 'easy', source: '本地示例',
+        id: 3, problemNo: '1003', title: '回文串判断', category: '基础进阶', topic: '数组与字符串', topicOrder: 1,
+        difficulty: 'easy', source: '本地示例',
         description: '输入一个字符串，判断它是否是回文串（正读反读相同）。',
         inputFormat: '一行一个字符串',
         outputFormat: 'YES 或 NO',
@@ -242,13 +310,74 @@ function loadDB() {
         testCases: [ { input: 'level', output: 'YES' }, { input: 'hello', output: 'NO' } ]
       },
       {
-        id: 4, problemNo: '1119', title: '求各位数字之和', difficulty: 'easy', source: '东方博宜OJ #1119',
+        id: 4, problemNo: '1119', title: '求各位数字之和', category: '基础进阶', topic: '分支与循环', topicOrder: 1,
+        difficulty: 'easy', source: '东方博宜OJ #1119',
         description: '输入一个正整数 N（0≤N≤2147483647），求它的各位数字之和。',
         inputFormat: '一行，一个正整数 N。',
         outputFormat: '一行，一个整数。',
         samples: [{ input: '189', output: '18' }],
         timeLimit: 1000, memoryLimit: 128, submitCount: 200, acCount: 150,
         testCases: [ { input: '189', output: '18' }, { input: '0', output: '0' }, { input: '2147483647', output: '46' } ]
+      },
+      {
+        id: 5, problemNo: '1739', title: '迷宫的所有路径', category: '核心算法', topic: '深度优先搜索-DFS', topicOrder: 1,
+        difficulty: 'medium', source: '东方博宜OJ #1739',
+        description: '已知一个 N×N 的迷宫，允许往上、下、左、右四个方向行走，且迷宫中没有任何障碍，所有的点都可以走。现请你按照右、下、左、上顺序进行搜索，找出从左上角到右下角的所有路径。',
+        inputFormat: '输入一个整数 N（N≤5）代表迷宫的大小。',
+        outputFormat: '按右、下、左、上搜索顺序探索迷宫，输出从左上角 (1,1) 点走到右下角 (N,N) 点的所有可能的路径。',
+        samples: [{ input: '3', output: '1:1,1->1,2->1,3->2,3->3,3\n2:1,1->1,2->1,3->2,3->2,2->3,2->3,3' }],
+        timeLimit: 1000, memoryLimit: 128, submitCount: 9931, acCount: 6325,
+        testCases: [{ input: '3', output: '1:1,1->1,2->1,3->2,3->3,3\n2:1,1->1,2->1,3->2,3->2,2->3,2->3,3' }]
+      },
+      {
+        id: 6, problemNo: '1101', title: '递推求斐波那契', category: '核心算法', topic: '递推', topicOrder: 1,
+        difficulty: 'easy', source: '本地示例',
+        description: '利用递推公式求斐波那契数列第 n 项。',
+        inputFormat: '一个整数 n（1≤n≤40）',
+        outputFormat: '第 n 项的值',
+        samples: [{ input: '6', output: '8' }],
+        timeLimit: 1000, memoryLimit: 128, submitCount: 300, acCount: 210,
+        testCases: [{ input: '6', output: '8' }, { input: '1', output: '1' }]
+      },
+      {
+        id: 7, problemNo: '1102', title: '贪心硬币兑换', category: '核心算法', topic: '贪心', topicOrder: 1,
+        difficulty: 'easy', source: '本地示例',
+        description: '用最少数量的硬币凑出目标金额。',
+        inputFormat: '一个整数 amount',
+        outputFormat: '最少硬币数',
+        samples: [{ input: '6', output: '2' }],
+        timeLimit: 1000, memoryLimit: 128, submitCount: 180, acCount: 90,
+        testCases: [{ input: '6', output: '2' }]
+      },
+      {
+        id: 8, problemNo: '1103', title: '进制转换', category: '核心算法', topic: '进制转换', topicOrder: 1,
+        difficulty: 'easy', source: '本地示例',
+        description: '将十进制正整数转换为 R 进制。',
+        inputFormat: '两个整数 n 和 r',
+        outputFormat: '转换后的 R 进制表示',
+        samples: [{ input: '10 2', output: '1010' }],
+        timeLimit: 1000, memoryLimit: 128, submitCount: 150, acCount: 100,
+        testCases: [{ input: '10 2', output: '1010' }]
+      },
+      {
+        id: 9, problemNo: '1104', title: '高精度加法', category: '核心算法', topic: '高精度运算', topicOrder: 1,
+        difficulty: 'medium', source: '本地示例',
+        description: '计算两个超大非负整数的和。',
+        inputFormat: '两行，每行一个大整数',
+        outputFormat: '它们的和',
+        samples: [{ input: '999\n1', output: '1000' }],
+        timeLimit: 1000, memoryLimit: 128, submitCount: 130, acCount: 70,
+        testCases: [{ input: '999\n1', output: '1000' }]
+      },
+      {
+        id: 10, problemNo: '1105', title: '递归阶乘', category: '核心算法', topic: '递归进阶', topicOrder: 1,
+        difficulty: 'easy', source: '本地示例',
+        description: '使用递归计算 n!（n≤12）。',
+        inputFormat: '一个整数 n',
+        outputFormat: 'n! 的结果',
+        samples: [{ input: '5', output: '120' }],
+        timeLimit: 1000, memoryLimit: 128, submitCount: 220, acCount: 170,
+        testCases: [{ input: '5', output: '120' }]
       }
     ],
     submissions: [],
@@ -256,7 +385,7 @@ function loadDB() {
     backendUrl: '', chatWsUrl: '',
     cloudUrl: DEFAULT_CLOUD_URL,
     cloudKey: DEFAULT_CLOUD_KEY,
-    nextId: { user: 3, announcement: 3, post: 2, reply: 2, problem: 5, submission: 1, chat: 1 }
+    nextId: { user: 3, announcement: 3, post: 2, reply: 2, problem: 11, submission: 1, chat: 1 }
   };
   saveDB(db);
   return db;
@@ -271,8 +400,13 @@ let cloudSyncEnabled = true;
 let cloudPollTimer = null;
 let isSyncing = false;
 
+/* 题库筛选状态 */
+let problemFilterCategory = '全部';
+let problemSearchKeyword = '';
+let problemFilterTopic = '';
+
 /* =========================================================
-   题目编号与样例清洗核心
+   题目编号 / 分类 / 样例清洗
    ========================================================= */
 function getProblemNo(p) {
   if (p && p.problemNo !== undefined && p.problemNo !== null && String(p.problemNo).trim() !== '') {
@@ -295,12 +429,9 @@ function stripSampleNoise(str) {
     .replace(/&nbsp;/g, ' ')
     .replace(/<[^>]+>/g, '')
     .replace(/\r/g, '');
-  // 去掉样例编号标题
   s = s.replace(/^\s*---\s*(?:样例|测试)\s*\d*\s*---\s*$/gm, '');
-  // 去掉“输入复制/输出复制/复制”
   s = s.replace(/^\s*(?:输入|输出)?\s*复制\s*$/gm, '');
   s = s.replace(/(?:输入|输出)\s*复制/g, '');
-  // 去掉单独的 输入：/输出： 标记如果出现在开头或开头行
   s = s.replace(/^\s*输入\s*[：:]?\s*/g, '');
   s = s.replace(/\s*===?\s*输出\s*===?\s*/g, '\n');
   return s.replace(/\n{3,}/g, '\n\n').trim();
@@ -308,7 +439,6 @@ function stripSampleNoise(str) {
 function splitSampleInputOutput(s) {
   let inp = stripSampleNoise(s.input || '');
   let out = stripSampleNoise(s.output || '');
-  // 如果输入里还混着输出分隔标记，尝试拆出来
   const sepRegex = /(?:\n|^)(?:===?\s*输出\s*===?|【样例输出】|样例输出|输出复制|输出\s*[：:]?)(?:\n|$)/;
   if (inp && sepRegex.test(inp)) {
     const parts = inp.split(sepRegex);
@@ -316,9 +446,7 @@ function splitSampleInputOutput(s) {
     const rest = stripSampleNoise(parts.slice(1).join('\n'));
     if (rest) out = out ? (rest + '\n' + out) : rest;
   }
-  // 清理输出里残留的标记
   out = stripSampleNoise(out);
-  // 避免输入中残留“输入复制/输出复制”
   inp = inp.replace(/^(?:输入|输出)\s*复制\s*/g, '').replace(/\n?(?:输入|输出)\s*复制\s*$/g, '').trim();
   out = out.replace(/^(?:输入|输出)\s*复制\s*/g, '').replace(/\n?(?:输入|输出)\s*复制\s*$/g, '').trim();
   return { input: inp, output: out };
@@ -330,15 +458,12 @@ function cleanOJText(text) {
     .replace(/&nbsp;/g, ' ')
     .replace(/<[^>]+>/g, '')
     .replace(/\r/g, '');
-  // 把复制按钮转成明确分隔标记（供解析样例用）
   s = s.replace(/输入\s*复制/g, '\n【样例输入】\n')
        .replace(/输出\s*复制/g, '\n【样例输出】\n');
-  // 统一公式写法
   s = s.replace(/N\s*×\s*N/g, 'N×N')
        .replace(/N\s*≤\s*5/g, 'N≤5')
        .replace(/\(\s*1\s*,\s*1\s*\)/g, '(1,1)')
        .replace(/\(\s*N\s*,\s*N\s*\)/g, '(N,N)');
-  // 清理重复公式
   for (let i = 0; i < 4; i++) {
     s = s.replace(/(N×N)\s*\n?\s*\1/g, '$1')
          .replace(/(N≤5)\s*\n?\s*\1/g, '$1')
@@ -351,7 +476,6 @@ function cleanOJText(text) {
          .replace(/已知一?\s*N×N\s*\n?\s*N×N/g, '已知一个 N×N')
          .replace(/已知一\s*N×N/g, '已知一个 N×N');
   }
-  // 合并跨行重叠
   const lines = s.split('\n');
   const merged = [];
   const tokens = ['N×N', 'N≤5', '(1,1)', '(N,N)', '【样例输入】', '【样例输出】'];
@@ -377,7 +501,6 @@ function cleanOJText(text) {
     merged.push(cur);
   }
   s = merged.join('\n');
-  // 二次去重
   s = s.replace(/(N×N)\s*\n?\s*\1/g, '$1')
        .replace(/(N≤5)\s*\n?\s*\1/g, '$1')
        .replace(/(\(1,1\))\s*\n?\s*\1/g, '$1')
@@ -393,7 +516,6 @@ function sanitizeProblemInPlace(p) {
   p.description = cleanOJText(p.description || '');
   p.inputFormat = cleanOJText(p.inputFormat || '');
   p.outputFormat = cleanOJText(p.outputFormat || '');
-  // 如果样例标记被误塞进 outputFormat，提取出来
   if ((!p.samples || p.samples.length === 0) && /【样例输入】|【样例输出】|样例输入|样例输出/.test(p.outputFormat)) {
     const sp = parsePlainProblemText(`${p.title}\n${p.description}\n${p.inputFormat}\n${p.outputFormat}`);
     if (sp.samples && sp.samples.length) {
@@ -408,12 +530,18 @@ function sanitizeProblemInPlace(p) {
   } else {
     p.testCases = p.testCases.map(s => splitSampleInputOutput(s)).filter(s => s.input || s.output);
   }
-  // 自动推断题目编号
-  if (!p.problemNo) {
-    const fromSource = extractNoFromSource(p.source);
+  // 题号自动同步：如果 source 有 #1739 且旧题号是默认 id 或空，自动改为 1739
+  const fromSource = extractNoFromSource(p.source);
+  if (fromSource && (!p.problemNo || String(p.problemNo) === String(p.id))) {
+    p.problemNo = fromSource;
+  } else if (!p.problemNo) {
     p.problemNo = fromSource || String(p.id);
   }
-  // 清理提交/通过数默认值
+  // 分类与题单推断
+  const inferred = inferCategoryAndTopic(p.title, p.description, p.source);
+  if (!p.category) p.category = inferred.category;
+  if (!p.topic) p.topic = inferred.topic;
+  if (!p.topicOrder) p.topicOrder = 1;
   if (p.submitCount === undefined) p.submitCount = 0;
   if (p.acCount === undefined) p.acCount = 0;
   return p;
@@ -428,24 +556,16 @@ function sanitizeAllProblems() {
   });
   if (changed) saveDB(DB);
 }
-function parseSamplePartText(text) {
-  let s = String(text || '').replace(/\r/g, '');
-  s = s.replace(/^\s*---\s*(?:样例|测试)\s*\d*\s*---\s*$/gm, '');
-  return s.trim();
-}
 function parsePairs(text) {
   if (!text) return [];
   let s = String(text).replace(/\r/g, '');
   s = s.replace(/^\s*---\s*(?:样例|测试)\s*\d*\s*---\s*$/gm, '');
   const blocks = s.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
   return blocks.map(b => {
-    // 1) 优先按 ===输出=== 拆
     let m = b.match(/^([\s\S]*?)\n\s*===?\s*输出\s*===?\s*\n?([\s\S]*)$/);
     if (m) return splitSampleInputOutput({ input: m[1], output: m[2] });
-    // 2) 按 输出复制 / 样例输出 / 【样例输出】 / 单独行 输出
     m = b.match(/^([\s\S]*?)\n?\s*(?:输出\s*复制|【样例输出】|样例输出|输出\s*[：:]?)\s*\n?([\s\S]*)$/);
     if (m) return splitSampleInputOutput({ input: m[1], output: m[2] });
-    // 3) 整体当作输入再走 splitSampleInputOutput
     return splitSampleInputOutput({ input: b, output: '' });
   }).filter(x => x.input || x.output);
 }
@@ -468,7 +588,6 @@ function parsePlainProblemText(text) {
     if (onlyNum) problemNo = onlyNum[1];
   }
   let rest = lines.slice(startIdx).join('\n');
-  // 避免孤立的“样例”标题干扰
   rest = rest.replace(/^\s*样例\s*$/gm, '');
   const descMatch = rest.match(/(?:问题描述|题目描述|描述)[\s:：]*([\s\S]*?)(?=(?:输入格式|输入描述|输入)[\s:：]|$)/);
   const inMatch = rest.match(/(?:输入格式|输入描述|输入)[\s:：]*([\s\S]*?)(?=(?:输出格式|输出描述|输出)[\s:：]|$)/);
@@ -480,7 +599,6 @@ function parsePlainProblemText(text) {
   let inputFormat = inMatch ? inMatch[1] : '';
   let outputFormat = outMatch ? outMatch[1] : '';
 
-  // 去掉混入的样例标记
   const cutSample = str => String(str || '').replace(/(?:【样例输入】|样例输入|输入复制)[\s\S]*$/, '').trim();
   description = cutSample(cleanOJText(description));
   inputFormat = cutSample(cleanOJText(inputFormat));
@@ -488,13 +606,9 @@ function parsePlainProblemText(text) {
 
   const samples = [];
   if (sampleInMatch && sampleOutMatch) {
-    const pair = splitSampleInputOutput({
-      input: sampleInMatch[1],
-      output: sampleOutMatch[1]
-    });
+    const pair = splitSampleInputOutput({ input: sampleInMatch[1], output: sampleOutMatch[1] });
     if (pair.input || pair.output) samples.push(pair);
   }
-  // 兜底：如果输出格式里还藏着样例
   if (samples.length === 0 && /【样例输入】|样例输入|输入复制/.test(outputFormat)) {
     const sp = outputFormat.match(/(?:【样例输入】|样例输入|输入复制)\s*\n?([\s\S]*?)(?:【样例输出】|样例输出|输出复制)\s*\n?([\s\S]*)$/);
     if (sp) {
@@ -503,7 +617,8 @@ function parsePlainProblemText(text) {
       outputFormat = outputFormat.split(/(?:【样例输入】|样例输入|输入复制)/)[0].trim();
     }
   }
-  return { title, problemNo, source, description, inputFormat, outputFormat, samples, difficulty: 'easy' };
+  const inferred = inferCategoryAndTopic(title, description, source);
+  return { title, problemNo, source, description, inputFormat, outputFormat, samples, difficulty: 'easy', category: inferred.category, topic: inferred.topic };
 }
 
 /* =========================================================
@@ -589,8 +704,9 @@ function mergeDB(a, b) {
         if (old.reads && item.reads) {
           old.reads = Array.from(new Set([...old.reads, ...item.reads]));
         }
-        // 优先保留非空 problemNo
         if (!old.problemNo && item.problemNo) old.problemNo = item.problemNo;
+        if (!old.category && item.category) old.category = item.category;
+        if (!old.topic && item.topic) old.topic = item.topic;
       }
     });
     return Array.from(map.values());
@@ -1056,28 +1172,224 @@ function addReply(postId) {
 }
 
 /* =========================================================
-   题库 & 题目详情
+   题库：分类/题单卡片 + 搜索/筛选 + 题目列表
    ========================================================= */
+function doProblemSearch() {
+  const inp = document.getElementById('problemSearchInput');
+  problemSearchKeyword = inp ? inp.value.trim() : '';
+  problemFilterTopic = '';
+  renderPage('problems');
+}
+function resetProblemFilters() {
+  problemSearchKeyword = '';
+  problemFilterCategory = '全部';
+  problemFilterTopic = '';
+  const inp = document.getElementById('problemSearchInput');
+  if (inp) inp.value = '';
+  renderPage('problems');
+}
+function setProblemCategory(cat) {
+  problemFilterCategory = cat;
+  problemFilterTopic = '';
+  renderPage('problems');
+}
+function selectTopicCard(category, topic) {
+  if (problemFilterTopic === topic && problemFilterCategory === category) {
+    problemFilterTopic = '';
+  } else {
+    problemFilterCategory = category;
+    problemFilterTopic = topic;
+  }
+  renderPage('problems');
+}
+function getCategoryMeta(name) {
+  const found = STD_CATEGORIES.find(c => c.name === name);
+  return found || { name, icon: '📘', desc: '按主题分类的专项训练题单。' };
+}
+function getACProblemIdSet() {
+  const set = new Set();
+  DB.submissions.forEach(s => {
+    if (s.userId === CURRENT_USER.id && s.status === 'AC') set.add(s.problemId);
+  });
+  return set;
+}
+function problemMatchesSearch(p, kw) {
+  if (!kw) return true;
+  const k = kw.toLowerCase();
+  return [getProblemNo(p), p.title, p.source, p.category, p.topic, p.description]
+    .some(v => String(v || '').toLowerCase().includes(k));
+}
 function pageProblems() {
   sanitizeAllProblems();
-  let html = `<div class="card"><h3>📚 题库</h3>`;
-  DB.problems.forEach(p => {
-    const diffClass = 'difficulty-' + (p.difficulty || 'easy');
-    const diffLabel = { easy: '简单', medium: '中等', hard: '困难' }[p.difficulty] || '简单';
-    const ac = DB.submissions.some(s => s.userId === CURRENT_USER.id && s.problemId === p.id && s.status === 'AC');
-    html += `<div class="problem-item"><div>
-      <a class="problem-link" onclick="openProblemDetail(${p.id})">${problemLabel(p)} ${escapeHtml(p.title)}</a>
-      <span class="${diffClass}" style="margin-left:8px;font-size:13px">${diffLabel}</span>
-      ${p.source ? `<span style="margin-left:8px;font-size:12px;color:#888">${escapeHtml(p.source)}</span>` : ''}
-      ${ac ? '<span class="tag tag-AC" style="margin-left:8px">已通过</span>' : ''}
-      <div style="font-size:12px;color:#999;margin-top:4px">时间限制 ${p.timeLimit}ms · 内存限制 ${p.memoryLimit}MB · 测试点 ${(p.testCases||[]).length} 个</div>
-    </div><div style="display:flex;gap:6px">
-      ${CURRENT_USER.role === 'teacher' ? `<button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>` : ''}
-      <button class="btn btn-sm" onclick="openProblemDetail(${p.id})">去做题</button>
-    </div></div>`;
+  const acSet = getACProblemIdSet();
+
+  // 计算各分类数量（在搜索过滤基础上或全部？截图类似全局分类数，我们按当前搜索结果统计）
+  let searched = DB.problems.filter(p => problemMatchesSearch(p, problemSearchKeyword));
+
+  // 所有出现过的分类（按标准顺序在前，动态分类在后）
+  const catCountMap = {};
+  searched.forEach(p => {
+    const c = p.category || '基础进阶';
+    catCountMap[c] = (catCountMap[c] || 0) + 1;
   });
-  html += `</div>`; return html;
+  const catNames = [];
+  STD_CATEGORIES.forEach(c => { if (catCountMap[c.name]) catNames.push(c.name); });
+  Object.keys(catCountMap).forEach(c => { if (!catNames.includes(c)) catNames.push(c); });
+
+  // 若当前选中分类不在列表里则复位
+  if (problemFilterCategory !== '全部' && !catNames.includes(problemFilterCategory)) {
+    problemFilterCategory = '全部';
+  }
+
+  // 按分类和题单筛选用于卡片展示
+  let catScoped = searched.filter(p =>
+    problemFilterCategory === '全部' || (p.category || '基础进阶') === problemFilterCategory
+  );
+
+  // 按 分类 + 题单 分组
+  const topicGroups = [];
+  const topicMap = new Map();
+  catScoped.forEach(p => {
+    const c = p.category || '基础进阶';
+    const t = p.topic || '综合练习';
+    const key = c + '||' + t;
+    if (!topicMap.has(key)) {
+      const g = { category: c, topic: t, order: p.topicOrder || 1, items: [] };
+      topicMap.set(key, g);
+      topicGroups.push(g);
+    } else {
+      const g = topicMap.get(key);
+      if ((p.topicOrder || 1) < g.order) g.order = p.topicOrder || 1;
+    }
+    topicMap.get(key).items.push(p);
+  });
+  topicGroups.sort((a, b) => {
+    const ia = STD_CATEGORIES.findIndex(c => c.name === a.category);
+    const ib = STD_CATEGORIES.findIndex(c => c.name === b.category);
+    if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    if (a.order !== b.order) return a.order - b.order;
+    return a.topic.localeCompare(b.topic, 'zh');
+  });
+  // 为同分类下的题单分配 01,02 顺序号
+  const catSeq = {};
+  topicGroups.forEach(g => {
+    catSeq[g.category] = (catSeq[g.category] || 0) + 1;
+    g.seq = catSeq[g.category];
+  });
+
+  // 用于卡片区展示的题单（如果选了具体题单，也显示全部同级卡片或仅高亮）
+  const cardsToShow = topicGroups;
+
+  // 下方题目列表：受 分类 + 题单 + 搜索 三重约束
+  const listProblems = searched.filter(p => {
+    const c = p.category || '基础进阶';
+    const t = p.topic || '综合练习';
+    if (problemFilterCategory !== '全部' && c !== problemFilterCategory) return false;
+    if (problemFilterTopic && t !== problemFilterTopic) return false;
+    return true;
+  });
+
+  // 组装分类 tabs
+  let tabsHtml = `<span class="cat-tab ${problemFilterCategory==='全部'?'active':''}" onclick="setProblemCategory('全部')">全部 <span class="cnt">${searched.length}</span></span>`;
+  catNames.forEach(c => {
+    tabsHtml += `<span class="cat-tab ${problemFilterCategory===c?'active':''}" onclick="setProblemCategory('${escapeAttr(c)}')">${escapeHtml(c)} <span class="cnt">${catCountMap[c]}</span></span>`;
+  });
+
+  // 卡片网格
+  let cardsHtml = '';
+  if (cardsToShow.length === 0) {
+    cardsHtml = `<p style="color:#999;padding:12px 0">没有匹配的题单/题目</p>`;
+  } else {
+    cardsHtml = `<div class="topic-grid">` + cardsToShow.map(g => {
+      const total = g.items.length;
+      const acCnt = g.items.filter(p => acSet.has(p.id)).length;
+      const pct = total ? Math.round(acCnt / total * 100) : 0;
+      const statusText = acCnt === 0 ? '未开始' : (acCnt >= total ? '已完成' : '练习中');
+      const active = problemFilterTopic === g.topic && problemFilterCategory === g.category;
+      return `<div class="topic-card ${active?'active':''}" onclick="selectTopicCard('${escapeAttr(g.category)}','${escapeAttr(g.topic)}')">
+        <div>
+          <div class="order">${String(g.seq).padStart(2,'0')} 学习顺序</div>
+          <div class="name">${escapeHtml(g.topic)}</div>
+        </div>
+        <div>
+          <div class="progress-info">
+            <span>已 AC <b>${acCnt}</b> / ${total} 题</span>
+            <span class="status-text">${statusText}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  // 当前分类描述
+  let subTitle = '全部题单';
+  let subDesc = '按主题选题，按顺序练习。';
+  if (problemFilterCategory !== '全部') {
+    const meta = getCategoryMeta(problemFilterCategory);
+    subTitle = problemFilterCategory;
+    subDesc = meta.desc;
+  }
+
+  // 下方题目列表
+  let listHtml = '';
+  if (listProblems.length === 0) {
+    listHtml = `<p style="color:#999">暂无符合条件的题目</p>`;
+  } else {
+    listProblems.forEach(p => {
+      const diffClass = 'difficulty-' + (p.difficulty || 'easy');
+      const diffLabel = { easy: '简单', medium: '中等', hard: '困难' }[p.difficulty] || '简单';
+      const ac = acSet.has(p.id);
+      listHtml += `<div class="problem-item"><div>
+        <a class="problem-link" onclick="openProblemDetail(${p.id})">${problemLabel(p)} ${escapeHtml(p.title)}</a>
+        <span class="${diffClass}" style="margin-left:8px;font-size:13px">${diffLabel}</span>
+        <span class="cat-badge">${escapeHtml(p.category || '基础进阶')}</span>
+        <span class="topic-badge">${escapeHtml(p.topic || '综合练习')}</span>
+        ${p.source ? `<span style="margin-left:8px;font-size:12px;color:#888">${escapeHtml(p.source)}</span>` : ''}
+        ${ac ? '<span class="tag tag-AC" style="margin-left:8px">已通过</span>' : ''}
+        <div style="font-size:12px;color:#999;margin-top:4px">时间限制 ${p.timeLimit}ms · 内存限制 ${p.memoryLimit}MB · 测试点 ${(p.testCases||[]).length} 个</div>
+      </div><div style="display:flex;gap:6px">
+        ${CURRENT_USER.role === 'teacher' ? `<button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>` : ''}
+        <button class="btn btn-sm" onclick="openProblemDetail(${p.id})">去做题</button>
+      </div></div>`;
+    });
+  }
+
+  return `
+    <div class="card">
+      <div class="search-row">
+        <input type="text" id="problemSearchInput" placeholder="输入题单名称 / 题目名称 / 题号 / 来源" value="${escapeAttr(problemSearchKeyword)}" onkeydown="if(event.key==='Enter')doProblemSearch()">
+        <button class="btn" onclick="doProblemSearch()">查询</button>
+        <button class="btn btn-gray" onclick="resetProblemFilters()">重置</button>
+        ${problemFilterTopic ? `<span class="filter-chip" onclick="selectTopicCard('${escapeAttr(problemFilterCategory)}','${escapeAttr(problemFilterTopic)}')">当前题单：${escapeHtml(problemFilterTopic)} ✕</span>` : ''}
+      </div>
+      <div class="topic-banner">
+        <div>
+          <h2>找到方向，循序进阶</h2>
+          <p>按主题选题，按顺序练习。</p>
+        </div>
+        <div class="meta">${catNames.length} 个主题 · ${topicGroups.length} 份题单 · 个人进度仅自己可见</div>
+      </div>
+      <div class="cat-tabs">${tabsHtml}</div>
+      <div class="sub-header">
+        <div>
+          <div class="title">${escapeHtml(subTitle)}</div>
+          <div class="desc">${escapeHtml(subDesc)}</div>
+        </div>
+        <div style="font-size:12px;color:#889">${topicGroups.length} 份题单 · 建议按顺序学习</div>
+      </div>
+      ${cardsHtml}
+      <div class="section-title" style="margin-top:20px">
+        题目列表（${listProblems.length} 题）
+        ${problemFilterTopic ? `<span style="font-size:12px;font-weight:400;color:#888">— 题单：${escapeHtml(problemFilterTopic)}</span>` : ''}
+      </div>
+      ${listHtml}
+    </div>`;
 }
+
+/* =========================================================
+   题目详情（三栏）
+   ========================================================= */
 function openProblemDetail(id) {
   currentProblemId = id; currentPage = 'problemDetail'; renderNav();
   document.getElementById('mainContent').innerHTML = pageProblemDetail();
@@ -1132,6 +1444,8 @@ function pageProblemDetail() {
         <h3>${problemLabel(p)} ${escapeHtml(p.title)}</h3>
         <div style="font-size:12px;color:#888;margin-bottom:10px">
           <span class="${diffClass}">${diffLabel}</span>
+          <span class="cat-badge">${escapeHtml(p.category || '基础进阶')}</span>
+          <span class="topic-badge">${escapeHtml(p.topic || '综合练习')}</span>
           ${p.source ? ` · 来源：${escapeHtml(p.source)}` : ''}
         </div>
         <div class="section-title">问题描述</div>
@@ -1165,6 +1479,8 @@ int main() {
           <h3>📌 题目参数</h3>
           <table class="param-table">
             <tr><td>题目编号</td><td>${escapeHtml(getProblemNo(p))}</td></tr>
+            <tr><td>所属分类</td><td>${escapeHtml(p.category || '基础进阶')}</td></tr>
+            <tr><td>所属题单</td><td>${escapeHtml(p.topic || '综合练习')}</td></tr>
             <tr><td>时间限制</td><td>${(p.timeLimit/1000)} 秒（${p.timeLimit} ms）</td></tr>
             <tr><td>内存限制</td><td>${p.memoryLimit} MB</td></tr>
             <tr><td>提交次数</td><td>${totalSubCount}</td></tr>
@@ -1347,7 +1663,7 @@ function saveUser() {
 }
 
 /* =========================================================
-   导入题库 & 编辑题目
+   导入题库 & 编辑题目（含分类/题单）
    ========================================================= */
 function pageImport() {
   sanitizeAllProblems();
@@ -1356,8 +1672,8 @@ function pageImport() {
       <h3>📥 导入题库</h3>
       <p style="font-size:13px;color:#666;line-height:1.7">
         <b>支持两种方式：</b><br>
-        1. 直接粘贴东方博宜 OJ 题面纯文本：自动提取题号（如 1739）、清理公式重复与“输入复制/输出复制”，自动拆分样例输入/输出。<br>
-        2. 粘贴 JSON 数组批量导入。
+        1. 直接粘贴东方博宜 OJ 题面纯文本：自动提取题号、清洗公式重复与“输入复制/输出复制”、拆分样例，并自动推断分类/题单（如迷宫→核心算法/深度优先搜索-DFS）。<br>
+        2. 粘贴 JSON 数组批量导入（支持 category、topic、problem_no）。
       </p>
       <div class="section-title">粘贴题目文本或 JSON</div>
       <textarea id="importJson" rows="14" style="font-family:monospace;font-size:12px" placeholder="直接粘贴东方博宜题面，或粘贴 JSON 数组..."></textarea>
@@ -1368,10 +1684,11 @@ function pageImport() {
         <button class="btn btn-gray" onclick="exportCurrent()">导出当前题库 JSON</button>
       </div>
       <div class="section-title">当前题库（${DB.problems.length} 题）</div>
-      <table><thead><tr><th>题号</th><th>标题</th><th>来源</th><th>难度</th><th>测试点</th><th>操作</th></tr></thead><tbody>
+      <table><thead><tr><th>题号</th><th>标题</th><th>分类</th><th>题单</th><th>来源</th><th>难度</th><th>操作</th></tr></thead><tbody>
         ${DB.problems.map(p => `<tr>
-          <td>${escapeHtml(getProblemNo(p))}</td><td>${escapeHtml(p.title)}</td><td>${escapeHtml(p.source||'-')}</td>
-          <td>${p.difficulty}</td><td>${(p.testCases||[]).length}</td>
+          <td>${escapeHtml(getProblemNo(p))}</td><td>${escapeHtml(p.title)}</td>
+          <td>${escapeHtml(p.category||'-')}</td><td>${escapeHtml(p.topic||'-')}</td>
+          <td>${escapeHtml(p.source||'-')}</td><td>${p.difficulty}</td>
           <td>
             <button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>
             <button class="btn btn-sm btn-danger" onclick="deleteProblem(${p.id})">删除</button>
@@ -1383,6 +1700,8 @@ function pageImport() {
 function fillExample() {
   const example = [{
     problem_no: "1739",
+    category: "核心算法",
+    topic: "深度优先搜索-DFS",
     title: "迷宫的所有路径",
     description: "已知一个 N×N 的迷宫，允许往上、下、左、右四个方向行走，且迷宫中没有任何障碍，所有的点都可以走。现请你按照右、下、左、上顺序进行搜索，找出从左上角到右下角的所有路径。",
     input_format: "输入一个整数 N（N≤5）代表迷宫的大小。",
@@ -1426,6 +1745,9 @@ function doImport() {
       if (!item.title || !item.description) return;
       const no = item.problem_no || item.problemNo || item.no || item.id || extractNoFromSource(item.source) || String(DB.nextId.problem);
       const src = item.source || (no ? '东方博宜OJ #' + no : '导入题目');
+      const inferred = inferCategoryAndTopic(item.title, item.description, src);
+      const category = item.category || inferred.category;
+      const topic = item.topic || item.list_name || item.sub_category || inferred.topic;
       const existing = DB.problems.find(p => String(getProblemNo(p)) === String(no) && (p.source || '') === src)
                     || DB.problems.find(p => p.title.replace(/\s+/g,'') === String(item.title).replace(/\s+/g,'') && extractNoFromSource(p.source) === String(no));
       const samples = (item.samples || []).map(s => splitSampleInputOutput(s)).filter(s => s.input || s.output);
@@ -1433,6 +1755,9 @@ function doImport() {
       const obj = sanitizeProblemInPlace({
         id: existing ? existing.id : DB.nextId.problem++,
         problemNo: String(no),
+        category,
+        topic,
+        topicOrder: item.topic_order || item.topicOrder || 1,
         title: item.title,
         difficulty: item.difficulty || 'easy',
         source: src,
@@ -1464,14 +1789,19 @@ function doImport() {
     existing.outputFormat = parsed.outputFormat;
     existing.samples = parsed.samples;
     existing.testCases = parsed.samples.map(s => ({ input: s.input, output: s.output }));
+    if (!existing.category) existing.category = parsed.category;
+    if (!existing.topic) existing.topic = parsed.topic;
     sanitizeProblemInPlace(existing);
     saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
-    alert('已更新题目 ' + problemLabel(existing) + '\n识别到样例数：' + existing.samples.length + '\n输入：' + (existing.samples[0]?.input || '') + '\n输出：' + (existing.samples[0]?.output || '').slice(0, 60));
+    alert('已更新题目 ' + problemLabel(existing) + '\n分类：' + existing.category + ' / 题单：' + existing.topic + '\n识别到样例数：' + existing.samples.length);
     renderPage('import'); return;
   }
   const obj = sanitizeProblemInPlace({
     id: DB.nextId.problem++,
     problemNo: String(no),
+    category: parsed.category,
+    topic: parsed.topic,
+    topicOrder: 1,
     title: parsed.title,
     difficulty: parsed.difficulty || 'easy',
     source: parsed.source || '东方博宜OJ 导入',
@@ -1485,12 +1815,15 @@ function doImport() {
   });
   DB.problems.push(obj);
   saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
-  alert('成功导入题目 ' + problemLabel(obj) + '\n识别到样例数：' + obj.samples.length);
+  alert('成功导入题目 ' + problemLabel(obj) + '\n分类：' + obj.category + ' / 题单：' + obj.topic + '\n识别到样例数：' + obj.samples.length);
   renderPage('import');
 }
 function exportCurrent() {
   const data = DB.problems.map(p => ({
     problem_no: getProblemNo(p),
+    category: p.category || '',
+    topic: p.topic || '',
+    topic_order: p.topicOrder || 1,
     title: p.title, description: p.description,
     input_format: p.inputFormat || '', output_format: p.outputFormat || '',
     time_limit: p.timeLimit, memory_limit: p.memoryLimit,
@@ -1513,11 +1846,24 @@ function openEditProblemModal(id) {
     `---样例${i+1}---\n${s.input}\n===输出===\n${s.output}`).join('\n\n');
   const testText = (p.testCases || []).map((s,i) =>
     `---测试${i+1}---\n${s.input}\n===输出===\n${s.output}`).join('\n\n');
+  const catOptions = STD_CATEGORIES.map(c => `<option value="${escapeAttr(c.name)}" ${p.category===c.name?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
+  const topicOptions = STD_TOPICS.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
   showModal(`
     <h3>编辑题目 ${problemLabel(p)}</h3>
-    <div style="display:flex;gap:8px">
-      <div style="width:150px"><div class="section-title">题目编号（题号）</div><input type="text" id="epNo" value="${escapeAttr(getProblemNo(p))}"></div>
-      <div style="flex:1"><div class="section-title">标题</div><input type="text" id="epTitle" value="${escapeAttr(p.title)}"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="width:130px"><div class="section-title">题目编号</div><input type="text" id="epNo" value="${escapeAttr(getProblemNo(p))}"></div>
+      <div style="flex:1;min-width:220px"><div class="section-title">标题</div><input type="text" id="epTitle" value="${escapeAttr(p.title)}"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="flex:1;min-width:160px"><div class="section-title">题目分类（主题）</div>
+        <input type="text" id="epCategory" list="catList" value="${escapeAttr(p.category||'')}" placeholder="如：核心算法">
+        <datalist id="catList">${catOptions}</datalist>
+      </div>
+      <div style="flex:1;min-width:160px"><div class="section-title">题单 / 子分类</div>
+        <input type="text" id="epTopic" list="topicList" value="${escapeAttr(p.topic||'')}" placeholder="如：递推 / 深度优先搜索-DFS">
+        <datalist id="topicList">${topicOptions}</datalist>
+      </div>
+      <div style="width:100px"><div class="section-title">题单顺序</div><input type="text" id="epTopicOrder" value="${escapeAttr(p.topicOrder||1)}"></div>
     </div>
     <div style="display:flex;gap:8px">
       <div style="flex:1"><div class="section-title">来源</div><input type="text" id="epSource" value="${escapeAttr(p.source||'')}"></div>
@@ -1544,6 +1890,9 @@ function saveEditProblem(id) {
   const p = DB.problems.find(x => x.id === id);
   if (!p) return;
   p.problemNo = document.getElementById('epNo').value.trim();
+  p.category = document.getElementById('epCategory').value.trim() || p.category || '基础进阶';
+  p.topic = document.getElementById('epTopic').value.trim() || p.topic || '综合练习';
+  p.topicOrder = parseInt(document.getElementById('epTopicOrder').value) || 1;
   p.title = document.getElementById('epTitle').value.trim() || p.title;
   p.source = document.getElementById('epSource').value.trim();
   p.difficulty = document.getElementById('epDiff').value;
