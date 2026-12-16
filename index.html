@@ -171,9 +171,12 @@
 
 <script>
 /* =========================================================
-   数据层 & 云同步
+   默认云同步配置（已写入你的 Bin ID 和 Master Key）
    ========================================================= */
-const DB_KEY = 'oj_platform_db_v8';
+const DEFAULT_CLOUD_URL = 'https://api.jsonbin.io/v3/b/6b2223931b791d55a1f72c9e';
+const DEFAULT_CLOUD_KEY = '$2a$10$KdAKe95zf5jilr/EtAYoWuUq6BwUZddkr7MKOGNJv5yWsolKToSu2';
+
+const DB_KEY = 'oj_platform_db_v9';
 
 function loadDB() {
   const raw = localStorage.getItem(DB_KEY);
@@ -231,7 +234,9 @@ function loadDB() {
     ],
     submissions: [],
     chats: [],
-    backendUrl: '', chatWsUrl: '', cloudUrl: '', cloudKey: '',
+    backendUrl: '', chatWsUrl: '',
+    cloudUrl: DEFAULT_CLOUD_URL,
+    cloudKey: DEFAULT_CLOUD_KEY,
     nextId: { user: 3, announcement: 3, post: 2, reply: 2, problem: 5, submission: 1, chat: 1 }
   };
   saveDB(db);
@@ -243,15 +248,15 @@ let CURRENT_USER = null;
 let rankMode = 'week';
 let chatSocket = null;
 let currentProblemId = null;
-let cloudSyncEnabled = false;
+let cloudSyncEnabled = true;
 let cloudPollTimer = null;
 
 /* =========================================================
    云同步
    ========================================================= */
 function saveCloud() {
-  DB.cloudUrl = document.getElementById('cloudUrl').value.trim();
-  DB.cloudKey = document.getElementById('cloudKey').value.trim();
+  DB.cloudUrl = document.getElementById('cloudUrl').value.trim() || DEFAULT_CLOUD_URL;
+  DB.cloudKey = document.getElementById('cloudKey').value.trim() || DEFAULT_CLOUD_KEY;
   saveDB(DB);
   cloudSyncEnabled = !!DB.cloudUrl;
   updateCloudStatus();
@@ -374,7 +379,7 @@ function enterApp() {
   renderNav();
   renderPage('home');
   if (DB.chatWsUrl) connectChatSocket();
-  if (DB.cloudUrl) { cloudSyncEnabled = true; startCloudPolling(); }
+  if (DB.cloudUrl) { cloudSyncEnabled = true; startCloudPolling(); pullCloud(true); }
 }
 
 /* =========================================================
