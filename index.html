@@ -24,10 +24,11 @@
   header { background: #1e3c72; color: #fff; padding: 0 20px; display: flex; align-items: center; height: 56px; justify-content: space-between; }
   header .logo { font-weight: 700; font-size: 18px; cursor: pointer; }
   header nav { display: flex; gap: 4px; flex-wrap: wrap; }
-  header nav button { background: transparent; color: #c9d6f0; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  header nav button { background: transparent; color: #c9d6f0; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; position: relative; }
   header nav button.active, header nav button:hover { background: rgba(255,255,255,.15); color: #fff; }
   header .user { font-size: 13px; display: flex; align-items: center; gap: 10px; }
   header .user button { background: #e74c3c; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  .nav-badge { display: inline-block; background: #e74c3c; color: #fff; border-radius: 10px; padding: 0 5px; font-size: 11px; margin-left: 4px; vertical-align: middle; font-weight: 700; }
   main { max-width: 1320px; margin: 20px auto; padding: 0 16px; }
   .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
   .card h3 { margin-bottom: 14px; font-size: 16px; color: #1e3c72; }
@@ -38,7 +39,7 @@
   .btn-danger:hover { background: #c0392b; }
   .btn-gray { background: #7f8c8d; }
   .btn-green { background: #27ae60; }
-  input[type=text], input[type=password], textarea, select { width: 100%; padding: 9px 12px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 14px; font-family: inherit; margin-bottom: 10px; }
+  input[type=text], input[type=password], textarea, select { width: 100%; padding: 9px 12px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 14px; font-family: inherit; margin-bottom: 10px; background:#fff; }
   textarea { resize: vertical; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 9px 10px; border-bottom: 1px solid #eee; text-align: left; }
@@ -110,7 +111,7 @@
   .param-table td:first-child { color: #888; width: 82px; }
   .param-table td:last-child { font-weight: 600; color: #333; }
 
-  /* ===== 新增：题目分类 / 题单卡片 / 搜索样式 ===== */
+  /* ===== 分类 / 题单 / 搜索 ===== */
   .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
   .search-row input { flex: 1; max-width: 340px; margin: 0; }
   .topic-banner { background: linear-gradient(135deg, #f8fafc, #eef3fa); border: 1px solid #e2eaf4; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -127,19 +128,39 @@
   .sub-header .title { font-size: 16px; font-weight: 700; color: #1e3c72; display: flex; align-items: center; gap: 8px; }
   .sub-header .desc { font-size: 12px; color: #889; margin-top: 4px; }
   .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
-  .topic-card { background: #fff; border: 1px solid #e6ecf4; border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all .18s; display: flex; flex-direction: column; justify-content: space-between; min-height: 138px; }
+  .topic-card { background: #fff; border: 1px solid #e6ecf4; border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all .18s; display: flex; flex-direction: column; justify-content: space-between; min-height: 138px; position: relative; }
   .topic-card:hover { border-color: #2a5298; box-shadow: 0 4px 14px rgba(42,82,152,.12); transform: translateY(-1px); }
   .topic-card.active { border-color: #2a5298; background: #f5f9ff; box-shadow: 0 3px 10px rgba(42,82,152,.15); }
   .topic-card .order { font-size: 12px; color: #889; margin-bottom: 6px; }
-  .topic-card .name { font-size: 17px; font-weight: 700; color: #1e3c72; margin-bottom: 14px; }
+  .topic-card .name { font-size: 17px; font-weight: 700; color: #1e3c72; margin-bottom: 14px; padding-right: 42px; }
+  .topic-card .del-btn { position: absolute; right: 10px; top: 10px; padding: 2px 7px; font-size: 11px; background:#f8d7da; color:#a71d2a; border:none; border-radius:5px; cursor:pointer; }
+  .topic-card .del-btn:hover { background:#e74c3c; color:#fff; }
   .topic-card .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: #667; margin-bottom: 6px; }
   .topic-card .progress-bar { height: 6px; background: #edf1f7; border-radius: 4px; overflow: hidden; }
   .topic-card .progress-fill { height: 100%; background: #d99b4e; border-radius: 4px; }
   .topic-card .status-text { color: #9a5b00; }
-  .filter-chip { display: inline-flex; align-items: center; gap: 6px; background: #eef3fc; color: #1e3c72; padding: 4px 10px; border-radius: 14px; font-size: 12px; margin-left: 8px; cursor: pointer; }
+  .filter-chip { display: inline-flex; align-items: center; gap: 6px; background: #eef3fc; color: #1e3c72; padding: 4px 10px; border-radius: 14px; font-size: 12px; cursor: pointer; }
   .filter-chip:hover { background: #dce8fa; }
   .cat-badge { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 11px; background: #eef3fc; color: #2a5298; margin-left: 6px; }
   .topic-badge { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 11px; background: #fff5e6; color: #9a5b00; margin-left: 6px; }
+
+  /* ===== 首页右侧聊天布局 ===== */
+  .home-layout { display: grid; grid-template-columns: minmax(0,1fr) 390px; gap: 16px; align-items: start; }
+  .home-left { min-width: 0; }
+  .home-right { position: sticky; top: 72px; }
+  .chat-card { margin-bottom: 0; }
+  .chat-card .chat-messages { height: 430px; flex: initial; overflow-y: auto; background: #f7f9fc; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .chat-header { margin-bottom: 8px; }
+  .chat-header h3 { margin-bottom: 8px; }
+  .chat-target-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; margin-bottom: 6px; }
+  .chat-target-row select { margin: 0; padding: 6px 8px; font-size: 12px; flex: 1; }
+  .chat-unread-banner { background: #fff1f0; border: 1px solid #ffccc7; color: #cf1322; padding: 7px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .chat-unread-banner:hover { background: #ffe7e5; }
+  @media (max-width: 980px) {
+    .home-layout { grid-template-columns: 1fr; }
+    .home-right { position: static; }
+    .chat-card .chat-messages { height: 320px; }
+  }
   @media (max-width: 700px) {
     header nav button { padding: 6px 8px; font-size: 12px; }
     header .logo { font-size: 14px; }
@@ -212,14 +233,14 @@
 
 <script>
 /* =========================================================
-   默认云同步配置（你的 Bin ID 与 Master Key）
+   基础配置
    ========================================================= */
 const DEFAULT_CLOUD_URL = 'https://api.jsonbin.io/v3/b/6b2223931b791d55a1f72c9e';
 const DEFAULT_CLOUD_KEY = '$2a$10$KdAKe95zf5jilr/EtAYoWuUq6BwUZddkr7MKOGNJv5yWsolKToSu2';
-const DB_KEY = 'oj_platform_db_v12';
+const DB_KEY = 'oj_platform_db_v13';
 const RECENT_KEY = 'oj_recent_accounts_v1';
+const UNASSIGNED_TOPIC = '未分类';
 
-/* 标准分类和题单 */
 const STD_CATEGORIES = [
   { name: '编程启航', icon: '💻', desc: '从零开始熟悉输入输出与基础语法。' },
   { name: '基础进阶', icon: '🧩', desc: '掌握数组、字符串、循环与常见模拟题。' },
@@ -229,12 +250,29 @@ const STD_CATEGORIES = [
   { name: '考级备战', icon: '🎯', desc: '针对等级考试与基础认证的专项训练。' },
   { name: '竞赛挑战', icon: '🏆', desc: 'CSP-S 备赛与高难度综合题训练。' }
 ];
-const STD_TOPICS = [
-  '顺序结构', '分支与循环', '数组与字符串', '模拟与枚举',
-  '递推', '贪心', '进制转换', '高精度运算', '递归进阶', '深度优先搜索-DFS', '广度优先搜索-BFS',
-  '动态规划', '分治与二分', '图论基础', '栈与队列', '树与堆', '综合练习'
-];
-
+function buildDefaultTopicLists() {
+  const list = [
+    { id: 1, category: '编程启航', name: '顺序结构', order: 1 },
+    { id: 2, category: '基础进阶', name: '分支与循环', order: 1 },
+    { id: 3, category: '基础进阶', name: '数组与字符串', order: 2 },
+    { id: 4, category: '基础进阶', name: '模拟与枚举', order: 3 },
+    { id: 5, category: '核心算法', name: '递推', order: 1 },
+    { id: 6, category: '核心算法', name: '贪心', order: 2 },
+    { id: 7, category: '核心算法', name: '进制转换', order: 3 },
+    { id: 8, category: '核心算法', name: '高精度运算', order: 4 },
+    { id: 9, category: '核心算法', name: '递归进阶', order: 5 },
+    { id: 10, category: '核心算法', name: '深度优先搜索-DFS', order: 6 },
+    { id: 11, category: '核心算法', name: '广度优先搜索-BFS', order: 7 },
+    { id: 12, category: '算法进阶', name: '动态规划', order: 1 },
+    { id: 13, category: '算法进阶', name: '分治与二分', order: 2 },
+    { id: 14, category: '算法进阶', name: '图论基础', order: 3 },
+    { id: 15, category: '数据结构', name: '栈与队列', order: 1 },
+    { id: 16, category: '数据结构', name: '树与堆', order: 2 },
+    { id: 17, category: '考级备战', name: '等级考试专项', order: 1 },
+    { id: 18, category: '竞赛挑战', name: 'CSP-S 综合挑战', order: 1 }
+  ];
+  return list;
+}
 function inferCategoryAndTopic(title, desc, source) {
   const t = `${title || ''} ${desc || ''} ${source || ''}`;
   if (/迷宫|DFS|深度优先|搜索|路径/.test(t)) return { category: '核心算法', topic: '深度优先搜索-DFS' };
@@ -253,18 +291,32 @@ function inferCategoryAndTopic(title, desc, source) {
   return { category: '基础进阶', topic: '综合练习' };
 }
 
+/* =========================================================
+   数据加载 / 迁移 / 题单初始化
+   ========================================================= */
 function loadDB() {
-  const raw = localStorage.getItem(DB_KEY);
+  let raw = localStorage.getItem(DB_KEY);
+  if (!raw) {
+    const oldKeys = ['oj_platform_db_v12', 'oj_platform_db_v11', 'oj_platform_db_v10', 'oj_platform_db_v9', 'oj_platform_db_v8'];
+    for (const k of oldKeys) {
+      const old = localStorage.getItem(k);
+      if (old) {
+        try { const d = JSON.parse(old); localStorage.setItem(DB_KEY, JSON.stringify(d)); raw = JSON.stringify(d); break; } catch(e) {}
+      }
+    }
+  }
   if (raw) {
     try {
       const d = JSON.parse(raw);
       d.cloudUrl = d.cloudUrl || DEFAULT_CLOUD_URL;
       d.cloudKey = d.cloudKey || DEFAULT_CLOUD_KEY;
       DB = d;
+      ensureTopicLists();
       sanitizeAllProblems();
-      return d;
-    } catch(e){}
+      return DB;
+    } catch(e) {}
   }
+  const defaults = buildDefaultTopicLists();
   const db = {
     users: [
       { id: 1, username: 'teacher', password: '123456', role: 'teacher', className: '' },
@@ -300,7 +352,7 @@ function loadDB() {
         testCases: [ { input: '5\n1 -2 3 4 -1', output: '7' }, { input: '3\n-1 -2 -3', output: '-1' } ]
       },
       {
-        id: 3, problemNo: '1003', title: '回文串判断', category: '基础进阶', topic: '数组与字符串', topicOrder: 1,
+        id: 3, problemNo: '1003', title: '回文串判断', category: '基础进阶', topic: '数组与字符串', topicOrder: 2,
         difficulty: 'easy', source: '本地示例',
         description: '输入一个字符串，判断它是否是回文串（正读反读相同）。',
         inputFormat: '一行一个字符串',
@@ -320,7 +372,7 @@ function loadDB() {
         testCases: [ { input: '189', output: '18' }, { input: '0', output: '0' }, { input: '2147483647', output: '46' } ]
       },
       {
-        id: 5, problemNo: '1739', title: '迷宫的所有路径', category: '核心算法', topic: '深度优先搜索-DFS', topicOrder: 1,
+        id: 5, problemNo: '1739', title: '迷宫的所有路径', category: '核心算法', topic: '深度优先搜索-DFS', topicOrder: 6,
         difficulty: 'medium', source: '东方博宜OJ #1739',
         description: '已知一个 N×N 的迷宫，允许往上、下、左、右四个方向行走，且迷宫中没有任何障碍，所有的点都可以走。现请你按照右、下、左、上顺序进行搜索，找出从左上角到右下角的所有路径。',
         inputFormat: '输入一个整数 N（N≤5）代表迷宫的大小。',
@@ -340,7 +392,7 @@ function loadDB() {
         testCases: [{ input: '6', output: '8' }, { input: '1', output: '1' }]
       },
       {
-        id: 7, problemNo: '1102', title: '贪心硬币兑换', category: '核心算法', topic: '贪心', topicOrder: 1,
+        id: 7, problemNo: '1102', title: '贪心硬币兑换', category: '核心算法', topic: '贪心', topicOrder: 2,
         difficulty: 'easy', source: '本地示例',
         description: '用最少数量的硬币凑出目标金额。',
         inputFormat: '一个整数 amount',
@@ -350,7 +402,7 @@ function loadDB() {
         testCases: [{ input: '6', output: '2' }]
       },
       {
-        id: 8, problemNo: '1103', title: '进制转换', category: '核心算法', topic: '进制转换', topicOrder: 1,
+        id: 8, problemNo: '1103', title: '进制转换', category: '核心算法', topic: '进制转换', topicOrder: 3,
         difficulty: 'easy', source: '本地示例',
         description: '将十进制正整数转换为 R 进制。',
         inputFormat: '两个整数 n 和 r',
@@ -360,7 +412,7 @@ function loadDB() {
         testCases: [{ input: '10 2', output: '1010' }]
       },
       {
-        id: 9, problemNo: '1104', title: '高精度加法', category: '核心算法', topic: '高精度运算', topicOrder: 1,
+        id: 9, problemNo: '1104', title: '高精度加法', category: '核心算法', topic: '高精度运算', topicOrder: 4,
         difficulty: 'medium', source: '本地示例',
         description: '计算两个超大非负整数的和。',
         inputFormat: '两行，每行一个大整数',
@@ -370,7 +422,7 @@ function loadDB() {
         testCases: [{ input: '999\n1', output: '1000' }]
       },
       {
-        id: 10, problemNo: '1105', title: '递归阶乘', category: '核心算法', topic: '递归进阶', topicOrder: 1,
+        id: 10, problemNo: '1105', title: '递归阶乘', category: '核心算法', topic: '递归进阶', topicOrder: 5,
         difficulty: 'easy', source: '本地示例',
         description: '使用递归计算 n!（n≤12）。',
         inputFormat: '一个整数 n',
@@ -382,16 +434,19 @@ function loadDB() {
     ],
     submissions: [],
     chats: [],
+    topicLists: defaults,
+    topicListsUpdatedAt: 0,
     backendUrl: '', chatWsUrl: '',
     cloudUrl: DEFAULT_CLOUD_URL,
     cloudKey: DEFAULT_CLOUD_KEY,
-    nextId: { user: 3, announcement: 3, post: 2, reply: 2, problem: 11, submission: 1, chat: 1 }
+    nextId: { user: 3, announcement: 3, post: 2, reply: 2, problem: 11, submission: 1, chat: 1, topicList: 30 }
   };
-  saveDB(db);
-  return db;
+  DB = db;
+  saveDB(DB);
+  return DB;
 }
 function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], nextId: {} };
+let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], topicLists: [], nextId: {} };
 let CURRENT_USER = null;
 let rankMode = 'week';
 let chatSocket = null;
@@ -400,23 +455,69 @@ let cloudSyncEnabled = true;
 let cloudPollTimer = null;
 let isSyncing = false;
 
-/* 题库筛选状态 */
+/* 题库/题单筛选状态 */
 let problemFilterCategory = '全部';
 let problemSearchKeyword = '';
 let problemFilterTopic = '';
+let topicSearchKeyword = '';
+let topicFilterCategory = '全部';
+
+/* 聊天状态 */
+let chatMode = 'room'; // 'room' | 'private'
+let chatPeerId = null;
 
 /* =========================================================
-   题目编号 / 分类 / 样例清洗
+   题单初始化
+   ========================================================= */
+function ensureTopicLists() {
+  if (!Array.isArray(DB.topicLists)) {
+    DB.topicLists = buildDefaultTopicLists();
+    if (Array.isArray(DB.problems)) {
+      DB.problems.forEach(p => {
+        const cat = p.category || '基础进阶';
+        if (p.topic && p.topic !== UNASSIGNED_TOPIC && !DB.topicLists.some(t => t.category === cat && t.name === p.topic)) {
+          const order = DB.topicLists.filter(t => t.category === cat).length + 1;
+          const maxId = DB.topicLists.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
+          DB.topicLists.push({ id: maxId, category: cat, name: p.topic, order });
+        }
+      });
+    }
+    DB.topicListsUpdatedAt = DB.topicListsUpdatedAt || 0;
+  }
+  if (!DB.nextId) DB.nextId = {};
+  const maxTl = (DB.topicLists || []).reduce((m, x) => Math.max(m, x.id || 0), 0);
+  DB.nextId.topicList = Math.max(DB.nextId.topicList || 1, maxTl + 1);
+  saveDB(DB);
+}
+function ensureTopicExists(category, name) {
+  const cat = category || '基础进阶';
+  const nm = (name || '').trim();
+  if (!nm) return '';
+  if (!Array.isArray(DB.topicLists)) ensureTopicLists();
+  const exists = DB.topicLists.some(t => t.category === cat && t.name === nm);
+  if (!exists) {
+    const order = DB.topicLists.filter(t => t.category === cat).length + 1;
+    DB.topicLists.push({ id: DB.nextId.topicList++, category: cat, name: nm, order });
+    DB.topicListsUpdatedAt = Date.now();
+  }
+  return nm;
+}
+function encodeTopicVal(tl) { return `${tl.category}||${tl.name}`; }
+function decodeTopicVal(v) {
+  if (!v) return null;
+  const idx = String(v).indexOf('||');
+  if (idx < 0) return null;
+  return { category: v.slice(0, idx), name: v.slice(idx + 2) };
+}
+
+/* =========================================================
+   题目编号 / 清洗
    ========================================================= */
 function getProblemNo(p) {
-  if (p && p.problemNo !== undefined && p.problemNo !== null && String(p.problemNo).trim() !== '') {
-    return String(p.problemNo).trim();
-  }
+  if (p && p.problemNo !== undefined && p.problemNo !== null && String(p.problemNo).trim() !== '') return String(p.problemNo).trim();
   return p ? String(p.id) : '';
 }
-function problemLabel(p) {
-  return '#' + getProblemNo(p);
-}
+function problemLabel(p) { return '#' + getProblemNo(p); }
 function extractNoFromSource(source) {
   if (!source) return '';
   const m = String(source).match(/#\s*(\d+)/);
@@ -530,18 +631,13 @@ function sanitizeProblemInPlace(p) {
   } else {
     p.testCases = p.testCases.map(s => splitSampleInputOutput(s)).filter(s => s.input || s.output);
   }
-  // 题号自动同步：如果 source 有 #1739 且旧题号是默认 id 或空，自动改为 1739
   const fromSource = extractNoFromSource(p.source);
-  if (fromSource && (!p.problemNo || String(p.problemNo) === String(p.id))) {
-    p.problemNo = fromSource;
-  } else if (!p.problemNo) {
-    p.problemNo = fromSource || String(p.id);
-  }
-  // 分类与题单推断
+  if (fromSource && (!p.problemNo || String(p.problemNo) === String(p.id))) p.problemNo = fromSource;
+  else if (!p.problemNo) p.problemNo = fromSource || String(p.id);
   const inferred = inferCategoryAndTopic(p.title, p.description, p.source);
   if (!p.category) p.category = inferred.category;
   if (!p.topic) p.topic = inferred.topic;
-  if (!p.topicOrder) p.topicOrder = 1;
+  if (p.topicOrder === undefined) p.topicOrder = 1;
   if (p.submitCount === undefined) p.submitCount = 0;
   if (p.acCount === undefined) p.acCount = 0;
   return p;
@@ -594,16 +690,13 @@ function parsePlainProblemText(text) {
   const outMatch = rest.match(/(?:输出格式|输出描述|输出)[\s:：]*([\s\S]*?)(?=(?:【样例输入】|样例输入|输入样例|样例)[\s:：]?|$)/);
   const sampleInMatch = rest.match(/(?:【样例输入】|样例输入|输入样例)[\s:：]*([\s\S]*?)(?=(?:【样例输出】|样例输出|输出样例)[\s:：]?|$)/);
   const sampleOutMatch = rest.match(/(?:【样例输出】|样例输出|输出样例)[\s:：]*([\s\S]*?)(?=$)/);
-
   let description = descMatch ? descMatch[1] : rest;
   let inputFormat = inMatch ? inMatch[1] : '';
   let outputFormat = outMatch ? outMatch[1] : '';
-
   const cutSample = str => String(str || '').replace(/(?:【样例输入】|样例输入|输入复制)[\s\S]*$/, '').trim();
   description = cutSample(cleanOJText(description));
   inputFormat = cutSample(cleanOJText(inputFormat));
   outputFormat = cutSample(cleanOJText(outputFormat));
-
   const samples = [];
   if (sampleInMatch && sampleOutMatch) {
     const pair = splitSampleInputOutput({ input: sampleInMatch[1], output: sampleOutMatch[1] });
@@ -669,10 +762,7 @@ function saveCloud() {
   saveDB(DB);
   cloudSyncEnabled = !!DB.cloudUrl;
   updateCloudStatus();
-  if (cloudSyncEnabled) {
-    startCloudPolling();
-    pullCloud(true);
-  }
+  if (cloudSyncEnabled) { startCloudPolling(); pullCloud(true); }
   alert('云同步设置已保存');
 }
 function updateCloudStatus() {
@@ -701,9 +791,7 @@ function mergeDB(a, b) {
           item.replies.forEach(r => { if (!rm.has(r.id)) rm.set(r.id, r); });
           old.replies = Array.from(rm.values());
         }
-        if (old.reads && item.reads) {
-          old.reads = Array.from(new Set([...old.reads, ...item.reads]));
-        }
+        if (old.reads && item.reads) old.reads = Array.from(new Set([...old.reads, ...item.reads]));
         if (!old.problemNo && item.problemNo) old.problemNo = item.problemNo;
         if (!old.category && item.category) old.category = item.category;
         if (!old.topic && item.topic) old.topic = item.topic;
@@ -717,17 +805,31 @@ function mergeDB(a, b) {
   res.problems = unionById(a.problems, b.problems);
   res.submissions = unionById(a.submissions, b.submissions);
   res.chats = unionById(a.chats, b.chats);
-  res.chats.sort((x,y) => (x.createdAt||0) - (y.createdAt||0));
+  res.chats.sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
   if (res.chats.length > 500) res.chats = res.chats.slice(-500);
-  const maxId = (arr) => (arr||[]).reduce((m, x) => Math.max(m, x.id||0), 0) + 1;
+
+  // 题单列表：用较新时间戳为准，避免删除被旧本地数据复活
+  const remoteT = a.topicListsUpdatedAt || 0;
+  const localT = b.topicListsUpdatedAt || 0;
+  if (Array.isArray(a.topicLists) && remoteT >= localT) {
+    res.topicLists = JSON.parse(JSON.stringify(a.topicLists));
+  } else if (Array.isArray(b.topicLists)) {
+    res.topicLists = JSON.parse(JSON.stringify(b.topicLists));
+  } else {
+    res.topicLists = buildDefaultTopicLists();
+  }
+  res.topicListsUpdatedAt = Math.max(remoteT, localT);
+
+  const maxId = arr => (arr || []).reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
   res.nextId = {
-    user: Math.max(a.nextId?.user||1, b.nextId?.user||1, maxId(res.users)),
-    announcement: Math.max(a.nextId?.announcement||1, b.nextId?.announcement||1, maxId(res.announcements)),
-    post: Math.max(a.nextId?.post||1, b.nextId?.post||1, maxId(res.posts)),
-    reply: Math.max(a.nextId?.reply||1, b.nextId?.reply||1, maxId(res.posts.flatMap(p=>p.replies||[]))),
-    problem: Math.max(a.nextId?.problem||1, b.nextId?.problem||1, maxId(res.problems)),
-    submission: Math.max(a.nextId?.submission||1, b.nextId?.submission||1, maxId(res.submissions)),
-    chat: Math.max(a.nextId?.chat||1, b.nextId?.chat||1, maxId(res.chats))
+    user: Math.max(a.nextId?.user || 1, b.nextId?.user || 1, maxId(res.users)),
+    announcement: Math.max(a.nextId?.announcement || 1, b.nextId?.announcement || 1, maxId(res.announcements)),
+    post: Math.max(a.nextId?.post || 1, b.nextId?.post || 1, maxId(res.posts)),
+    reply: Math.max(a.nextId?.reply || 1, b.nextId?.reply || 1, maxId(res.posts.flatMap(p => p.replies || []))),
+    problem: Math.max(a.nextId?.problem || 1, b.nextId?.problem || 1, maxId(res.problems)),
+    submission: Math.max(a.nextId?.submission || 1, b.nextId?.submission || 1, maxId(res.submissions)),
+    chat: Math.max(a.nextId?.chat || 1, b.nextId?.chat || 1, maxId(res.chats)),
+    topicList: Math.max(a.nextId?.topicList || 1, b.nextId?.topicList || 1, maxId(res.topicLists))
   };
   res.cloudUrl = a.cloudUrl || b.cloudUrl || DEFAULT_CLOUD_URL;
   res.cloudKey = a.cloudKey || b.cloudKey || DEFAULT_CLOUD_KEY;
@@ -746,6 +848,7 @@ async function pushCloud(silent = false) {
         const remote = json.record ? json.record : json;
         if (remote && remote.users) {
           DB = mergeDB(remote, DB);
+          ensureTopicLists();
           sanitizeAllProblems();
           saveDB(DB);
         }
@@ -774,23 +877,19 @@ async function pullCloud(silent = false) {
     const remote = json.record ? json.record : json;
     if (remote && remote.users) {
       DB = mergeDB(remote, DB);
+      ensureTopicLists();
       sanitizeAllProblems();
       saveDB(DB);
       if (!silent) alert('已从云端拉取最新数据');
       if (CURRENT_USER) {
         if (currentPage === 'home') {
+          markCurrentChatRead();
           refreshChatArea();
+          updateChatBadges();
           const rl = document.getElementById('rankList');
           if (rl) rl.innerHTML = buildRanking(rankMode);
-        } else if (currentPage === 'problemDetail') {
-          const subBox = document.getElementById('problemSubs');
-          if (subBox && currentProblemId) subBox.innerHTML = buildMyProblemSubsHtml(currentProblemId);
-          const allBox = document.getElementById('allProblemSubs');
-          if (allBox && currentProblemId) allBox.innerHTML = buildAllProblemSubsHtml(currentProblemId);
-        } else if (currentPage === 'problems') {
-          renderPage('problems');
-        } else if (currentPage === 'import') {
-          renderPage('import');
+        } else {
+          updateChatBadges();
         }
       }
     } else if (!silent) {
@@ -850,6 +949,7 @@ function doLogout() {
   CURRENT_USER = null; currentProblemId = null;
   sessionStorage.removeItem('oj_current_user');
   if (chatSocket) { try { chatSocket.close(); } catch(e){} chatSocket = null; }
+  document.title = '社团 OJ 与通知平台';
   document.getElementById('app').style.display = 'none';
   document.getElementById('loginPage').style.display = 'flex';
   renderRecentAccounts();
@@ -904,9 +1004,27 @@ function connectChatSocket() {
     chatSocket.onmessage = (e) => {
       try {
         const msg = JSON.parse(e.data);
-        DB.chats.push({ id: DB.nextId.chat++, userId: msg.userId, username: msg.username, content: msg.content, createdAt: msg.createdAt || Date.now() });
+        if (Number(msg.userId) === Number(CURRENT_USER.id)) return; // 忽略自己广播回来的
+        const type = msg.type || 'room';
+        if (type === 'private' && Number(msg.userId) !== Number(CURRENT_USER.id) && Number(msg.toUserId) !== Number(CURRENT_USER.id)) return;
+        DB.chats.push({
+          id: DB.nextId.chat++,
+          type,
+          userId: msg.userId,
+          username: msg.username,
+          toUserId: msg.toUserId || null,
+          content: msg.content,
+          createdAt: msg.createdAt || Date.now()
+        });
         if (DB.chats.length > 500) DB.chats = DB.chats.slice(-500);
-        saveDB(DB); refreshChatArea();
+        saveDB(DB);
+        const matches = (type === 'room' && chatMode === 'room') ||
+          (type === 'private' && chatMode === 'private' && Number(msg.userId) === Number(chatPeerId) && Number(msg.toUserId) === Number(CURRENT_USER.id));
+        if (currentPage === 'home') {
+          if (matches) markCurrentChatRead();
+          refreshChatArea();
+        }
+        updateChatBadges();
       } catch(err) {}
     };
     chatSocket.onclose = () => { setTimeout(() => { if (DB.chatWsUrl && CURRENT_USER) connectChatSocket(); }, 3000); };
@@ -922,6 +1040,7 @@ const PAGES = [
   { key: 'home', label: '首页', icon: '🏠' },
   { key: 'announcements', label: '公告', icon: '📢' },
   { key: 'posts', label: '讨论', icon: '💬' },
+  { key: 'topics', label: '题单', icon: '🗂️' },
   { key: 'problems', label: '题库', icon: '📚' },
   { key: 'submissions', label: '提交记录', icon: '📝' },
   { key: 'stats', label: '统计', icon: '📊' },
@@ -930,12 +1049,16 @@ const PAGES = [
 ];
 function renderNav() {
   const nav = document.getElementById('navBar');
-  nav.innerHTML = PAGES.filter(p => !p.teacherOnly || CURRENT_USER.role === 'teacher')
+  if (!nav) return;
+  nav.innerHTML = PAGES.filter(p => !p.teacherOnly || (CURRENT_USER && CURRENT_USER.role === 'teacher'))
     .map(p => {
       let badge = '';
-      if (p.key === 'announcements' && CURRENT_USER.role === 'student') {
+      if (p.key === 'home' && CURRENT_USER) {
+        try { const u = getUnreadCounts().total; if (u > 0) badge += `<span class="nav-badge">${u}</span>`; } catch(e) {}
+      }
+      if (p.key === 'announcements' && CURRENT_USER && CURRENT_USER.role === 'student') {
         const unread = DB.announcements.filter(a => !a.reads.includes(CURRENT_USER.id)).length;
-        if (unread > 0) badge = `<span class="unread-dot"></span>`;
+        if (unread > 0) badge += `<span class="unread-dot"></span>`;
       }
       return `<button class="${currentPage===p.key?'active':''}" onclick="renderPage('${p.key}')">${p.icon} ${p.label}${badge}</button>`;
     }).join('');
@@ -948,6 +1071,7 @@ function renderPage(key) {
   if (key === 'home') { main.innerHTML = pageHome(); bindHomeEvents(); }
   else if (key === 'announcements') main.innerHTML = pageAnnouncements();
   else if (key === 'posts') main.innerHTML = pagePosts();
+  else if (key === 'topics') main.innerHTML = pageTopics();
   else if (key === 'problems') main.innerHTML = pageProblems();
   else if (key === 'problemDetail') main.innerHTML = pageProblemDetail();
   else if (key === 'submissions') main.innerHTML = pageSubmissions();
@@ -957,7 +1081,245 @@ function renderPage(key) {
 }
 
 /* =========================================================
-   首页
+   聊天未读 / 私聊 / 公共聊天室
+   ========================================================= */
+function getReadStateKey() { return 'oj_chat_read_v1_' + (CURRENT_USER ? CURRENT_USER.id : 'guest'); }
+function getReadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(getReadStateKey()) || '{}');
+    return { room: s.room || 0, private: s.private || {} };
+  } catch(e) { return { room: 0, private: {} }; }
+}
+function saveReadState(st) {
+  localStorage.setItem(getReadStateKey(), JSON.stringify(st));
+}
+function getUnreadCounts() {
+  if (!CURRENT_USER) return { room: 0, private: {}, total: 0 };
+  const st = getReadState();
+  const privMap = {};
+  let room = 0;
+  DB.chats.forEach(m => {
+    if (!m || Number(m.userId) === Number(CURRENT_USER.id)) return;
+    const t = m.type || 'room';
+    if (t === 'room') {
+      if ((m.createdAt || 0) > (st.room || 0)) room++;
+    } else if (t === 'private' && Number(m.toUserId) === Number(CURRENT_USER.id)) {
+      const peer = Number(m.userId);
+      if ((m.createdAt || 0) > Number(st.private[peer] || 0)) {
+        privMap[peer] = (privMap[peer] || 0) + 1;
+      }
+    }
+  });
+  let total = room;
+  Object.values(privMap).forEach(v => total += v);
+  return { room, private: privMap, total };
+}
+function markCurrentChatRead() {
+  if (!CURRENT_USER) return;
+  const st = getReadState();
+  if (chatMode === 'room') {
+    let maxT = 0;
+    DB.chats.forEach(m => {
+      if ((m.type || 'room') === 'room' && Number(m.userId) !== Number(CURRENT_USER.id) && (m.createdAt || 0) > maxT) maxT = m.createdAt || 0;
+    });
+    if (maxT > (st.room || 0)) st.room = maxT;
+  } else if (chatPeerId) {
+    const peer = Number(chatPeerId);
+    let maxT = 0;
+    DB.chats.forEach(m => {
+      if (m.type === 'private' && Number(m.userId) === peer && Number(m.toUserId) === Number(CURRENT_USER.id) && (m.createdAt || 0) > maxT) {
+        maxT = m.createdAt || 0;
+      }
+    });
+    if (maxT > Number(st.private[peer] || 0)) st.private[peer] = maxT;
+  }
+  saveReadState(st);
+}
+function getVisibleChatMessages() {
+  if (!CURRENT_USER) return [];
+  if (chatMode === 'room') {
+    return DB.chats.filter(m => (m.type || 'room') === 'room');
+  }
+  if (!chatPeerId) return [];
+  const me = Number(CURRENT_USER.id), peer = Number(chatPeerId);
+  return DB.chats.filter(m =>
+    m.type === 'private' &&
+    ((Number(m.userId) === me && Number(m.toUserId) === peer) ||
+     (Number(m.userId) === peer && Number(m.toUserId) === me))
+  );
+}
+function buildChatMessagesInner() {
+  if (!CURRENT_USER) return '';
+  const msgs = getVisibleChatMessages().slice(-100);
+  if (!msgs.length) {
+    return `<div style="text-align:center;color:#999;padding:20px">${chatMode === 'room' ? '还没有消息，来说第一句吧~' : '该私聊还没有消息，发一句打个招呼吧~'}</div>`;
+  }
+  return msgs.map(m => {
+    const mine = Number(m.userId) === Number(CURRENT_USER.id);
+    const u = DB.users.find(x => x.id === m.userId);
+    const name = m.username || (u ? u.username : '未知');
+    const isPrivate = (m.type || 'room') === 'private';
+    const toUser = isPrivate && m.toUserId ? DB.users.find(x => x.id === Number(m.toUserId)) : null;
+    let title = name;
+    if (isPrivate) {
+      if (mine) title = name + ' → ' + (toUser ? toUser.username : '对方');
+      else title = name + '（私聊）';
+    }
+    return `<div class="chat-msg ${mine?'mine':''}"><div class="meta">${escapeHtml(title)} · ${fmtTime(m.createdAt)}</div><div class="bubble">${escapeHtml(m.content)}</div></div>`;
+  }).join('');
+}
+function buildChatTargetOptions() {
+  if (!CURRENT_USER) return '';
+  const unread = getUnreadCounts();
+  const selVal = chatMode === 'room' ? 'room' : String(chatPeerId || '');
+  let html = `<option value="room" ${selVal==='room'?'selected':''}>🌐 公共聊天室${unread.room ? `（未读 ${unread.room}）` : ''}</option>`;
+  const others = DB.users.filter(u => Number(u.id) !== Number(CURRENT_USER.id));
+  const groups = [
+    { role: 'teacher', label: '教师' },
+    { role: 'student', label: '学生' }
+  ];
+  groups.forEach(g => {
+    const arr = others.filter(u => u.role === g.role);
+    if (!arr.length) return;
+    html += `<optgroup label="${g.label}">`;
+    arr.forEach(u => {
+      const cnt = unread.private[u.id] || 0;
+      const extra = u.className ? `（${u.className}）` : '';
+      html += `<option value="${u.id}" ${String(u.id)===selVal?'selected':''}>${escapeHtml(u.username)}${escapeHtml(extra)}${g.role==='teacher'?' [教师]':''}${cnt?`（未读 ${cnt}）`:''}</option>`;
+    });
+    html += `</optgroup>`;
+  });
+  return html;
+}
+function buildChatPanelHtml() {
+  const unread = getUnreadCounts();
+  const peer = chatPeerId ? DB.users.find(u => Number(u.id) === Number(chatPeerId)) : null;
+  const targetText = chatMode === 'room' ? '公共聊天室' : (peer ? '与 ' + peer.username + ' 私聊' : '私聊（未选择对象）');
+  const placeholder = chatMode === 'room' ? '发送到公共聊天室...' : '发送私聊消息...';
+  return `
+    <div class="chat-header">
+      <h3>💬 即时聊天 <span style="font-size:12px;font-weight:400;color:#888">（${DB.chatWsUrl ? 'WebSocket' : (cloudSyncEnabled ? '云同步自动同步' : '本地同步')}）</span></h3>
+      <div class="chat-target-row">
+        <span>聊天对象：</span>
+        <select id="chatTargetSelect" onchange="switchChatTarget(this.value)">${buildChatTargetOptions()}</select>
+      </div>
+      <div style="font-size:12px;color:#888">当前：${escapeHtml(targetText)}${unread.total ? ` · 未读 ${unread.total}` : ''}</div>
+    </div>
+    <div id="chatBannerWrap">${unread.total ? `<div class="chat-unread-banner" onclick="jumpToFirstUnread()"><span>🔔 有 ${unread.total} 条未读新消息</span><span>点击查看</span></div>` : ''}</div>
+    <div class="chat-messages" id="chatMessages">${buildChatMessagesInner()}</div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="${placeholder}" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn" onclick="sendChat()">发送</button>
+    </div>`;
+}
+function refreshChatArea() {
+  const box = document.getElementById('chatMessages');
+  if (box) { box.innerHTML = buildChatMessagesInner(); box.scrollTop = box.scrollHeight; }
+}
+function refreshChatPanel() {
+  const container = document.getElementById('chatPanelContainer');
+  if (container) {
+    container.innerHTML = buildChatPanelHtml();
+    const box = document.getElementById('chatMessages');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+}
+function updateChatBadges() {
+  if (!CURRENT_USER) return;
+  renderNav();
+  const unread = getUnreadCounts();
+  document.title = unread.total ? `(${unread.total}) 社团 OJ 与通知平台` : '社团 OJ 与通知平台';
+  const wrap = document.getElementById('chatBannerWrap');
+  if (wrap) {
+    wrap.innerHTML = unread.total
+      ? `<div class="chat-unread-banner" onclick="jumpToFirstUnread()"><span>🔔 有 ${unread.total} 条未读新消息</span><span>点击查看</span></div>`
+      : '';
+  }
+  const sel = document.getElementById('chatTargetSelect');
+  if (sel) {
+    const expected = chatMode === 'room' ? 'room' : String(chatPeerId || '');
+    sel.innerHTML = buildChatTargetOptions();
+    if ([...sel.options].some(o => o.value === expected)) sel.value = expected;
+  }
+}
+function switchChatTarget(val) {
+  if (val === 'room') { chatMode = 'room'; chatPeerId = null; }
+  else { chatMode = 'private'; chatPeerId = parseInt(val); }
+  markCurrentChatRead();
+  refreshChatPanel();
+  updateChatBadges();
+}
+function jumpToFirstUnread() {
+  if (!CURRENT_USER) return;
+  const st = getReadState();
+  let target = null;
+  DB.chats.forEach(m => {
+    if (!m || Number(m.userId) === Number(CURRENT_USER.id)) return;
+    const type = m.type || 'room';
+    let unread = false, peer = null;
+    if (type === 'room' && (m.createdAt || 0) > (st.room || 0)) unread = true;
+    else if (type === 'private' && Number(m.toUserId) === Number(CURRENT_USER.id) && (m.createdAt || 0) > Number(st.private[m.userId] || 0)) {
+      unread = true; peer = Number(m.userId);
+    }
+    if (unread && (!target || (m.createdAt || 0) > target.t)) target = { type, peer, t: m.createdAt || 0 };
+  });
+  if (!target) { alert('没有未读消息'); return; }
+  if (target.type === 'room') switchChatTarget('room');
+  else switchChatTarget(String(target.peer));
+}
+function sendChat() {
+  if (!CURRENT_USER) return;
+  const input = document.getElementById('chatInput');
+  const content = input ? input.value.trim() : '';
+  if (!content) return;
+  const base = { id: DB.nextId.chat++, userId: CURRENT_USER.id, username: CURRENT_USER.username, content, createdAt: Date.now() };
+  let msg;
+  if (chatMode === 'private') {
+    if (!chatPeerId) { alert('请先选择私聊对象'); return; }
+    const peer = DB.users.find(u => Number(u.id) === Number(chatPeerId));
+    if (!peer) { alert('对方账号不存在'); return; }
+    msg = { ...base, type: 'private', toUserId: peer.id, toUsername: peer.username };
+  } else {
+    msg = { ...base, type: 'room' };
+  }
+  DB.chats.push(msg);
+  if (DB.chats.length > 500) DB.chats = DB.chats.slice(-500);
+  saveDB(DB);
+  if (input) input.value = '';
+  markCurrentChatRead();
+  refreshChatArea();
+  updateChatBadges();
+  if (cloudSyncEnabled) pushCloud(true);
+  if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+    chatSocket.send(JSON.stringify({
+      type: msg.type,
+      userId: msg.userId,
+      username: msg.username,
+      toUserId: msg.toUserId || null,
+      content: msg.content,
+      createdAt: msg.createdAt
+    }));
+  }
+}
+function bindHomeEvents() {
+  if (CURRENT_USER) markCurrentChatRead();
+  const box = document.getElementById('chatMessages');
+  if (box) box.scrollTop = box.scrollHeight;
+  updateChatBadges();
+}
+window.addEventListener('storage', e => {
+  if (e.key !== DB_KEY) return;
+  DB = loadDB();
+  if (currentPage === 'home') {
+    refreshChatArea();
+    updateChatBadges();
+    const rl = document.getElementById('rankList');
+    if (rl) rl.innerHTML = buildRanking(rankMode);
+  }
+});
+
+/* =========================================================
+   首页（左内容 + 右聊天）
    ========================================================= */
 function pageHome() {
   const subs = DB.submissions;
@@ -969,33 +1331,37 @@ function pageHome() {
   const myMonth = countACInRange(mySubs, startOfMonth(), Date.now());
   const rankHtml = buildRanking(rankMode);
   const annHtml = buildHomeAnnouncements();
-  const chatHtml = buildChat();
   return `
-    <div class="card">
-      <h3>🏠 欢迎回来，${CURRENT_USER.username}</h3>
-      <div class="stats-grid">
-        <div class="stat-box"><div class="num">${myTotal}</div><div class="label">总提交量</div></div>
-        <div class="stat-box"><div class="num">${myAC}</div><div class="label">通过次数</div></div>
-        <div class="stat-box"><div class="num">${myRate}%</div><div class="label">正确率</div></div>
-        <div class="stat-box"><div class="num">${myWeek}</div><div class="label">本周做题量</div></div>
-        <div class="stat-box"><div class="num">${myMonth}</div><div class="label">本月做题量</div></div>
-      </div>
-    </div>
-    <div class="home-grid">
-      <div class="card">
-        <h3>🏆 排行榜</h3>
-        <div class="rank-tabs">
-          <button class="${rankMode==='week'?'active':''}" onclick="setRankMode('week')">本周做题量</button>
-          <button class="${rankMode==='month'?'active':''}" onclick="setRankMode('month')">本月做题量</button>
-          <button class="${rankMode==='rate'?'active':''}" onclick="setRankMode('rate')">正确率</button>
+    <div class="home-layout">
+      <div class="home-left">
+        <div class="card">
+          <h3>🏠 欢迎回来，${CURRENT_USER.username}</h3>
+          <div class="stats-grid">
+            <div class="stat-box"><div class="num">${myTotal}</div><div class="label">总提交量</div></div>
+            <div class="stat-box"><div class="num">${myAC}</div><div class="label">通过次数</div></div>
+            <div class="stat-box"><div class="num">${myRate}%</div><div class="label">正确率</div></div>
+            <div class="stat-box"><div class="num">${myWeek}</div><div class="label">本周做题量</div></div>
+            <div class="stat-box"><div class="num">${myMonth}</div><div class="label">本月做题量</div></div>
+          </div>
         </div>
-        <div id="rankList">${rankHtml}</div>
+        <div class="home-grid">
+          <div class="card">
+            <h3>🏆 排行榜</h3>
+            <div class="rank-tabs">
+              <button class="${rankMode==='week'?'active':''}" onclick="setRankMode('week')">本周做题量</button>
+              <button class="${rankMode==='month'?'active':''}" onclick="setRankMode('month')">本月做题量</button>
+              <button class="${rankMode==='rate'?'active':''}" onclick="setRankMode('rate')">正确率</button>
+            </div>
+            <div id="rankList">${rankHtml}</div>
+          </div>
+          <div class="card"><h3>📢 最新公告</h3>${annHtml}</div>
+        </div>
       </div>
-      <div class="card"><h3>📢 最新公告</h3>${annHtml}</div>
-    </div>
-    <div class="card">
-      <h3>💬 即时聊天 <span style="font-size:12px;font-weight:400;color:#888">（${DB.chatWsUrl ? 'WebSocket' : (cloudSyncEnabled ? '云同步自动同步' : '本地同步')}）</span></h3>
-      ${chatHtml}
+      <div class="home-right">
+        <div class="card chat-card" id="chatCard">
+          <div id="chatPanelContainer">${buildChatPanelHtml()}</div>
+        </div>
+      </div>
     </div>`;
 }
 function setRankMode(mode) {
@@ -1044,48 +1410,6 @@ function buildHomeAnnouncements() {
     <div class="content">${escapeHtml(a.content)}</div>
   </div>`).join('') + `<div style="margin-top:10px"><button class="btn btn-sm" onclick="renderPage('announcements')">查看全部公告</button></div>`;
 }
-
-/* =========================================================
-   聊天
-   ========================================================= */
-function buildChat() {
-  return `<div class="chat-box"><div class="chat-messages" id="chatMessages">${buildChatMessagesInner()}</div>
-    <div class="chat-input-row"><input type="text" id="chatInput" placeholder="输入消息，回车发送..." onkeydown="if(event.key==='Enter')sendChat()">
-    <button class="btn" onclick="sendChat()">发送</button></div></div>`;
-}
-function buildChatMessagesInner() {
-  const msgs = DB.chats.slice(-100);
-  if (msgs.length === 0) return `<div style="text-align:center;color:#999;padding:20px">还没有消息，来说第一句吧~</div>`;
-  return msgs.map(m => {
-    const mine = m.userId === CURRENT_USER.id;
-    const u = DB.users.find(x => x.id === m.userId);
-    const name = m.username || (u ? u.username : '未知');
-    return `<div class="chat-msg ${mine?'mine':''}"><div class="meta">${escapeHtml(name)} · ${fmtTime(m.createdAt)}</div><div class="bubble">${escapeHtml(m.content)}</div></div>`;
-  }).join('');
-}
-function refreshChatArea() {
-  const box = document.getElementById('chatMessages');
-  if (box) { box.innerHTML = buildChatMessagesInner(); box.scrollTop = box.scrollHeight; }
-}
-function sendChat() {
-  const input = document.getElementById('chatInput');
-  const content = input.value.trim();
-  if (!content) return;
-  const msg = { id: DB.nextId.chat++, userId: CURRENT_USER.id, username: CURRENT_USER.username, content, createdAt: Date.now() };
-  DB.chats.push(msg);
-  if (DB.chats.length > 500) DB.chats = DB.chats.slice(-500);
-  saveDB(DB); input.value = ''; refreshChatArea();
-  if (cloudSyncEnabled) pushCloud(true);
-  if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
-    chatSocket.send(JSON.stringify({ userId: msg.userId, username: msg.username, content: msg.content, createdAt: msg.createdAt }));
-  }
-}
-function bindHomeEvents() { const box = document.getElementById('chatMessages'); if (box) box.scrollTop = box.scrollHeight; }
-window.addEventListener('storage', e => {
-  if (e.key !== DB_KEY) return;
-  DB = loadDB();
-  if (currentPage === 'home') { refreshChatArea(); const rl = document.getElementById('rankList'); if (rl) rl.innerHTML = buildRanking(rankMode); }
-});
 
 /* =========================================================
    公告 / 讨论
@@ -1172,12 +1496,186 @@ function addReply(postId) {
 }
 
 /* =========================================================
-   题库：分类/题单卡片 + 搜索/筛选 + 题目列表
+   题单页（独立页面）
    ========================================================= */
+function doTopicSearch() {
+  const inp = document.getElementById('topicSearchInput');
+  topicSearchKeyword = inp ? inp.value.trim() : '';
+  renderPage('topics');
+}
+function resetTopicFilters() {
+  topicSearchKeyword = '';
+  topicFilterCategory = '全部';
+  const inp = document.getElementById('topicSearchInput');
+  if (inp) inp.value = '';
+  renderPage('topics');
+}
+function setTopicFilterCategory(cat) {
+  topicFilterCategory = cat;
+  renderPage('topics');
+}
+function getCategoryMeta(name) {
+  return STD_CATEGORIES.find(c => c.name === name) || { name, icon: '📘', desc: '按主题分类的专项训练题单。' };
+}
+function getACProblemIdSet() {
+  const set = new Set();
+  DB.submissions.forEach(s => {
+    if (Number(s.userId) === Number(CURRENT_USER.id) && s.status === 'AC') set.add(s.problemId);
+  });
+  return set;
+}
+function topicProblemsOf(tl) {
+  return DB.problems.filter(p => (p.topic || '') === tl.name && ((p.category || '') === tl.category || !p.category));
+}
+function openTopicPractice(category, name) {
+  problemFilterCategory = category || '全部';
+  problemFilterTopic = name || '';
+  problemSearchKeyword = '';
+  renderPage('problems');
+}
+function pageTopics() {
+  sanitizeAllProblems();
+  ensureTopicLists();
+  const acSet = getACProblemIdSet();
+  const allTopics = DB.topicLists.slice();
+  const kw = topicSearchKeyword.trim().toLowerCase();
+  const searchBase = allTopics.filter(t => !kw || ((t.name || '') + ' ' + (t.category || '')).toLowerCase().includes(kw));
+
+  const catCountMap = {};
+  searchBase.forEach(t => { catCountMap[t.category] = (catCountMap[t.category] || 0) + 1; });
+  const catNames = [];
+  STD_CATEGORIES.forEach(c => { if (catCountMap[c.name]) catNames.push(c.name); });
+  Object.keys(catCountMap).forEach(c => { if (!catNames.includes(c)) catNames.push(c); });
+  if (topicFilterCategory !== '全部' && !catNames.includes(topicFilterCategory)) topicFilterCategory = '全部';
+
+  let list = searchBase.filter(t => topicFilterCategory === '全部' || t.category === topicFilterCategory);
+  list.sort((a,b) => {
+    const ia = STD_CATEGORIES.findIndex(c => c.name === a.category);
+    const ib = STD_CATEGORIES.findIndex(c => c.name === b.category);
+    if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    if ((a.order || 1) !== (b.order || 1)) return (a.order || 1) - (b.order || 1);
+    return String(a.name).localeCompare(String(b.name), 'zh');
+  });
+
+  let tabsHtml = `<span class="cat-tab ${topicFilterCategory==='全部'?'active':''}" onclick="setTopicFilterCategory('全部')">全部 <span class="cnt">${searchBase.length}</span></span>`;
+  catNames.forEach(c => {
+    tabsHtml += `<span class="cat-tab ${topicFilterCategory===c?'active':''}" onclick="setTopicFilterCategory('${escapeAttr(c)}')">${escapeHtml(c)} <span class="cnt">${catCountMap[c]}</span></span>`;
+  });
+
+  const meta = topicFilterCategory === '全部' ? { desc: '按主题选题，按顺序练习。' } : getCategoryMeta(topicFilterCategory);
+  const subTitle = topicFilterCategory === '全部' ? '全部题单' : topicFilterCategory;
+
+  let cardsHtml = '';
+  if (list.length === 0) {
+    cardsHtml = `<p style="color:#999;padding:12px 0">暂无题单${topicSearchKeyword ? '匹配搜索条件' : ''}</p>`;
+  } else {
+    cardsHtml = `<div class="topic-grid">` + list.map(tl => {
+      const probs = topicProblemsOf(tl);
+      const total = probs.length;
+      const acCnt = probs.filter(p => acSet.has(p.id)).length;
+      const pct = total ? Math.round(acCnt / total * 100) : 0;
+      const statusText = acCnt === 0 ? '未开始' : (acCnt >= total ? '已完成' : '练习中');
+      return `<div class="topic-card" onclick="openTopicPractice('${escapeAttr(tl.category)}','${escapeAttr(tl.name)}')">
+        ${CURRENT_USER.role === 'teacher' ? `<button class="del-btn" onclick="event.stopPropagation();deleteTopicList(${tl.id})">删除</button>` : ''}
+        <div>
+          <div class="order">${String(tl.order || 1).padStart(2,'0')} 学习顺序</div>
+          <div class="name">${escapeHtml(tl.name)}</div>
+        </div>
+        <div>
+          <div class="progress-info">
+            <span>已 AC <b>${acCnt}</b> / ${total} 题</span>
+            <span class="status-text">${statusText}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+
+  return `
+    <div class="card">
+      <div class="search-row">
+        <input type="text" id="topicSearchInput" placeholder="输入题单名称" value="${escapeAttr(topicSearchKeyword)}" onkeydown="if(event.key==='Enter')doTopicSearch()">
+        <button class="btn" onclick="doTopicSearch()">查询</button>
+        <button class="btn btn-gray" onclick="resetTopicFilters()">重置</button>
+        ${CURRENT_USER.role === 'teacher' ? `<button class="btn btn-green" onclick="openAddTopicModal()">＋ 新增题单</button>` : ''}
+      </div>
+      <div class="topic-banner">
+        <div>
+          <h2>找到方向，循序进阶</h2>
+          <p>按主题选题，按顺序练习。</p>
+        </div>
+        <div class="meta">${catNames.length} 个主题 · ${searchBase.length} 份题单 · 个人进度仅自己可见</div>
+      </div>
+      <div class="cat-tabs">${tabsHtml}</div>
+      <div class="sub-header">
+        <div>
+          <div class="title">${escapeHtml(subTitle)}</div>
+          <div class="desc">${escapeHtml(meta.desc || '')}</div>
+        </div>
+        <div style="font-size:12px;color:#889">${list.length} 份题单 · 建议按顺序学习</div>
+      </div>
+      ${cardsHtml}
+      <div style="margin-top:8px;font-size:12px;color:#888">点击任意题单卡片，将跳转到题库页面并只显示该题单下的题目。</div>
+    </div>`;
+}
+function openAddTopicModal() {
+  const catOpts = STD_CATEGORIES.map(c => `<option value="${escapeAttr(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+  showModal(`
+    <h3>新增题单</h3>
+    <div class="section-title">所属分类</div>
+    <select id="ntCategory">${catOpts}</select>
+    <div class="section-title">题单名称</div>
+    <input type="text" id="ntName" placeholder="如：递推 / 深度优先搜索-DFS">
+    <div class="section-title">学习顺序</div>
+    <input type="text" id="ntOrder" value="1" placeholder="数字越小越靠前">
+    <div style="text-align:right;margin-top:12px">
+      <button class="btn btn-gray" onclick="closeModal()">取消</button>
+      <button class="btn btn-green" onclick="saveTopicList()">保存</button>
+    </div>`);
+}
+function saveTopicList() {
+  const category = document.getElementById('ntCategory').value.trim() || '基础进阶';
+  const name = document.getElementById('ntName').value.trim();
+  const order = parseInt(document.getElementById('ntOrder').value) || 1;
+  if (!name) { alert('请填写题单名称'); return; }
+  if (DB.topicLists.some(t => t.category === category && t.name === name)) {
+    alert('该分类下已存在同名题单'); return;
+  }
+  DB.topicLists.push({ id: DB.nextId.topicList++, category, name, order });
+  DB.topicListsUpdatedAt = Date.now();
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  closeModal();
+  alert('题单已新增');
+  renderPage('topics');
+}
+function deleteTopicList(id) {
+  const tl = DB.topicLists.find(t => t.id === id);
+  if (!tl) return;
+  const related = DB.problems.filter(p => (p.topic || '') === tl.name && ((p.category || '') === tl.category || !p.category));
+  if (!confirm(`确定删除题单「${tl.category} / ${tl.name}」吗？\n该题单下有 ${related.length} 道题目，题目不会被删除，但会变为“未分类”。`)) return;
+  related.forEach(p => { p.topic = UNASSIGNED_TOPIC; });
+  DB.topicLists = DB.topicLists.filter(t => t.id !== id);
+  DB.topicListsUpdatedAt = Date.now();
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  alert('题单已删除');
+  renderPage('topics');
+}
+
+/* =========================================================
+   题库页（题目列表，与题单页分开）
+   ========================================================= */
+function problemMatchesSearch(p, kw) {
+  if (!kw) return true;
+  const k = kw.toLowerCase();
+  return [getProblemNo(p), p.title, p.source, p.category, p.topic, p.description]
+    .some(v => String(v || '').toLowerCase().includes(k));
+}
 function doProblemSearch() {
   const inp = document.getElementById('problemSearchInput');
   problemSearchKeyword = inp ? inp.value.trim() : '';
-  problemFilterTopic = '';
   renderPage('problems');
 }
 function resetProblemFilters() {
@@ -1193,40 +1691,17 @@ function setProblemCategory(cat) {
   problemFilterTopic = '';
   renderPage('problems');
 }
-function selectTopicCard(category, topic) {
-  if (problemFilterTopic === topic && problemFilterCategory === category) {
-    problemFilterTopic = '';
-  } else {
-    problemFilterCategory = category;
-    problemFilterTopic = topic;
-  }
+function clearTopicFilter() {
+  problemFilterTopic = '';
+  problemFilterCategory = '全部';
   renderPage('problems');
-}
-function getCategoryMeta(name) {
-  const found = STD_CATEGORIES.find(c => c.name === name);
-  return found || { name, icon: '📘', desc: '按主题分类的专项训练题单。' };
-}
-function getACProblemIdSet() {
-  const set = new Set();
-  DB.submissions.forEach(s => {
-    if (s.userId === CURRENT_USER.id && s.status === 'AC') set.add(s.problemId);
-  });
-  return set;
-}
-function problemMatchesSearch(p, kw) {
-  if (!kw) return true;
-  const k = kw.toLowerCase();
-  return [getProblemNo(p), p.title, p.source, p.category, p.topic, p.description]
-    .some(v => String(v || '').toLowerCase().includes(k));
 }
 function pageProblems() {
   sanitizeAllProblems();
+  ensureTopicLists();
   const acSet = getACProblemIdSet();
+  const searched = DB.problems.filter(p => problemMatchesSearch(p, problemSearchKeyword));
 
-  // 计算各分类数量（在搜索过滤基础上或全部？截图类似全局分类数，我们按当前搜索结果统计）
-  let searched = DB.problems.filter(p => problemMatchesSearch(p, problemSearchKeyword));
-
-  // 所有出现过的分类（按标准顺序在前，动态分类在后）
   const catCountMap = {};
   searched.forEach(p => {
     const c = p.category || '基础进阶';
@@ -1235,103 +1710,21 @@ function pageProblems() {
   const catNames = [];
   STD_CATEGORIES.forEach(c => { if (catCountMap[c.name]) catNames.push(c.name); });
   Object.keys(catCountMap).forEach(c => { if (!catNames.includes(c)) catNames.push(c); });
-
-  // 若当前选中分类不在列表里则复位
   if (problemFilterCategory !== '全部' && !catNames.includes(problemFilterCategory)) {
     problemFilterCategory = '全部';
   }
 
-  // 按分类和题单筛选用于卡片展示
-  let catScoped = searched.filter(p =>
-    problemFilterCategory === '全部' || (p.category || '基础进阶') === problemFilterCategory
-  );
-
-  // 按 分类 + 题单 分组
-  const topicGroups = [];
-  const topicMap = new Map();
-  catScoped.forEach(p => {
-    const c = p.category || '基础进阶';
-    const t = p.topic || '综合练习';
-    const key = c + '||' + t;
-    if (!topicMap.has(key)) {
-      const g = { category: c, topic: t, order: p.topicOrder || 1, items: [] };
-      topicMap.set(key, g);
-      topicGroups.push(g);
-    } else {
-      const g = topicMap.get(key);
-      if ((p.topicOrder || 1) < g.order) g.order = p.topicOrder || 1;
-    }
-    topicMap.get(key).items.push(p);
-  });
-  topicGroups.sort((a, b) => {
-    const ia = STD_CATEGORIES.findIndex(c => c.name === a.category);
-    const ib = STD_CATEGORIES.findIndex(c => c.name === b.category);
-    if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    if (a.order !== b.order) return a.order - b.order;
-    return a.topic.localeCompare(b.topic, 'zh');
-  });
-  // 为同分类下的题单分配 01,02 顺序号
-  const catSeq = {};
-  topicGroups.forEach(g => {
-    catSeq[g.category] = (catSeq[g.category] || 0) + 1;
-    g.seq = catSeq[g.category];
-  });
-
-  // 用于卡片区展示的题单（如果选了具体题单，也显示全部同级卡片或仅高亮）
-  const cardsToShow = topicGroups;
-
-  // 下方题目列表：受 分类 + 题单 + 搜索 三重约束
-  const listProblems = searched.filter(p => {
-    const c = p.category || '基础进阶';
-    const t = p.topic || '综合练习';
-    if (problemFilterCategory !== '全部' && c !== problemFilterCategory) return false;
-    if (problemFilterTopic && t !== problemFilterTopic) return false;
+  let listProblems = searched.filter(p => {
+    if (problemFilterCategory !== '全部' && (p.category || '基础进阶') !== problemFilterCategory) return false;
+    if (problemFilterTopic && (p.topic || '') !== problemFilterTopic) return false;
     return true;
   });
 
-  // 组装分类 tabs
   let tabsHtml = `<span class="cat-tab ${problemFilterCategory==='全部'?'active':''}" onclick="setProblemCategory('全部')">全部 <span class="cnt">${searched.length}</span></span>`;
   catNames.forEach(c => {
     tabsHtml += `<span class="cat-tab ${problemFilterCategory===c?'active':''}" onclick="setProblemCategory('${escapeAttr(c)}')">${escapeHtml(c)} <span class="cnt">${catCountMap[c]}</span></span>`;
   });
 
-  // 卡片网格
-  let cardsHtml = '';
-  if (cardsToShow.length === 0) {
-    cardsHtml = `<p style="color:#999;padding:12px 0">没有匹配的题单/题目</p>`;
-  } else {
-    cardsHtml = `<div class="topic-grid">` + cardsToShow.map(g => {
-      const total = g.items.length;
-      const acCnt = g.items.filter(p => acSet.has(p.id)).length;
-      const pct = total ? Math.round(acCnt / total * 100) : 0;
-      const statusText = acCnt === 0 ? '未开始' : (acCnt >= total ? '已完成' : '练习中');
-      const active = problemFilterTopic === g.topic && problemFilterCategory === g.category;
-      return `<div class="topic-card ${active?'active':''}" onclick="selectTopicCard('${escapeAttr(g.category)}','${escapeAttr(g.topic)}')">
-        <div>
-          <div class="order">${String(g.seq).padStart(2,'0')} 学习顺序</div>
-          <div class="name">${escapeHtml(g.topic)}</div>
-        </div>
-        <div>
-          <div class="progress-info">
-            <span>已 AC <b>${acCnt}</b> / ${total} 题</span>
-            <span class="status-text">${statusText}</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-        </div>
-      </div>`;
-    }).join('') + `</div>`;
-  }
-
-  // 当前分类描述
-  let subTitle = '全部题单';
-  let subDesc = '按主题选题，按顺序练习。';
-  if (problemFilterCategory !== '全部') {
-    const meta = getCategoryMeta(problemFilterCategory);
-    subTitle = problemFilterCategory;
-    subDesc = meta.desc;
-  }
-
-  // 下方题目列表
   let listHtml = '';
   if (listProblems.length === 0) {
     listHtml = `<p style="color:#999">暂无符合条件的题目</p>`;
@@ -1344,7 +1737,7 @@ function pageProblems() {
         <a class="problem-link" onclick="openProblemDetail(${p.id})">${problemLabel(p)} ${escapeHtml(p.title)}</a>
         <span class="${diffClass}" style="margin-left:8px;font-size:13px">${diffLabel}</span>
         <span class="cat-badge">${escapeHtml(p.category || '基础进阶')}</span>
-        <span class="topic-badge">${escapeHtml(p.topic || '综合练习')}</span>
+        <span class="topic-badge">${escapeHtml(p.topic || UNASSIGNED_TOPIC)}</span>
         ${p.source ? `<span style="margin-left:8px;font-size:12px;color:#888">${escapeHtml(p.source)}</span>` : ''}
         ${ac ? '<span class="tag tag-AC" style="margin-left:8px">已通过</span>' : ''}
         <div style="font-size:12px;color:#999;margin-top:4px">时间限制 ${p.timeLimit}ms · 内存限制 ${p.memoryLimit}MB · 测试点 ${(p.testCases||[]).length} 个</div>
@@ -1361,28 +1754,11 @@ function pageProblems() {
         <input type="text" id="problemSearchInput" placeholder="输入题单名称 / 题目名称 / 题号 / 来源" value="${escapeAttr(problemSearchKeyword)}" onkeydown="if(event.key==='Enter')doProblemSearch()">
         <button class="btn" onclick="doProblemSearch()">查询</button>
         <button class="btn btn-gray" onclick="resetProblemFilters()">重置</button>
-        ${problemFilterTopic ? `<span class="filter-chip" onclick="selectTopicCard('${escapeAttr(problemFilterCategory)}','${escapeAttr(problemFilterTopic)}')">当前题单：${escapeHtml(problemFilterTopic)} ✕</span>` : ''}
-      </div>
-      <div class="topic-banner">
-        <div>
-          <h2>找到方向，循序进阶</h2>
-          <p>按主题选题，按顺序练习。</p>
-        </div>
-        <div class="meta">${catNames.length} 个主题 · ${topicGroups.length} 份题单 · 个人进度仅自己可见</div>
+        <button class="btn btn-green" onclick="renderPage('topics')">查看全部题单</button>
+        ${problemFilterTopic ? `<span class="filter-chip" onclick="clearTopicFilter()">当前题单：${escapeHtml(problemFilterCategory)} / ${escapeHtml(problemFilterTopic)} ✕</span>` : ''}
       </div>
       <div class="cat-tabs">${tabsHtml}</div>
-      <div class="sub-header">
-        <div>
-          <div class="title">${escapeHtml(subTitle)}</div>
-          <div class="desc">${escapeHtml(subDesc)}</div>
-        </div>
-        <div style="font-size:12px;color:#889">${topicGroups.length} 份题单 · 建议按顺序学习</div>
-      </div>
-      ${cardsHtml}
-      <div class="section-title" style="margin-top:20px">
-        题目列表（${listProblems.length} 题）
-        ${problemFilterTopic ? `<span style="font-size:12px;font-weight:400;color:#888">— 题单：${escapeHtml(problemFilterTopic)}</span>` : ''}
-      </div>
+      <div class="section-title" style="margin-top:6px">题目列表（${listProblems.length} 题）</div>
       ${listHtml}
     </div>`;
 }
@@ -1426,7 +1802,6 @@ function pageProblemDetail() {
     `<div class="sample-box"><div style="font-size:12px;color:#888;font-family:sans-serif;margin-bottom:4px">样例 ${i+1}</div>
       <div><b>输入：</b>\n${escapeHtml(s.input || '')}</div>
       <div style="margin-top:6px"><b>输出：</b>\n${escapeHtml(s.output || '')}</div></div>`).join('') || `<p style="color:#999;font-size:13px">暂无样例</p>`;
-
   const allSubsOnP = DB.submissions.filter(s => s.problemId === p.id);
   const dynamicSubCount = allSubsOnP.length;
   const acUsers = new Set(allSubsOnP.filter(s => s.status === 'AC').map(s => s.userId));
@@ -1445,7 +1820,7 @@ function pageProblemDetail() {
         <div style="font-size:12px;color:#888;margin-bottom:10px">
           <span class="${diffClass}">${diffLabel}</span>
           <span class="cat-badge">${escapeHtml(p.category || '基础进阶')}</span>
-          <span class="topic-badge">${escapeHtml(p.topic || '综合练习')}</span>
+          <span class="topic-badge">${escapeHtml(p.topic || UNASSIGNED_TOPIC)}</span>
           ${p.source ? ` · 来源：${escapeHtml(p.source)}` : ''}
         </div>
         <div class="section-title">问题描述</div>
@@ -1480,7 +1855,7 @@ int main() {
           <table class="param-table">
             <tr><td>题目编号</td><td>${escapeHtml(getProblemNo(p))}</td></tr>
             <tr><td>所属分类</td><td>${escapeHtml(p.category || '基础进阶')}</td></tr>
-            <tr><td>所属题单</td><td>${escapeHtml(p.topic || '综合练习')}</td></tr>
+            <tr><td>所属题单</td><td>${escapeHtml(p.topic || UNASSIGNED_TOPIC)}</td></tr>
             <tr><td>时间限制</td><td>${(p.timeLimit/1000)} 秒（${p.timeLimit} ms）</td></tr>
             <tr><td>内存限制</td><td>${p.memoryLimit} MB</td></tr>
             <tr><td>提交次数</td><td>${totalSubCount}</td></tr>
@@ -1663,18 +2038,43 @@ function saveUser() {
 }
 
 /* =========================================================
-   导入题库 & 编辑题目（含分类/题单）
+   导入题库 & 编辑题目
    ========================================================= */
+function onImportTopicChange() {
+  const sel = document.getElementById('importTopic');
+  const catSel = document.getElementById('importCategory');
+  if (!sel || !catSel) return;
+  const d = decodeTopicVal(sel.value);
+  if (d) catSel.value = d.category;
+}
 function pageImport() {
   sanitizeAllProblems();
+  ensureTopicLists();
+  const catOptions = STD_CATEGORIES.map(c => `<option value="${escapeAttr(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+  const topicOptions = `<option value="">-- 不指定 / 未分类 --</option>` + DB.topicLists.map(tl =>
+    `<option value="${escapeAttr(encodeTopicVal(tl))}">[${escapeHtml(tl.category)}] ${escapeHtml(tl.name)}</option>`
+  ).join('');
   return `
     <div class="card">
       <h3>📥 导入题库</h3>
       <p style="font-size:13px;color:#666;line-height:1.7">
         <b>支持两种方式：</b><br>
-        1. 直接粘贴东方博宜 OJ 题面纯文本：自动提取题号、清洗公式重复与“输入复制/输出复制”、拆分样例，并自动推断分类/题单（如迷宫→核心算法/深度优先搜索-DFS）。<br>
-        2. 粘贴 JSON 数组批量导入（支持 category、topic、problem_no）。
+        1. 直接粘贴东方博宜 OJ 题面纯文本：自动提取题号、清洗公式重复与“输入复制/输出复制”、拆分样例。<br>
+        2. 粘贴 JSON 数组批量导入（支持 category、topic、problem_no）。<br>
+        <b>导入时请先选择题目所属分类和题单</b>（不再强制自动推断分类；如填自定义题单名会自动创建）。
       </p>
+      <div class="section-title">导入时指定分类与题单</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div style="min-width:160px"><div style="font-size:12px;color:#888;margin-bottom:4px">题目分类</div>
+          <select id="importCategory">${catOptions}</select>
+        </div>
+        <div style="min-width:220px"><div style="font-size:12px;color:#888;margin-bottom:4px">题单</div>
+          <select id="importTopic" onchange="onImportTopicChange()">${topicOptions}</select>
+        </div>
+        <div style="min-width:180px"><div style="font-size:12px;color:#888;margin-bottom:4px">或自定义题单名（可选）</div>
+          <input type="text" id="importCustomTopic" placeholder="填了则用自定义题单">
+        </div>
+      </div>
       <div class="section-title">粘贴题目文本或 JSON</div>
       <textarea id="importJson" rows="14" style="font-family:monospace;font-size:12px" placeholder="直接粘贴东方博宜题面，或粘贴 JSON 数组..."></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1687,7 +2087,7 @@ function pageImport() {
       <table><thead><tr><th>题号</th><th>标题</th><th>分类</th><th>题单</th><th>来源</th><th>难度</th><th>操作</th></tr></thead><tbody>
         ${DB.problems.map(p => `<tr>
           <td>${escapeHtml(getProblemNo(p))}</td><td>${escapeHtml(p.title)}</td>
-          <td>${escapeHtml(p.category||'-')}</td><td>${escapeHtml(p.topic||'-')}</td>
+          <td>${escapeHtml(p.category||'-')}</td><td>${escapeHtml(p.topic||UNASSIGNED_TOPIC)}</td>
           <td>${escapeHtml(p.source||'-')}</td><td>${p.difficulty}</td>
           <td>
             <button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>
@@ -1732,9 +2132,26 @@ function fillPlainExample() {
 1:1,1->1,2->1,3->2,3->3,3
 2:1,1->1,2->1,3->2,3->2,2->3,2->3,3`;
 }
+function getImportChosenCategoryTopic() {
+  const catEl = document.getElementById('importCategory');
+  const customEl = document.getElementById('importCustomTopic');
+  const selEl = document.getElementById('importTopic');
+  let category = catEl ? catEl.value : '基础进阶';
+  let topic = '';
+  if (customEl && customEl.value.trim()) {
+    topic = customEl.value.trim();
+  } else if (selEl && selEl.value) {
+    const d = decodeTopicVal(selEl.value);
+    if (d) { category = d.category; topic = d.name; }
+  }
+  if (!topic) topic = UNASSIGNED_TOPIC;
+  return { category, topic };
+}
 function doImport() {
   const raw = document.getElementById('importJson').value.trim();
   if (!raw) { alert('请粘贴内容'); return; }
+  ensureTopicLists();
+  const chosen = getImportChosenCategoryTopic();
   const firstChar = raw[0];
   if (firstChar === '[' || firstChar === '{') {
     let arr;
@@ -1745,9 +2162,13 @@ function doImport() {
       if (!item.title || !item.description) return;
       const no = item.problem_no || item.problemNo || item.no || item.id || extractNoFromSource(item.source) || String(DB.nextId.problem);
       const src = item.source || (no ? '东方博宜OJ #' + no : '导入题目');
-      const inferred = inferCategoryAndTopic(item.title, item.description, src);
-      const category = item.category || inferred.category;
-      const topic = item.topic || item.list_name || item.sub_category || inferred.topic;
+      let category = item.category || chosen.category;
+      let topicName = item.topic || chosen.topic;
+      if (!item.category && item.topic) {
+        const found = DB.topicLists.find(t => t.name === item.topic);
+        if (found) category = found.category;
+      }
+      if (topicName && topicName !== UNASSIGNED_TOPIC) ensureTopicExists(category, topicName);
       const existing = DB.problems.find(p => String(getProblemNo(p)) === String(no) && (p.source || '') === src)
                     || DB.problems.find(p => p.title.replace(/\s+/g,'') === String(item.title).replace(/\s+/g,'') && extractNoFromSource(p.source) === String(no));
       const samples = (item.samples || []).map(s => splitSampleInputOutput(s)).filter(s => s.input || s.output);
@@ -1756,7 +2177,7 @@ function doImport() {
         id: existing ? existing.id : DB.nextId.problem++,
         problemNo: String(no),
         category,
-        topic,
+        topic: topicName || UNASSIGNED_TOPIC,
         topicOrder: item.topic_order || item.topicOrder || 1,
         title: item.title,
         difficulty: item.difficulty || 'easy',
@@ -1779,18 +2200,21 @@ function doImport() {
   }
   const parsed = parsePlainProblemText(raw);
   const no = parsed.problemNo || String(DB.nextId.problem);
+  const category = chosen.category;
+  const topicName = chosen.topic;
+  if (topicName && topicName !== UNASSIGNED_TOPIC) ensureTopicExists(category, topicName);
   const existing = DB.problems.find(p => String(getProblemNo(p)) === String(no) && (p.title === parsed.title || p.source === parsed.source));
   if (existing) {
     existing.problemNo = String(no);
     existing.title = parsed.title;
     existing.source = parsed.source;
+    existing.category = category;
+    existing.topic = topicName || UNASSIGNED_TOPIC;
     existing.description = parsed.description;
     existing.inputFormat = parsed.inputFormat;
     existing.outputFormat = parsed.outputFormat;
     existing.samples = parsed.samples;
     existing.testCases = parsed.samples.map(s => ({ input: s.input, output: s.output }));
-    if (!existing.category) existing.category = parsed.category;
-    if (!existing.topic) existing.topic = parsed.topic;
     sanitizeProblemInPlace(existing);
     saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
     alert('已更新题目 ' + problemLabel(existing) + '\n分类：' + existing.category + ' / 题单：' + existing.topic + '\n识别到样例数：' + existing.samples.length);
@@ -1799,8 +2223,8 @@ function doImport() {
   const obj = sanitizeProblemInPlace({
     id: DB.nextId.problem++,
     problemNo: String(no),
-    category: parsed.category,
-    topic: parsed.topic,
+    category,
+    topic: topicName || UNASSIGNED_TOPIC,
     topicOrder: 1,
     title: parsed.title,
     difficulty: parsed.difficulty || 'easy',
@@ -1841,13 +2265,24 @@ function openEditProblemModal(id) {
   const rawP = DB.problems.find(x => x.id === id);
   if (!rawP) return;
   sanitizeProblemInPlace(rawP);
+  ensureTopicLists();
   const p = rawP;
   const sampleText = (p.samples || []).map((s,i) =>
     `---样例${i+1}---\n${s.input}\n===输出===\n${s.output}`).join('\n\n');
   const testText = (p.testCases || []).map((s,i) =>
     `---测试${i+1}---\n${s.input}\n===输出===\n${s.output}`).join('\n\n');
-  const catOptions = STD_CATEGORIES.map(c => `<option value="${escapeAttr(c.name)}" ${p.category===c.name?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
-  const topicOptions = STD_TOPICS.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
+  const curCat = p.category || '基础进阶';
+  let catOptions = STD_CATEGORIES.map(c => `<option value="${escapeAttr(c.name)}" ${curCat===c.name?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
+  if (!STD_CATEGORIES.some(c => c.name === curCat)) catOptions += `<option value="${escapeAttr(curCat)}" selected>${escapeHtml(curCat)}</option>`;
+  const curTopicVal = p.topic && p.topic !== UNASSIGNED_TOPIC ? encodeTopicVal({ category: curCat, name: p.topic }) : '';
+  let topicOptions = `<option value="" ${!curTopicVal?'selected':''}>-- 未分类 --</option>` +
+    DB.topicLists.map(tl => {
+      const val = encodeTopicVal(tl);
+      return `<option value="${escapeAttr(val)}" ${val===curTopicVal?'selected':''}>[${escapeHtml(tl.category)}] ${escapeHtml(tl.name)}</option>`;
+    }).join('');
+  if (p.topic && p.topic !== UNASSIGNED_TOPIC && !DB.topicLists.some(tl => tl.category === curCat && tl.name === p.topic)) {
+    topicOptions += `<option value="${escapeAttr(curTopicVal)}" selected>[当前] ${escapeHtml(p.topic)}</option>`;
+  }
   showModal(`
     <h3>编辑题目 ${problemLabel(p)}</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1855,13 +2290,11 @@ function openEditProblemModal(id) {
       <div style="flex:1;min-width:220px"><div class="section-title">标题</div><input type="text" id="epTitle" value="${escapeAttr(p.title)}"></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <div style="flex:1;min-width:160px"><div class="section-title">题目分类（主题）</div>
-        <input type="text" id="epCategory" list="catList" value="${escapeAttr(p.category||'')}" placeholder="如：核心算法">
-        <datalist id="catList">${catOptions}</datalist>
+      <div style="flex:1;min-width:160px"><div class="section-title">题目分类</div>
+        <select id="epCategory">${catOptions}</select>
       </div>
-      <div style="flex:1;min-width:160px"><div class="section-title">题单 / 子分类</div>
-        <input type="text" id="epTopic" list="topicList" value="${escapeAttr(p.topic||'')}" placeholder="如：递推 / 深度优先搜索-DFS">
-        <datalist id="topicList">${topicOptions}</datalist>
+      <div style="flex:1;min-width:200px"><div class="section-title">所属题单</div>
+        <select id="epTopic">${topicOptions}</select>
       </div>
       <div style="width:100px"><div class="section-title">题单顺序</div><input type="text" id="epTopicOrder" value="${escapeAttr(p.topicOrder||1)}"></div>
     </div>
@@ -1890,8 +2323,17 @@ function saveEditProblem(id) {
   const p = DB.problems.find(x => x.id === id);
   if (!p) return;
   p.problemNo = document.getElementById('epNo').value.trim();
-  p.category = document.getElementById('epCategory').value.trim() || p.category || '基础进阶';
-  p.topic = document.getElementById('epTopic').value.trim() || p.topic || '综合练习';
+  const catSelVal = document.getElementById('epCategory').value.trim() || '基础进阶';
+  const topicVal = document.getElementById('epTopic').value;
+  const decoded = decodeTopicVal(topicVal);
+  if (decoded) {
+    p.category = decoded.category;
+    p.topic = decoded.name;
+  } else {
+    p.category = catSelVal;
+    p.topic = UNASSIGNED_TOPIC;
+  }
+  if (p.topic !== UNASSIGNED_TOPIC) ensureTopicExists(p.category, p.topic);
   p.topicOrder = parseInt(document.getElementById('epTopicOrder').value) || 1;
   p.title = document.getElementById('epTitle').value.trim() || p.title;
   p.source = document.getElementById('epSource').value.trim();
@@ -1908,6 +2350,7 @@ function saveEditProblem(id) {
   if (currentPage === 'problemDetail' && currentProblemId === id) document.getElementById('mainContent').innerHTML = pageProblemDetail();
   else if (currentPage === 'problems') renderPage('problems');
   else if (currentPage === 'import') renderPage('import');
+  else if (currentPage === 'topics') renderPage('topics');
 }
 function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 
