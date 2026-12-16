@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社团 OJ 与通知平台</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; }
+  #app { display: none; }
+  #loginPage { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg,#1e3c72,#2a5298); }
+  .login-box { background: #fff; padding: 36px 40px; border-radius: 12px; width: 380px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .login-box h2 { text-align: center; margin-bottom: 8px; color: #1e3c72; }
+  .login-box p.sub { text-align: center; color: #888; font-size: 13px; margin-bottom: 24px; }
+  .login-box input { width: 100%; padding: 11px 14px; margin-bottom: 14px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 14px; }
+  .login-box button { width: 100%; padding: 12px; background: #2a5298; color: #fff; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  .login-box button:hover { background: #1e3c72; }
+  .login-box .link-btn { background: transparent; color: #2a5298; font-size: 13px; padding: 6px; margin-top: 6px; }
+  .login-box .link-btn:hover { background: transparent; text-decoration: underline; }
+  .login-hint { font-size: 12px; color: #999; margin-top: 14px; line-height: 1.6; }
+  header { background: #1e3c72; color: #fff; padding: 0 20px; display: flex; align-items: center; height: 56px; justify-content: space-between; }
+  header .logo { font-weight: 700; font-size: 18px; cursor: pointer; }
+  header nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  header nav button { background: transparent; color: #c9d6f0; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  header nav button.active, header nav button:hover { background: rgba(255,255,255,.15); color: #fff; }
+  header .user { font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  header .user button { background: #e74c3c; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  main { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .card h3 { margin-bottom: 14px; font-size: 16px; color: #1e3c72; }
+  .btn { background: #2a5298; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .btn:hover { background: #1e3c72; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-danger { background: #e74c3c; }
+  .btn-danger:hover { background: #c0392b; }
+  .btn-gray { background: #7f8c8d; }
+  .btn-green { background: #27ae60; }
+  input[type=text], input[type=password], textarea, select { width: 100%; padding: 9px 12px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 14px; font-family: inherit; margin-bottom: 10px; }
+  textarea { resize: vertical; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #eee; text-align: left; }
+  th { background: #f7f9fc; color: #555; font-weight: 600; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; color: #fff; }
+  .tag-AC { background: #27ae60; } .tag-WA { background: #e74c3c; } .tag-CE { background: #8e44ad; }
+  .tag-TLE { background: #e67e22; } .tag-RE { background: #c0392b; } .tag-Pending { background: #7f8c8d; }
+  .tag-Judging { background: #3498db; }
+  .unread-dot { display: inline-block; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+  .problem-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+  .problem-item:last-child { border-bottom: none; }
+  .problem-link { color: #2a5298; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; }
+  .problem-link:hover { text-decoration: underline; color: #1e3c72; }
+  .difficulty-easy { color: #27ae60; } .difficulty-medium { color: #e67e22; } .difficulty-hard { color: #e74c3c; }
+  .code-editor { font-family: "Consolas", "Monaco", monospace; font-size: 13px; background: #1e1e1e; color: #d4d4d4; border: none; border-radius: 8px; padding: 14px; width: 100%; height: 360px; margin-bottom: 10px; line-height: 1.5; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .stat-box { background: #f7f9fc; border-radius: 10px; padding: 16px; text-align: center; }
+  .stat-box .num { font-size: 26px; font-weight: 700; color: #2a5298; }
+  .stat-box .label { font-size: 13px; color: #888; margin-top: 4px; }
+  .announcement { padding: 12px 0; border-bottom: 1px solid #eee; }
+  .announcement:last-child { border-bottom: none; }
+  .announcement .title { font-weight: 600; font-size: 15px; }
+  .announcement .meta { font-size: 12px; color: #999; margin-top: 4px; }
+  .announcement .content { font-size: 14px; color: #444; margin-top: 6px; white-space: pre-wrap; }
+  .reply-item { padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  .reply-item .who { font-weight: 600; color: #2a5298; }
+  .reply-item .time { font-size: 12px; color: #aaa; margin-left: 8px; }
+  .hidden { display: none !important; }
+  .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .modal { background: #fff; border-radius: 10px; padding: 24px; width: 92%; max-width: 720px; max-height: 90vh; overflow-y: auto; }
+  .modal h3 { margin-bottom: 14px; }
+  .section-title { font-size: 15px; font-weight: 600; margin: 14px 0 8px; color: #1e3c72; }
+  .backend-bar { background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .backend-bar input { flex: 1; min-width: 140px; margin: 0; padding: 5px 8px; font-size: 12px; }
+  .backend-status { padding: 2px 8px; border-radius: 10px; font-size: 12px; color: #fff; }
+  .status-online { background: #27ae60; }
+  .status-offline { background: #7f8c8d; }
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .home-grid { grid-template-columns: 1fr; } }
+  .rank-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .rank-tabs button { background: #f0f2f5; border: none; padding: 6px 14px; border-radius: 16px; cursor: pointer; font-size: 13px; }
+  .rank-tabs button.active { background: #2a5298; color: #fff; }
+  .rank-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-badge { width: 24px; height: 24px; border-radius: 50%; background: #e0e6ef; color: #555; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .rank-badge.top1 { background: #f1c40f; color: #fff; }
+  .rank-badge.top2 { background: #bdc3c7; color: #fff; }
+  .rank-badge.top3 { background: #cd7f32; color: #fff; }
+  .rank-name { flex: 1; }
+  .rank-val { font-weight: 600; color: #2a5298; }
+  .rank-sub { font-size: 12px; color: #999; }
+  .chat-box { display: flex; flex-direction: column; height: 360px; }
+  .chat-messages { flex: 1; overflow-y: auto; background: #f7f9fc; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .chat-msg { margin-bottom: 10px; display: flex; flex-direction: column; }
+  .chat-msg.mine { align-items: flex-end; }
+  .chat-msg .bubble { max-width: 78%; padding: 8px 12px; border-radius: 10px; background: #fff; font-size: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06); white-space: pre-wrap; word-break: break-word; }
+  .chat-msg.mine .bubble { background: #2a5298; color: #fff; }
+  .chat-msg .meta { font-size: 11px; color: #aaa; margin-bottom: 3px; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input { flex: 1; margin: 0; }
+  .problem-detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 960px) { .problem-detail-layout { grid-template-columns: 1fr; } }
+  .problem-statement { white-space: pre-wrap; font-size: 14px; line-height: 1.75; color: #333; }
+  .sample-box { background: #f7f9fc; padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; font-family: monospace; font-size: 13px; white-space: pre-wrap; }
+  .back-link { color: #2a5298; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+  .back-link:hover { text-decoration: underline; }
+  @media (max-width: 700px) {
+    header nav button { padding: 6px 8px; font-size: 12px; }
+    header .logo { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 登录页 ================= -->
+<div id="loginPage">
+  <div class="login-box">
+    <h2>社团 OJ 平台</h2>
+    <p class="sub">CSP-S 备赛 · 通知 · 讨论 · 判题</p>
+    <input id="loginUser" placeholder="用户名" autocomplete="off">
+    <input id="loginPass" type="password" placeholder="密码">
+    <button onclick="doLogin()">登 录</button>
+    <button class="link-btn" onclick="toggleRegister(true)">没有账号？学生注册</button>
+    <div class="login-hint">
+      默认教师：<b>teacher / 123456</b><br>
+      默认学生：<b>student / 123456</b>
+    </div>
+  </div>
+  <div class="login-box hidden" id="registerBox">
+    <h2>学生注册</h2>
+    <p class="sub">注册后即可登录使用</p>
+    <input id="regUser" placeholder="用户名（唯一）" autocomplete="off">
+    <input id="regClass" placeholder="班级（如 高一(1)班）">
+    <input id="regPass" type="password" placeholder="密码">
+    <input id="regPass2" type="password" placeholder="确认密码">
+    <button onclick="doRegister()">注 册</button>
+    <button class="link-btn" onclick="toggleRegister(false)">已有账号？返回登录</button>
+  </div>
+</div>
+
+<!-- ================= 主应用 ================= -->
+<div id="app">
+  <header>
+    <div class="logo" onclick="renderPage('home')">⚡ 社团 OJ</div>
+    <nav id="navBar"></nav>
+    <div class="user">
+      <span id="currentUserLabel"></span>
+      <button onclick="doLogout()">退出</button>
+    </div>
+  </header>
+  <main>
+    <div class="backend-bar" id="backendBar">
+      <span>判题后端：</span>
+      <input type="text" id="backendUrl" placeholder="http://localhost:8000（留空模拟）">
+      <span class="backend-status status-offline" id="backendStatus">本地模拟</span>
+      <button class="btn btn-sm" onclick="saveBackend()">保存</button>
+      <span>聊天：</span>
+      <input type="text" id="chatWsUrl" placeholder="ws://.../ws/chat（留空本地同步）" style="max-width:200px">
+      <span class="backend-status status-offline" id="chatStatus">本地</span>
+      <button class="btn btn-sm" onclick="saveChatWs()">保存</button>
+      <span style="margin-left:6px">云同步：</span>
+      <input type="text" id="cloudUrl" placeholder="https://api.jsonbin.io/v3/b/你的BinID">
+      <input type="text" id="cloudKey" placeholder="$2b$10$... (X-Master-Key)" style="max-width:160px">
+      <span class="backend-status status-offline" id="cloudStatus">未开启</span>
+      <button class="btn btn-sm" onclick="saveCloud()">保存云同步</button>
+      <button class="btn btn-sm btn-green" onclick="pushCloud()">上传</button>
+      <button class="btn btn-sm btn-gray" onclick="pullCloud()">拉取</button>
+    </div>
+    <div id="mainContent"></div>
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   数据层 & 云同步
+   ========================================================= */
+const DB_KEY = 'oj_platform_db_v8';
+
+function loadDB() {
+  const raw = localStorage.getItem(DB_KEY);
+  if (raw) { try { return JSON.parse(raw); } catch(e){} }
+  const db = {
+    users: [
+      { id: 1, username: 'teacher', password: '123456', role: 'teacher', className: '' },
+      { id: 2, username: 'student', password: '123456', role: 'student', className: '高一(1)班' }
+    ],
+    announcements: [
+      { id: 1, title: '本周训练安排', content: '本周三下午 4:30 机房集中训练，主题：动态规划入门。请提前完成题库 #1 和 #2。', authorId: 1, pinned: true, createdAt: Date.now() - 86400000*2, reads: [1] },
+      { id: 2, title: 'CSP-S 模拟赛通知', content: '下周六上午 9:00 进行 CSP-S 模拟赛，时长 3.5 小时，请准时参加。', authorId: 1, pinned: false, createdAt: Date.now() - 86400000, reads: [] }
+    ],
+    posts: [
+      { id: 1, title: '这道题的边界条件怎么处理？', content: '题目 #1 当 n=0 的时候应该输出什么？', authorId: 2, problemId: 1, createdAt: Date.now() - 3600000*5,
+        replies: [ { id: 1, authorId: 1, content: 'n=0 时直接输出 0 即可。', createdAt: Date.now() - 3600000*2 } ] }
+    ],
+    problems: [
+      {
+        id: 1, title: 'A + B Problem', difficulty: 'easy', source: '本地示例',
+        description: '输入两个整数 a 和 b，输出它们的和。',
+        inputFormat: '一行两个整数 a, b（-10^9 <= a,b <= 10^9）',
+        outputFormat: '一个整数，表示 a+b',
+        samples: [{ input: '1 2', output: '3' }, { input: '-5 8', output: '3' }],
+        timeLimit: 1000, memoryLimit: 128,
+        testCases: [ { input: '1 2', output: '3' }, { input: '-5 8', output: '3' }, { input: '1000000000 1000000000', output: '2000000000' } ]
+      },
+      {
+        id: 2, title: '最大子段和', difficulty: 'medium', source: '本地示例',
+        description: '给定 n 个整数，求一个连续子段，使其和最大。',
+        inputFormat: '第一行 n，第二行 n 个整数',
+        outputFormat: '一个整数，最大子段和',
+        samples: [{ input: '5\n1 -2 3 4 -1', output: '7' }],
+        timeLimit: 1000, memoryLimit: 128,
+        testCases: [ { input: '5\n1 -2 3 4 -1', output: '7' }, { input: '3\n-1 -2 -3', output: '-1' } ]
+      },
+      {
+        id: 3, title: '回文串判断', difficulty: 'easy', source: '本地示例',
+        description: '输入一个字符串，判断它是否是回文串（正读反读相同）。',
+        inputFormat: '一行一个字符串',
+        outputFormat: 'YES 或 NO',
+        samples: [{ input: 'level', output: 'YES' }],
+        timeLimit: 1000, memoryLimit: 128,
+        testCases: [ { input: 'level', output: 'YES' }, { input: 'hello', output: 'NO' } ]
+      },
+      {
+        id: 4, title: '求各位数字之和', difficulty: 'easy', source: '东方博宜OJ #1119',
+        description: '输入一个正整数 N（0≤N≤2147483647），求它的各位数字之和。',
+        inputFormat: '一行，一个正整数 N。',
+        outputFormat: '一行，一个整数。',
+        samples: [{ input: '189', output: '18' }],
+        timeLimit: 1000, memoryLimit: 128,
+        testCases: [ { input: '189', output: '18' }, { input: '0', output: '0' }, { input: '2147483647', output: '46' } ]
+      }
+    ],
+    submissions: [],
+    chats: [],
+    backendUrl: '', chatWsUrl: '', cloudUrl: '', cloudKey: '',
+    nextId: { user: 3, announcement: 3, post: 2, reply: 2, problem: 5, submission: 1, chat: 1 }
+  };
+  saveDB(db);
+  return db;
+}
+function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+let DB = loadDB();
+let CURRENT_USER = null;
+let rankMode = 'week';
+let chatSocket = null;
+let currentProblemId = null;
+let cloudSyncEnabled = false;
+let cloudPollTimer = null;
+
+/* =========================================================
+   云同步
+   ========================================================= */
+function saveCloud() {
+  DB.cloudUrl = document.getElementById('cloudUrl').value.trim();
+  DB.cloudKey = document.getElementById('cloudKey').value.trim();
+  saveDB(DB);
+  cloudSyncEnabled = !!DB.cloudUrl;
+  updateCloudStatus();
+  if (cloudSyncEnabled) {
+    startCloudPolling();
+    pullCloud(true);
+  }
+  alert('云同步设置已保存');
+}
+function updateCloudStatus() {
+  const el = document.getElementById('cloudStatus');
+  if (cloudSyncEnabled) { el.textContent = '已开启'; el.className = 'backend-status status-online'; }
+  else { el.textContent = '未开启'; el.className = 'backend-status status-offline'; }
+}
+function cloudHeaders() {
+  const h = { 'Content-Type': 'application/json' };
+  if (DB.cloudKey) h['X-Master-Key'] = DB.cloudKey;
+  return h;
+}
+async function pushCloud() {
+  if (!DB.cloudUrl) { alert('请先填写云同步地址并保存'); return; }
+  try {
+    const res = await fetch(DB.cloudUrl, {
+      method: 'PUT',
+      headers: cloudHeaders(),
+      body: JSON.stringify(DB)
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error('HTTP ' + res.status + ' ' + txt);
+    }
+    alert('已上传到云端');
+  } catch (e) {
+    alert('上传失败：' + e.message);
+  }
+}
+async function pullCloud(silent) {
+  if (!DB.cloudUrl) return;
+  try {
+    const res = await fetch(DB.cloudUrl, { headers: cloudHeaders() });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error('HTTP ' + res.status + ' ' + txt);
+    }
+    const json = await res.json();
+    const remote = json.record ? json.record : json;
+    if (remote && remote.users) {
+      DB = remote;
+      saveDB(DB);
+      if (!silent) alert('已从云端拉取最新数据');
+      if (CURRENT_USER) renderPage(currentPage);
+      refreshChatArea();
+    } else if (!silent) {
+      alert('云端数据格式无效');
+    }
+  } catch (e) {
+    if (!silent) alert('拉取失败：' + e.message);
+  }
+}
+function startCloudPolling() {
+  if (cloudPollTimer) clearInterval(cloudPollTimer);
+  cloudPollTimer = setInterval(() => { if (DB.cloudUrl) pullCloud(true); }, 8000);
+}
+
+/* =========================================================
+   登录 / 注册 / 登出
+   ========================================================= */
+function toggleRegister(show) {
+  document.querySelectorAll('.login-box')[0].classList.toggle('hidden', show);
+  document.getElementById('registerBox').classList.toggle('hidden', !show);
+}
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const user = DB.users.find(x => x.username === u && x.password === p);
+  if (!user) { alert('用户名或密码错误'); return; }
+  CURRENT_USER = user;
+  sessionStorage.setItem('oj_current_user', JSON.stringify(user));
+  enterApp();
+}
+function doRegister() {
+  const u = document.getElementById('regUser').value.trim();
+  const c = document.getElementById('regClass').value.trim();
+  const p = document.getElementById('regPass').value;
+  const p2 = document.getElementById('regPass2').value;
+  if (!u || !p) { alert('请填写用户名和密码'); return; }
+  if (p !== p2) { alert('两次密码不一致'); return; }
+  if (DB.users.some(x => x.username === u)) { alert('用户名已存在'); return; }
+  DB.users.push({ id: DB.nextId.user++, username: u, password: p, role: 'student', className: c });
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud();
+  alert('注册成功，请登录');
+  document.getElementById('regUser').value = '';
+  document.getElementById('regClass').value = '';
+  document.getElementById('regPass').value = '';
+  document.getElementById('regPass2').value = '';
+  toggleRegister(false);
+  document.getElementById('loginUser').value = u;
+  document.getElementById('loginPass').value = p;
+}
+function doLogout() {
+  CURRENT_USER = null; currentProblemId = null;
+  sessionStorage.removeItem('oj_current_user');
+  if (chatSocket) { try { chatSocket.close(); } catch(e){} chatSocket = null; }
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+}
+function enterApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('currentUserLabel').textContent =
+    CURRENT_USER.username + '（' + (CURRENT_USER.role === 'teacher' ? '教师' : '学生') + '）';
+  document.getElementById('backendUrl').value = DB.backendUrl || '';
+  document.getElementById('chatWsUrl').value = DB.chatWsUrl || '';
+  document.getElementById('cloudUrl').value = DB.cloudUrl || '';
+  document.getElementById('cloudKey').value = DB.cloudKey || '';
+  updateBackendStatus();
+  updateChatStatus();
+  updateCloudStatus();
+  renderNav();
+  renderPage('home');
+  if (DB.chatWsUrl) connectChatSocket();
+  if (DB.cloudUrl) { cloudSyncEnabled = true; startCloudPolling(); }
+}
+
+/* =========================================================
+   后端 & 聊天配置
+   ========================================================= */
+function saveBackend() {
+  DB.backendUrl = document.getElementById('backendUrl').value.trim().replace(/\/$/, '');
+  saveDB(DB); updateBackendStatus(); alert('已保存');
+}
+function updateBackendStatus() {
+  const el = document.getElementById('backendStatus');
+  if (DB.backendUrl) { el.textContent = '已配置'; el.className = 'backend-status status-online'; }
+  else { el.textContent = '本地模拟'; el.className = 'backend-status status-offline'; }
+}
+function saveChatWs() {
+  DB.chatWsUrl = document.getElementById('chatWsUrl').value.trim();
+  saveDB(DB); updateChatStatus();
+  if (chatSocket) { try { chatSocket.close(); } catch(e){} chatSocket = null; }
+  if (DB.chatWsUrl) connectChatSocket();
+  alert('已保存');
+}
+function updateChatStatus() {
+  const el = document.getElementById('chatStatus');
+  if (DB.chatWsUrl) { el.textContent = 'WS'; el.className = 'backend-status status-online'; }
+  else { el.textContent = '本地'; el.className = 'backend-status status-offline'; }
+}
+function connectChatSocket() {
+  if (!DB.chatWsUrl) return;
+  try {
+    chatSocket = new WebSocket(DB.chatWsUrl);
+    chatSocket.onopen = () => { updateChatStatus(); };
+    chatSocket.onmessage = (e) => {
+      try {
+        const msg = JSON.parse(e.data);
+        DB.chats.push({ id: DB.nextId.chat++, userId: msg.userId, username: msg.username, content: msg.content, createdAt: msg.createdAt || Date.now() });
+        if (DB.chats.length > 500) DB.chats = DB.chats.slice(-500);
+        saveDB(DB); refreshChatArea();
+      } catch(err) {}
+    };
+    chatSocket.onclose = () => { setTimeout(() => { if (DB.chatWsUrl && CURRENT_USER) connectChatSocket(); }, 3000); };
+    chatSocket.onerror = () => {};
+  } catch (e) {}
+}
+
+/* =========================================================
+   导航
+   ========================================================= */
+let currentPage = 'home';
+const PAGES = [
+  { key: 'home', label: '首页', icon: '🏠' },
+  { key: 'announcements', label: '公告', icon: '📢' },
+  { key: 'posts', label: '讨论', icon: '💬' },
+  { key: 'problems', label: '题库', icon: '📚' },
+  { key: 'submissions', label: '提交记录', icon: '📝' },
+  { key: 'stats', label: '统计', icon: '📊' },
+  { key: 'import', label: '导入题库', icon: '📥', teacherOnly: true },
+  { key: 'admin', label: '管理', icon: '⚙️', teacherOnly: true }
+];
+function renderNav() {
+  const nav = document.getElementById('navBar');
+  nav.innerHTML = PAGES.filter(p => !p.teacherOnly || CURRENT_USER.role === 'teacher')
+    .map(p => {
+      let badge = '';
+      if (p.key === 'announcements' && CURRENT_USER.role === 'student') {
+        const unread = DB.announcements.filter(a => !a.reads.includes(CURRENT_USER.id)).length;
+        if (unread > 0) badge = `<span class="unread-dot"></span>`;
+      }
+      return `<button class="${currentPage===p.key?'active':''}" onclick="renderPage('${p.key}')">${p.icon} ${p.label}${badge}</button>`;
+    }).join('');
+}
+function renderPage(key) {
+  currentPage = key;
+  if (key !== 'problemDetail') currentProblemId = null;
+  renderNav();
+  const main = document.getElementById('mainContent');
+  if (key === 'home') { main.innerHTML = pageHome(); bindHomeEvents(); }
+  else if (key === 'announcements') main.innerHTML = pageAnnouncements();
+  else if (key === 'posts') main.innerHTML = pagePosts();
+  else if (key === 'problems') main.innerHTML = pageProblems();
+  else if (key === 'problemDetail') main.innerHTML = pageProblemDetail();
+  else if (key === 'submissions') main.innerHTML = pageSubmissions();
+  else if (key === 'stats') { main.innerHTML = pageStats(); setTimeout(renderStatsChart, 50); }
+  else if (key === 'import') main.innerHTML = pageImport();
+  else if (key === 'admin') main.innerHTML = pageAdmin();
+}
+
+/* =========================================================
+   页面：首页
+   ========================================================= */
+function pageHome() {
+  const subs = DB.submissions;
+  const mySubs = CURRENT_USER.role === 'student' ? subs.filter(s => s.userId === CURRENT_USER.id) : subs;
+  const myTotal = mySubs.length;
+  const myAC = mySubs.filter(s => s.status === 'AC').length;
+  const myRate = myTotal ? Math.round(myAC / myTotal * 100) : 0;
+  const myWeek = countACInRange(mySubs, startOfWeek(), Date.now());
+  const myMonth = countACInRange(mySubs, startOfMonth(), Date.now());
+  const rankHtml = buildRanking(rankMode);
+  const annHtml = buildHomeAnnouncements();
+  const chatHtml = buildChat();
+  return `
+    <div class="card">
+      <h3>🏠 欢迎回来，${CURRENT_USER.username}</h3>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num">${myTotal}</div><div class="label">总提交量</div></div>
+        <div class="stat-box"><div class="num">${myAC}</div><div class="label">通过次数</div></div>
+        <div class="stat-box"><div class="num">${myRate}%</div><div class="label">正确率</div></div>
+        <div class="stat-box"><div class="num">${myWeek}</div><div class="label">本周做题量</div></div>
+        <div class="stat-box"><div class="num">${myMonth}</div><div class="label">本月做题量</div></div>
+      </div>
+    </div>
+    <div class="home-grid">
+      <div class="card">
+        <h3>🏆 排行榜</h3>
+        <div class="rank-tabs">
+          <button class="${rankMode==='week'?'active':''}" onclick="setRankMode('week')">本周做题量</button>
+          <button class="${rankMode==='month'?'active':''}" onclick="setRankMode('month')">本月做题量</button>
+          <button class="${rankMode==='rate'?'active':''}" onclick="setRankMode('rate')">正确率</button>
+        </div>
+        <div id="rankList">${rankHtml}</div>
+      </div>
+      <div class="card"><h3>📢 最新公告</h3>${annHtml}</div>
+    </div>
+    <div class="card">
+      <h3>💬 即时聊天 <span style="font-size:12px;font-weight:400;color:#888">（${DB.chatWsUrl ? 'WebSocket' : (cloudSyncEnabled ? '云同步轮询' : '本地同步')}）</span></h3>
+      ${chatHtml}
+    </div>
+  `;
+}
+function setRankMode(mode) {
+  rankMode = mode;
+  document.getElementById('rankList').innerHTML = buildRanking(mode);
+  document.querySelectorAll('.rank-tabs button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.rank-tabs button').forEach(b => {
+    if ((mode==='week'&&b.textContent.includes('本周')) ||
+        (mode==='month'&&b.textContent.includes('本月')) ||
+        (mode==='rate'&&b.textContent.includes('正确率'))) b.classList.add('active');
+  });
+}
+function buildRanking(mode) {
+  const students = DB.users.filter(u => u.role === 'student');
+  const rows = students.map(u => {
+    const subs = DB.submissions.filter(s => s.userId === u.id);
+    const total = subs.length;
+    const ac = subs.filter(s => s.status === 'AC').length;
+    const rate = total ? Math.round(ac / total * 100) : 0;
+    const week = countACInRange(subs, startOfWeek(), Date.now());
+    const month = countACInRange(subs, startOfMonth(), Date.now());
+    return { u, total, ac, rate, week, month };
+  });
+  if (mode === 'week') rows.sort((a,b) => b.week - a.week || b.rate - a.rate);
+  else if (mode === 'month') rows.sort((a,b) => b.month - a.month || b.rate - a.rate);
+  else rows.sort((a,b) => b.rate - a.rate || b.total - a.total);
+  if (rows.length === 0) return `<p style="color:#999">暂无学生数据</p>`;
+  return rows.map((r, i) => {
+    const val = mode === 'week' ? r.week : mode === 'month' ? r.month : r.rate + '%';
+    const subLabel = mode === 'week' ? `本月 ${r.month} 题 · 正确率 ${r.rate}%`
+                   : mode === 'month' ? `本周 ${r.week} 题 · 正确率 ${r.rate}%`
+                   : `共 ${r.total} 次提交 · 通过 ${r.ac} 次`;
+    return `<div class="rank-row">
+      <div class="rank-badge ${i===0?'top1':i===1?'top2':i===2?'top3':''}">${i+1}</div>
+      <div class="rank-name"><b>${escapeHtml(r.u.username)}</b>${r.u.className ? `<span style="font-size:12px;color:#999;margin-left:6px">${escapeHtml(r.u.className)}</span>` : ''}<div class="rank-sub">${subLabel}</div></div>
+      <div class="rank-val">${val}</div>
+    </div>`;
+  }).join('');
+}
+function buildHomeAnnouncements() {
+  const list = [...DB.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt)).slice(0, 3);
+  if (list.length === 0) return `<p style="color:#999">暂无公告</p>`;
+  return list.map(a => `<div class="announcement">
+    <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+    <div class="meta">${fmtTime(a.createdAt)}</div>
+    <div class="content">${escapeHtml(a.content)}</div>
+  </div>`).join('') + `<div style="margin-top:10px"><button class="btn btn-sm" onclick="renderPage('announcements')">查看全部公告</button></div>`;
+}
+
+/* =========================================================
+   聊天
+   ========================================================= */
+function buildChat() {
+  return `<div class="chat-box"><div class="chat-messages" id="chatMessages">${buildChatMessagesInner()}</div>
+    <div class="chat-input-row"><input type="text" id="chatInput" placeholder="输入消息，回车发送..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="btn" onclick="sendChat()">发送</button></div></div>`;
+}
+function buildChatMessagesInner() {
+  const msgs = DB.chats.slice(-100);
+  if (msgs.length === 0) return `<div style="text-align:center;color:#999;padding:20px">还没有消息，来说第一句吧~</div>`;
+  return msgs.map(m => {
+    const mine = m.userId === CURRENT_USER.id;
+    const u = DB.users.find(x => x.id === m.userId);
+    const name = m.username || (u ? u.username : '未知');
+    return `<div class="chat-msg ${mine?'mine':''}"><div class="meta">${escapeHtml(name)} · ${fmtTime(m.createdAt)}</div><div class="bubble">${escapeHtml(m.content)}</div></div>`;
+  }).join('');
+}
+function refreshChatArea() {
+  const box = document.getElementById('chatMessages');
+  if (box) { box.innerHTML = buildChatMessagesInner(); box.scrollTop = box.scrollHeight; }
+}
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const content = input.value.trim();
+  if (!content) return;
+  const msg = { id: DB.nextId.chat++, userId: CURRENT_USER.id, username: CURRENT_USER.username, content, createdAt: Date.now() };
+  DB.chats.push(msg);
+  if (DB.chats.length > 500) DB.chats = DB.chats.slice(-500);
+  saveDB(DB); input.value = ''; refreshChatArea();
+  if (cloudSyncEnabled) pushCloud();
+  if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+    chatSocket.send(JSON.stringify({ userId: msg.userId, username: msg.username, content: msg.content, createdAt: msg.createdAt }));
+  }
+}
+function bindHomeEvents() { const box = document.getElementById('chatMessages'); if (box) box.scrollTop = box.scrollHeight; }
+window.addEventListener('storage', e => {
+  if (e.key !== DB_KEY) return;
+  DB = loadDB();
+  if (currentPage === 'home') { refreshChatArea(); const rl = document.getElementById('rankList'); if (rl) rl.innerHTML = buildRanking(rankMode); }
+});
+
+/* =========================================================
+   页面：公告 / 讨论 / 题库 / 详情 / 提交 / 统计 / 导入 / 管理
+   ========================================================= */
+function pageAnnouncements() {
+  const list = [...DB.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt));
+  let html = `<div class="card"><h3>📢 公告通知</h3>`;
+  if (CURRENT_USER.role === 'teacher') html += `<button class="btn btn-sm" onclick="openAnnouncementModal()">＋ 发布公告</button><div style="height:12px"></div>`;
+  if (list.length === 0) html += `<p style="color:#999">暂无公告</p>`;
+  list.forEach(a => {
+    const author = DB.users.find(u => u.id === a.authorId);
+    const read = a.reads.includes(CURRENT_USER.id);
+    const readCount = a.reads.length;
+    const totalStudents = DB.users.filter(u => u.role === 'student').length;
+    html += `<div class="announcement">
+      <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+      <div class="meta">发布人：${author ? author.username : '未知'} · ${fmtTime(a.createdAt)}
+        ${CURRENT_USER.role === 'teacher' ? ` · 已读 ${readCount}/${totalStudents}` : (read ? ' · 已读' : ' · <span style="color:#e74c3c">未读</span>')}
+      </div>
+      <div class="content">${escapeHtml(a.content)}</div>
+      ${CURRENT_USER.role === 'student' && !read ? `<button class="btn btn-sm" style="margin-top:8px" onclick="markRead(${a.id})">标记已读</button>` : ''}
+    </div>`;
+  });
+  html += `</div>`; return html;
+}
+function markRead(id) {
+  const a = DB.announcements.find(x => x.id === id);
+  if (a && !a.reads.includes(CURRENT_USER.id)) { a.reads.push(CURRENT_USER.id); saveDB(DB); if (cloudSyncEnabled) pushCloud(); renderPage('announcements'); }
+}
+function openAnnouncementModal() {
+  showModal(`<h3>发布公告</h3><input type="text" id="annTitle" placeholder="公告标题"><textarea id="annContent" rows="5" placeholder="公告内容"></textarea>
+    <label style="font-size:13px"><input type="checkbox" id="annPinned" style="width:auto;margin-right:6px">置顶</label>
+    <div style="margin-top:14px;text-align:right"><button class="btn btn-gray" onclick="closeModal()">取消</button><button class="btn" onclick="saveAnnouncement()">发布</button></div>`);
+}
+function saveAnnouncement() {
+  const title = document.getElementById('annTitle').value.trim();
+  const content = document.getElementById('annContent').value.trim();
+  const pinned = document.getElementById('annPinned').checked;
+  if (!title || !content) { alert('请填写标题和内容'); return; }
+  DB.announcements.push({ id: DB.nextId.announcement++, title, content, authorId: CURRENT_USER.id, pinned, createdAt: Date.now(), reads: [CURRENT_USER.id] });
+  saveDB(DB); if (cloudSyncEnabled) pushCloud(); closeModal(); renderPage('announcements');
+}
+function pagePosts() {
+  let html = `<div class="card"><h3>💬 讨论区</h3><button class="btn btn-sm" onclick="openPostModal()">＋ 发帖提问</button><div style="height:12px"></div>`;
+  const list = [...DB.posts].sort((a,b) => b.createdAt - a.createdAt);
+  if (list.length === 0) html += `<p style="color:#999">暂无讨论</p>`;
+  list.forEach(p => {
+    const author = DB.users.find(u => u.id === p.authorId);
+    const prob = p.problemId ? DB.problems.find(x => x.id === p.problemId) : null;
+    html += `<div class="announcement">
+      <div class="title">${escapeHtml(p.title)} ${prob ? `<span class="tag" style="background:#3498db">题目 #${prob.id}</span>` : ''}</div>
+      <div class="meta">${author ? author.username : '未知'} · ${fmtTime(p.createdAt)} · ${p.replies.length} 回复</div>
+      <div class="content">${escapeHtml(p.content)}</div>
+      <div style="margin-top:8px">${p.replies.map(r => {
+        const ru = DB.users.find(u => u.id === r.authorId);
+        return `<div class="reply-item"><span class="who">${ru?ru.username:'未知'}</span><span class="time">${fmtTime(r.createdAt)}</span><br>${escapeHtml(r.content)}</div>`;
+      }).join('')}</div>
+      <div style="margin-top:8px;display:flex;gap:6px"><input type="text" id="reply_${p.id}" placeholder="回复..." style="flex:1;margin:0"><button class="btn btn-sm" onclick="addReply(${p.id})">回复</button></div>
+    </div>`;
+  });
+  html += `</div>`; return html;
+}
+function openPostModal() {
+  const probOptions = DB.problems.map(p => `<option value="${p.id}">#${p.id} ${escapeHtml(p.title)}</option>`).join('');
+  showModal(`<h3>发帖提问</h3><input type="text" id="postTitle" placeholder="标题"><textarea id="postContent" rows="4" placeholder="描述你的问题..."></textarea>
+    <select id="postProblem"><option value="">不关联题目</option>${probOptions}</select>
+    <div style="text-align:right"><button class="btn btn-gray" onclick="closeModal()">取消</button><button class="btn" onclick="savePost()">发布</button></div>`);
+}
+function savePost() {
+  const title = document.getElementById('postTitle').value.trim();
+  const content = document.getElementById('postContent').value.trim();
+  const pid = document.getElementById('postProblem').value;
+  if (!title || !content) { alert('请填写标题和内容'); return; }
+  DB.posts.push({ id: DB.nextId.post++, title, content, authorId: CURRENT_USER.id, problemId: pid ? parseInt(pid) : null, createdAt: Date.now(), replies: [] });
+  saveDB(DB); if (cloudSyncEnabled) pushCloud(); closeModal(); renderPage('posts');
+}
+function addReply(postId) {
+  const input = document.getElementById('reply_' + postId);
+  const content = input.value.trim();
+  if (!content) return;
+  const post = DB.posts.find(p => p.id === postId);
+  post.replies.push({ id: DB.nextId.reply++, authorId: CURRENT_USER.id, content, createdAt: Date.now() });
+  saveDB(DB); if (cloudSyncEnabled) pushCloud(); renderPage('posts');
+}
+function pageProblems() {
+  let html = `<div class="card"><h3>📚 题库</h3>`;
+  DB.problems.forEach(p => {
+    const diffClass = 'difficulty-' + p.difficulty;
+    const diffLabel = { easy: '简单', medium: '中等', hard: '困难' }[p.difficulty];
+    const ac = DB.submissions.some(s => s.userId === CURRENT_USER.id && s.problemId === p.id && s.status === 'AC');
+    html += `<div class="problem-item"><div>
+      <a class="problem-link" onclick="openProblemDetail(${p.id})">#${p.id} ${escapeHtml(p.title)}</a>
+      <span class="${diffClass}" style="margin-left:8px;font-size:13px">${diffLabel}</span>
+      ${p.source ? `<span style="margin-left:8px;font-size:12px;color:#888">${escapeHtml(p.source)}</span>` : ''}
+      ${ac ? '<span class="tag tag-AC" style="margin-left:8px">已通过</span>' : ''}
+      <div style="font-size:12px;color:#999;margin-top:4px">时间限制 ${p.timeLimit}ms · 内存限制 ${p.memoryLimit}MB · 测试点 ${p.testCases.length} 个</div>
+    </div><div style="display:flex;gap:6px">
+      ${CURRENT_USER.role === 'teacher' ? `<button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>` : ''}
+      <button class="btn btn-sm" onclick="openProblemDetail(${p.id})">去做题</button>
+    </div></div>`;
+  });
+  html += `</div>`; return html;
+}
+function openProblemDetail(id) {
+  currentProblemId = id; currentPage = 'problemDetail'; renderNav();
+  document.getElementById('mainContent').innerHTML = pageProblemDetail();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function pageProblemDetail() {
+  const p = DB.problems.find(x => x.id === currentProblemId);
+  if (!p) return `<div class="card"><h3>题目不存在</h3></div>`;
+  const diffLabel = { easy: '简单', medium: '中等', hard: '困难' }[p.difficulty];
+  const diffClass = 'difficulty-' + p.difficulty;
+  const samples = (p.samples || []).map((s,i) =>
+    `<div class="sample-box"><div style="font-size:12px;color:#888;font-family:sans-serif;margin-bottom:4px">样例 ${i+1}</div>
+      <div><b>输入：</b>\n${escapeHtml(s.input)}</div>
+      <div style="margin-top:6px"><b>输出：</b>\n${escapeHtml(s.output)}</div></div>`).join('') || `<p style="color:#999;font-size:13px">暂无样例</p>`;
+  const mySubs = DB.submissions.filter(s => s.userId === CURRENT_USER.id && s.problemId === p.id).sort((a,b) => b.createdAt - a.createdAt);
+  const subsHtml = mySubs.length === 0 ? `<p style="color:#999;font-size:13px">本题暂无提交</p>` :
+    `<table><thead><tr><th>#</th><th>状态</th><th>耗时</th><th>内存</th><th>时间</th></tr></thead><tbody>` +
+    mySubs.slice(0, 10).map(s => `<tr><td>${s.id}</td><td><span class="tag tag-${s.status}">${s.status}</span></td><td>${s.timeMs}ms</td><td>${s.memoryKb}KB</td><td>${fmtTime(s.createdAt)}</td></tr>`).join('') + `</tbody></table>`;
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="back-link" onclick="renderPage('problems')">← 返回题库</div>
+      ${CURRENT_USER.role === 'teacher' ? `<button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑题目</button>` : ''}
+    </div>
+    <div class="problem-detail-layout">
+      <div class="card">
+        <h3>#${p.id} ${escapeHtml(p.title)}</h3>
+        <div style="font-size:12px;color:#888;margin-bottom:10px"><span class="${diffClass}">${diffLabel}</span>${p.source ? ` · 来源：${escapeHtml(p.source)}` : ''} · 时间限制 ${p.timeLimit}ms · 内存限制 ${p.memoryLimit}MB</div>
+        <div class="section-title">问题描述</div><div class="problem-statement">${escapeHtml(p.description)}</div>
+        ${p.inputFormat ? `<div class="section-title">输入格式</div><div class="problem-statement">${escapeHtml(p.inputFormat)}</div>` : ''}
+        ${p.outputFormat ? `<div class="section-title">输出格式</div><div class="problem-statement">${escapeHtml(p.outputFormat)}</div>` : ''}
+        <div class="section-title">样例</div>${samples}
+      </div>
+      <div>
+        <div class="card"><h3>💻 提交代码（C++）</h3>
+          <textarea class="code-editor" id="codeInput" spellcheck="false">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // 你的代码
+    return 0;
+}</textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-gray" onclick="resetCodeEditor()">清空</button><button class="btn" onclick="submitCode(${p.id})">提交判题</button></div>
+        </div>
+        <div class="card"><h3>📝 本题我的提交</h3><div id="problemSubs">${subsHtml}</div></div>
+      </div>
+    </div>`;
+}
+function resetCodeEditor() {
+  document.getElementById('codeInput').value = '#include <iostream>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n';
+}
+async function submitCode(problemId) {
+  const codeEl = document.getElementById('codeInput');
+  const code = codeEl ? codeEl.value : '';
+  if (!code.trim()) { alert('代码不能为空'); return; }
+  if (DB.backendUrl) {
+    try {
+      const res = await fetch(DB.backendUrl + '/api/submissions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: CURRENT_USER.id, problem_id: problemId, code: code })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const sid = data.submission_id;
+      const localSub = { id: DB.nextId.submission++, userId: CURRENT_USER.id, problemId, code, status: 'Pending', timeMs: 0, memoryKb: 0, createdAt: Date.now() };
+      DB.submissions.push(localSub); saveDB(DB);
+      if (currentPage === 'problemDetail') document.getElementById('mainContent').innerHTML = pageProblemDetail();
+      else renderPage('submissions');
+      const timer = setInterval(async () => {
+        try {
+          const r = await fetch(DB.backendUrl + '/api/submissions/' + sid);
+          const result = await r.json();
+          if (result.status !== 'Pending' && result.status !== 'Judging') {
+            clearInterval(timer);
+            localSub.status = result.status; localSub.timeMs = result.time_ms || 0; localSub.memoryKb = result.memory_kb || 0;
+            saveDB(DB); if (cloudSyncEnabled) pushCloud();
+            if (currentPage === 'problemDetail') document.getElementById('mainContent').innerHTML = pageProblemDetail();
+            else if (currentPage === 'submissions') renderPage('submissions');
+            else if (currentPage === 'home') renderPage('home');
+          }
+        } catch (e) { clearInterval(timer); }
+      }, 1000);
+      return;
+    } catch (e) { alert('后端提交失败：' + e.message + '\n将使用本地模拟判题'); }
+  }
+  const sub = { id: DB.nextId.submission++, userId: CURRENT_USER.id, problemId, code, status: 'Pending', timeMs: 0, memoryKb: 0, createdAt: Date.now() };
+  DB.submissions.push(sub); saveDB(DB);
+  if (currentPage === 'problemDetail') document.getElementById('mainContent').innerHTML = pageProblemDetail();
+  else renderPage('submissions');
+  setTimeout(() => {
+    const result = simulateJudge(sub, DB.problems.find(x => x.id === problemId));
+    sub.status = result.status; sub.timeMs = result.timeMs; sub.memoryKb = result.memoryKb;
+    saveDB(DB); if (cloudSyncEnabled) pushCloud();
+    if (currentPage === 'problemDetail') document.getElementById('mainContent').innerHTML = pageProblemDetail();
+    else if (currentPage === 'submissions') renderPage('submissions');
+    else if (currentPage === 'home') renderPage('home');
+  }, 1500);
+}
+function simulateJudge(sub, problem) {
+  const code = sub.code;
+  if (!code.includes('include') || !code.includes('main')) return { status: 'CE', timeMs: 0, memoryKb: 0 };
+  if (/while\s*\(\s*(true|1)\s*\)/.test(code) && !code.includes('break')) return { status: 'TLE', timeMs: problem.timeLimit + 1, memoryKb: 2048 };
+  const rand = Math.random();
+  if (rand < 0.6) return { status: 'AC', timeMs: Math.floor(Math.random()*200+10), memoryKb: Math.floor(Math.random()*3000+500) };
+  return { status: 'WA', timeMs: Math.floor(Math.random()*200+10), memoryKb: Math.floor(Math.random()*3000+500) };
+}
+function pageSubmissions() {
+  let list = DB.submissions;
+  if (CURRENT_USER.role === 'student') list = list.filter(s => s.userId === CURRENT_USER.id);
+  list = [...list].sort((a,b) => b.createdAt - a.createdAt);
+  let html = `<div class="card"><h3>📝 提交记录</h3>`;
+  if (list.length === 0) html += `<p style="color:#999">暂无提交</p>`;
+  else {
+    html += `<table><thead><tr><th>#</th><th>用户</th><th>题目</th><th>状态</th><th>耗时</th><th>内存</th><th>时间</th><th>代码</th></tr></thead><tbody>`;
+    list.forEach(s => {
+      const u = DB.users.find(x => x.id === s.userId);
+      const p = DB.problems.find(x => x.id === s.problemId);
+      html += `<tr><td>${s.id}</td><td>${u?u.username:'?'}</td><td>#${s.problemId} ${p?escapeHtml(p.title):'?'}</td>
+        <td><span class="tag tag-${s.status}">${s.status}</span></td><td>${s.timeMs}ms</td><td>${s.memoryKb}KB</td><td>${fmtTime(s.createdAt)}</td>
+        <td><button class="btn btn-sm btn-gray" onclick="viewCode(${s.id})">查看</button></td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  html += `</div>`; return html;
+}
+function viewCode(id) {
+  const s = DB.submissions.find(x => x.id === id);
+  showModal(`<h3>提交 #${id} 代码</h3><pre style="background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:8px;overflow:auto;font-size:13px">${escapeHtml(s.code)}</pre>
+    <div style="text-align:right"><button class="btn" onclick="closeModal()">关闭</button></div>`);
+}
+function pageStats() {
+  const subs = CURRENT_USER.role === 'student' ? DB.submissions.filter(s => s.userId === CURRENT_USER.id) : DB.submissions;
+  const total = subs.length;
+  const ac = subs.filter(s => s.status === 'AC').length;
+  const rate = total ? Math.round(ac / total * 100) : 0;
+  const week = countACInRange(subs, startOfWeek(), Date.now());
+  const month = countACInRange(subs, startOfMonth(), Date.now());
+  return `
+    <div class="card"><h3>📊 我的统计</h3>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num">${total}</div><div class="label">总提交量</div></div>
+        <div class="stat-box"><div class="num">${ac}</div><div class="label">通过次数</div></div>
+        <div class="stat-box"><div class="num">${rate}%</div><div class="label">正确率</div></div>
+        <div class="stat-box"><div class="num">${week}</div><div class="label">本周做题量</div></div>
+        <div class="stat-box"><div class="num">${month}</div><div class="label">本月做题量</div></div>
+      </div>
+    </div>
+    <div class="card"><h3>近 14 天提交趋势</h3><div id="statsChart" style="width:100%;height:300px"></div></div>`;
+}
+function countACInRange(subs, start, end) {
+  const set = new Set();
+  subs.forEach(s => { if (s.status === 'AC' && s.createdAt >= start && s.createdAt <= end) set.add(s.problemId); });
+  return set.size;
+}
+function startOfWeek() {
+  const d = new Date(); const day = d.getDay() || 7; d.setHours(0,0,0,0); d.setDate(d.getDate() - day + 1); return d.getTime();
+}
+function startOfMonth() {
+  const d = new Date(); d.setHours(0,0,0,0); d.setDate(1); return d.getTime();
+}
+function renderStatsChart() {
+  const el = document.getElementById('statsChart');
+  if (!el) return;
+  const chart = echarts.init(el);
+  const days = [], counts = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
+    const start = d.getTime(), end = start + 86400000;
+    const c = DB.submissions.filter(s =>
+      (CURRENT_USER.role === 'teacher' || s.userId === CURRENT_USER.id) &&
+      s.createdAt >= start && s.createdAt < end).length;
+    days.push((d.getMonth()+1) + '/' + d.getDate());
+    counts.push(c);
+  }
+  chart.setOption({
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'category', data: days },
+    yAxis: { type: 'value', minInterval: 1 },
+    series: [{ type: 'line', data: counts, smooth: true, areaStyle: { opacity: 0.15 }, itemStyle: { color: '#2a5298' } }]
+  });
+  window.addEventListener('resize', () => chart.resize());
+}
+function pageImport() {
+  return `
+    <div class="card">
+      <h3>📥 导入题库</h3>
+      <p style="font-size:13px;color:#666;line-height:1.7">
+        <b>支持两种方式：</b><br>
+        1. 直接粘贴东方博宜 OJ 题面纯文本（自动去重合并被拆散的公式字符、提取标题/描述/输入输出/样例）。<br>
+        2. 粘贴 JSON 数组批量导入。
+      </p>
+      <div class="section-title">粘贴题目文本或 JSON</div>
+      <textarea id="importJson" rows="14" style="font-family:monospace;font-size:12px" placeholder="直接粘贴东方博宜题面，或粘贴 JSON 数组..."></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="doImport()">导入</button>
+        <button class="btn btn-gray" onclick="fillExample()">填入 JSON 示例</button>
+        <button class="btn btn-gray" onclick="fillPlainExample()">填入纯文本示例</button>
+        <button class="btn btn-gray" onclick="exportCurrent()">导出当前题库 JSON</button>
+      </div>
+      <div class="section-title">当前题库（${DB.problems.length} 题）</div>
+      <table><thead><tr><th>#</th><th>标题</th><th>来源</th><th>难度</th><th>测试点</th><th>操作</th></tr></thead><tbody>
+        ${DB.problems.map(p => `<tr>
+          <td>${p.id}</td><td>${escapeHtml(p.title)}</td><td>${escapeHtml(p.source||'-')}</td>
+          <td>${p.difficulty}</td><td>${p.testCases.length}</td>
+          <td>
+            <button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProblem(${p.id})">删除</button>
+          </td>
+        </tr>`).join('')}
+      </tbody></table>
+    </div>`;
+}
+function fillExample() {
+  const example = [{
+    title: "迷宫的所有路径",
+    description: "已知一个 N×N 的迷宫，允许往上、下、左、右四个方向行走，且迷宫中没有任何障碍，所有的点都可以走。现请你按照右、下、左、上顺序进行搜索，找出从左上角到右下角的所有路径。",
+    input_format: "输入一个整数 N（N≤5），代表迷宫的大小。",
+    output_format: "按右、下、左、上搜索顺序探索迷宫，输出从左上角 (1,1) 点走到右下角 (N,N) 点的所有可能的路径。",
+    time_limit: 1000, memory_limit: 128, difficulty: "medium", source: "东方博宜OJ #1739",
+    samples: [{ input: "2", output: "1 1 2 1 2 2\n1 1 1 2 2 2" }],
+    test_cases: [{ input: "2", output: "1 1 2 1 2 2\n1 1 1 2 2 2" }]
+  }];
+  document.getElementById('importJson').value = JSON.stringify(example, null, 2);
+}
+function fillPlainExample() {
+  document.getElementById('importJson').value = `1739. 迷宫的所有路径\n\n问题描述\n已知一个 N×N 的迷宫，允许往上、下、左、右四个方向行走，且迷宫中没有任何障碍，所有的点都可以走。\n现请你按照右、下、左、上顺序进行搜索，找出从左上角到右下角的所有路径。\n\n输入\n输入一个整数 N（N≤5），代表迷宫的大小。\n\n输出\n按右、下、左、上搜索顺序探索迷宫，输出从左上角 (1,1) 点走到右下角 (N,N) 点的所有可能的路径。\n\n样例输入\n2\n样例输出\n1 1 2 1 2 2\n1 1 1 2 2 2`;
+}
+function doImport() {
+  const raw = document.getElementById('importJson').value.trim();
+  if (!raw) { alert('请粘贴内容'); return; }
+  const firstChar = raw[0];
+  if (firstChar === '[' || firstChar === '{') {
+    let arr;
+    try { arr = JSON.parse(raw); } catch (e) { alert('JSON 解析失败：' + e.message); return; }
+    if (!Array.isArray(arr)) arr = [arr];
+    let count = 0;
+    arr.forEach(item => {
+      if (!item.title || !item.description) return;
+      if (isDuplicateProblem(item.title, item.source || '')) return;
+      DB.problems.push({
+        id: DB.nextId.problem++, title: item.title, difficulty: item.difficulty || 'easy',
+        source: item.source || '', description: item.description,
+        inputFormat: item.input_format || '', outputFormat: item.output_format || '',
+        samples: item.samples || [], timeLimit: item.time_limit || 1000,
+        memoryLimit: item.memory_limit || 128,
+        testCases: item.test_cases || (item.samples || []).map(s => ({ input: s.input, output: s.output }))
+      });
+      count++;
+    });
+    saveDB(DB); if (cloudSyncEnabled) pushCloud();
+    alert('成功导入 ' + count + ' 道题目');
+    renderPage('import'); return;
+  }
+  const parsed = parsePlainProblemText(raw);
+  if (isDuplicateProblem(parsed.title, parsed.source)) { alert('该题目已存在，已跳过重复导入'); return; }
+  DB.problems.push({
+    id: DB.nextId.problem++, title: parsed.title, difficulty: parsed.difficulty || 'easy',
+    source: parsed.source || '东方博宜OJ 导入', description: parsed.description,
+    inputFormat: parsed.inputFormat, outputFormat: parsed.outputFormat,
+    samples: parsed.samples, timeLimit: 1000, memoryLimit: 128,
+    testCases: parsed.samples.map(s => ({ input: s.input, output: s.output }))
+  });
+  saveDB(DB); if (cloudSyncEnabled) pushCloud();
+  alert('成功识别并导入题目：' + parsed.title + '\n识别到样例数：' + parsed.samples.length);
+  renderPage('import');
+}
+function isDuplicateProblem(title, source) {
+  return DB.problems.some(p =>
+    p.title.replace(/\s+/g,'') === String(title).replace(/\s+/g,'') &&
+    (p.source || '') === (source || '')
+  );
+}
+function normalizePastedText(text) {
+  let t = String(text).replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, '').replace(/\r/g, '');
+  const lines = t.split('\n');
+  const merged = [];
+  for (let i = 0; i < lines.length; i++) {
+    const cur = lines[i].trim();
+    if (!cur) { if (merged.length && merged[merged.length-1] !== '') merged.push(''); continue; }
+    if (cur.length <= 2 && merged.length && merged[merged.length-1] !== '' && /^[\w\(\)（）×≤≥,，.。:：\-+*/=]+$/.test(cur)) {
+      merged[merged.length-1] += cur;
+    } else merged.push(cur);
+  }
+  let res = merged.join('\n');
+  res = dedupeOverlappingLines(res);
+  res = res.replace(/(N×N)\s*\n?\s*\1/g, '$1')
+           .replace(/(N≤5)\s*\n?\s*\1/g, '$1')
+           .replace(/(\(1,1\))\s*\n?\s*\1/g, '$1')
+           .replace(/(\(N,N\))\s*\n?\s*\1/g, '$1')
+           .replace(/(NN)/g, 'N');
+  return res.replace(/\n{3,}/g, '\n\n').trim();
+}
+function dedupeOverlappingLines(text) {
+  const lines = text.split('\n'); const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    let cur = lines[i].trim();
+    if (!cur) { out.push(''); continue; }
+    if (out.length && out[out.length-1] !== '') {
+      const prev = out[out.length-1];
+      let maxOverlap = 0;
+      for (let len = Math.min(prev.length, cur.length, 12); len >= 2; len--) {
+        if (prev.slice(-len) === cur.slice(0, len)) { maxOverlap = len; break; }
+      }
+      if (maxOverlap >= 2) { out[out.length-1] = prev + cur.slice(maxOverlap); continue; }
+      if (cur.length >= 1 && cur.length <= 6 && prev.endsWith(cur)) continue;
+    }
+    out.push(cur);
+  }
+  return out.join('\n');
+}
+function parsePlainProblemText(text) {
+  const cleaned = normalizePastedText(text);
+  const lines = cleaned.split('\n');
+  let title = '未命名题目', startIdx = 0;
+  for (let i = 0; i < lines.length; i++) { if (lines[i].trim()) { title = lines[i].trim(); startIdx = i + 1; break; } }
+  let source = '东方博宜OJ';
+  const numMatch = title.match(/^(\d+)\s*[\.、]\s*(.+)$/);
+  if (numMatch) { source = '东方博宜OJ #' + numMatch[1]; title = numMatch[2].trim(); }
+  const rest = lines.slice(startIdx).join('\n');
+  const descMatch = rest.match(/(?:问题描述|题目描述|描述)[\s:：]*([\s\S]*?)(?=(?:输入格式|输入|输入描述)[\s:：]|$)/);
+  const inMatch = rest.match(/(?:输入格式|输入|输入描述)[\s:：]*([\s\S]*?)(?=(?:输出格式|输出|输出描述)[\s:：]|$)/);
+  const outMatch = rest.match(/(?:输出格式|输出|输出描述)[\s:：]*([\s\S]*?)(?=(?:样例输入|样例|输入样例|数据范围)[\s:：]|$)/);
+  const sampleInMatch = rest.match(/(?:样例输入|输入样例)[\s:：]*([\s\S]*?)(?=(?:样例输出|输出样例)[\s:：]|$)/);
+  const sampleOutMatch = rest.match(/(?:样例输出|输出样例)[\s:：]*([\s\S]*?)(?=$)/);
+  const description = descMatch ? descMatch[1].trim() : rest.trim();
+  const inputFormat = inMatch ? inMatch[1].trim() : '';
+  const outputFormat = outMatch ? outMatch[1].trim() : '';
+  const samples = [];
+  if (sampleInMatch && sampleOutMatch) samples.push({ input: sampleInMatch[1].trim(), output: sampleOutMatch[1].trim() });
+  return { title, source, description, inputFormat, outputFormat, samples, difficulty: 'easy' };
+}
+function exportCurrent() {
+  const data = DB.problems.map(p => ({
+    title: p.title, description: p.description,
+    input_format: p.inputFormat || '', output_format: p.outputFormat || '',
+    time_limit: p.timeLimit, memory_limit: p.memoryLimit,
+    difficulty: p.difficulty, source: p.source, samples: p.samples, test_cases: p.testCases
+  }));
+  document.getElementById('importJson').value = JSON.stringify(data, null, 2);
+  alert('已导出到上方文本框，可复制保存');
+}
+function deleteProblem(id) {
+  if (!confirm('确定删除该题目？')) return;
+  DB.problems = DB.problems.filter(p => p.id !== id);
+  saveDB(DB); if (cloudSyncEnabled) pushCloud(); renderPage('import');
+}
+function openEditProblemModal(id) {
+  const p = DB.problems.find(x => x.id === id);
+  if (!p) return;
+  const sampleText = (p.samples || []).map((s,i) => `---样例${i+1}---\n${s.input}\n===输出===\n${s.output}`).join('\n\n');
+  const testText = (p.testCases || []).map((s,i) => `---测试${i+1}---\n${s.input}\n===输出===\n${s.output}`).join('\n\n');
+  showModal(`
+    <h3>编辑题目 #${p.id}</h3>
+    <div class="section-title">标题</div><input type="text" id="epTitle" value="${escapeAttr(p.title)}">
+    <div style="display:flex;gap:8px">
+      <div style="flex:1"><div class="section-title">来源</div><input type="text" id="epSource" value="${escapeAttr(p.source||'')}"></div>
+      <div style="width:140px"><div class="section-title">难度</div>
+        <select id="epDiff">
+          <option value="easy" ${p.difficulty==='easy'?'selected':''}>简单</option>
+          <option value="medium" ${p.difficulty==='medium'?'selected':''}>中等</option>
+          <option value="hard" ${p.difficulty==='hard'?'selected':''}>困难</option>
+        </select></div>
+    </div>
+    <div class="section-title">问题描述</div><textarea id="epDesc" rows="5">${escapeHtml(p.description)}</textarea>
+    <div class="section-title">输入格式</div><textarea id="epIn" rows="2">${escapeHtml(p.inputFormat||'')}</textarea>
+    <div class="section-title">输出格式</div><textarea id="epOut" rows="2">${escapeHtml(p.outputFormat||'')}</textarea>
+    <div class="section-title">样例（每段：输入\n===输出===\n输出，多组用空行分隔）</div>
+    <textarea id="epSamples" rows="5" style="font-family:monospace">${escapeHtml(sampleText)}</textarea>
+    <div class="section-title">测试点（同上格式）</div>
+    <textarea id="epTests" rows="5" style="font-family:monospace">${escapeHtml(testText)}</textarea>
+    <div style="text-align:right;margin-top:12px">
+      <button class="btn btn-gray" onclick="closeModal()">取消</button>
+      <button class="btn btn-green" onclick="saveEditProblem(${p.id})">保存修改</button>
+    </div>`);
+}
+function parsePairs(text) {
+  const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  return blocks.map(b => {
+    const m = b.match(/^([\s\S]*?)\n===\s*输出\s*===\n([\s\S]*)$/);
+    if (m) return { input: m[1].trim(), output: m[2].trim() };
+    return { input: b, output: '' };
+  });
+}
+function saveEditProblem(id) {
+  const p = DB.problems.find(x => x.id === id);
+  if (!p) return;
+  p.title = document.getElementById('epTitle').value.trim() || p.title;
+  p.source = document.getElementById('epSource').value.trim();
+  p.difficulty = document.getElementById('epDiff').value;
+  p.description = document.getElementById('epDesc').value.trim();
+  p.inputFormat = document.getElementById('epIn').value.trim();
+  p.outputFormat = document.getElementById('epOut').value.trim();
+  p.samples = parsePairs(document.getElementById('epSamples').value);
+  p.testCases = parsePairs(document.getElementById('epTests').value);
+  saveDB(DB); if (cloudSyncEnabled) pushCloud(); closeModal();
+  alert('题目已更新');
+  if (currentPage === 'problemDetail' && currentProblemId === id) document.getElementById('mainContent').innerHTML = pageProblemDetail();
+  else if (currentPage === 'problems') renderPage('problems');
+  else if (currentPage === 'import') renderPage('import');
+}
+function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+function pageAdmin() {
+  const students = DB.users.filter(u => u.role === 'student');
+  let html = `<div class="card"><h3>⚙️ 教师管理</h3><div class="section-title">学生列表</div>
+    <table><thead><tr><th>用户名</th><th>班级</th><th>提交数</th><th>通过数</th><th>正确率</th><th>本周做题</th><th>本月做题</th></tr></thead><tbody>`;
+  students.forEach(u => {
+    const subs = DB.submissions.filter(s => s.userId === u.id);
+    const ac = subs.filter(s => s.status === 'AC').length;
+    const rate = subs.length ? Math.round(ac / subs.length * 100) : 0;
+    html += `<tr><td>${u.username}</td><td>${u.className || '-'}</td><td>${subs.length}</td><td>${ac}</td><td>${rate}%</td>
+      <td>${countACInRange(subs, startOfWeek(), Date.now())}</td><td>${countACInRange(subs, startOfMonth(), Date.now())}</td></tr>`;
+  });
+  html += `</tbody></table><div style="margin-top:14px"><button class="btn btn-sm" onclick="openAddUserModal()">＋ 添加学生</button></div></div>`;
+  return html;
+}
+function openAddUserModal() {
+  showModal(`<h3>添加学生</h3><input type="text" id="newUserName" placeholder="用户名"><input type="text" id="newUserClass" placeholder="班级"><input type="text" id="newUserPass" placeholder="密码（默认 123456）" value="123456">
+    <div style="text-align:right"><button class="btn btn-gray" onclick="closeModal()">取消</button><button class="btn" onclick="saveUser()">添加</button></div>`);
+}
+function saveUser() {
+  const username = document.getElementById('newUserName').value.trim();
+  const className = document.getElementById('newUserClass').value.trim();
+  const password = document.getElementById('newUserPass').value.trim() || '123456';
+  if (!username) { alert('请输入用户名'); return; }
+  if (DB.users.some(u => u.username === username)) { alert('用户名已存在'); return; }
+  DB.users.push({ id: DB.nextId.user++, username, password, role: 'student', className });
+  saveDB(DB); if (cloudSyncEnabled) pushCloud(); closeModal(); renderPage('admin');
+}
+function showModal(html) {
+  let mask = document.getElementById('modalMask');
+  if (!mask) { mask = document.createElement('div'); mask.id = 'modalMask'; mask.className = 'modal-mask'; mask.onclick = e => { if (e.target === mask) closeModal(); }; document.body.appendChild(mask); }
+  mask.innerHTML = `<div class="modal">${html}</div>`; mask.style.display = 'flex';
+}
+function closeModal() { const mask = document.getElementById('modalMask'); if (mask) mask.style.display = 'none'; }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtTime(ts) { const d = new Date(ts); const pad = n => String(n).padStart(2,'0'); return `${d.getMonth()+1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+(function init() {
+  const saved = sessionStorage.getItem('oj_current_user');
+  if (saved) { try { const u = JSON.parse(saved); const user = DB.users.find(x => x.id === u.id); if (user) { CURRENT_USER = user; enterApp(); } } catch(e){} }
+  document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+})();
+</script>
+</body>
+</html>
