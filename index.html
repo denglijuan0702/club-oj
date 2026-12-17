@@ -26,8 +26,12 @@
   header nav { display: flex; gap: 4px; flex-wrap: wrap; }
   header nav button { background: transparent; color: #c9d6f0; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; position: relative; }
   header nav button.active, header nav button:hover { background: rgba(255,255,255,.15); color: #fff; }
-  header .user { font-size: 13px; display: flex; align-items: center; gap: 10px; }
-  header .user button { background: #e74c3c; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  header .user { font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  header .user button { color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  header .user .btn-pwd { background: #3498db; }
+  header .user .btn-pwd:hover { background: #2980b9; }
+  header .user .btn-logout { background: #e74c3c; }
+  header .user .btn-logout:hover { background: #c0392b; }
   .nav-badge { display: inline-block; background: #e74c3c; color: #fff; border-radius: 10px; padding: 0 5px; font-size: 11px; margin-left: 4px; vertical-align: middle; font-weight: 700; }
   main { max-width: 1320px; margin: 20px auto; padding: 0 16px; }
   .card { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
@@ -39,6 +43,7 @@
   .btn-danger:hover { background: #c0392b; }
   .btn-gray { background: #7f8c8d; }
   .btn-green { background: #27ae60; }
+  .btn-orange { background: #e67e22; }
   input[type=text], input[type=password], textarea, select { width: 100%; padding: 9px 12px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 14px; font-family: inherit; margin-bottom: 10px; background:#fff; }
   textarea { resize: vertical; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -111,7 +116,7 @@
   .param-table td:first-child { color: #888; width: 82px; }
   .param-table td:last-child { font-weight: 600; color: #333; }
 
-  /* ===== 分类 / 题单 / 搜索 ===== */
+  /* 分类 / 题单 / 搜索 */
   .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
   .search-row input { flex: 1; max-width: 340px; margin: 0; }
   .topic-banner { background: linear-gradient(135deg, #f8fafc, #eef3fa); border: 1px solid #e2eaf4; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -130,7 +135,6 @@
   .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
   .topic-card { background: #fff; border: 1px solid #e6ecf4; border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all .18s; display: flex; flex-direction: column; justify-content: space-between; min-height: 138px; position: relative; }
   .topic-card:hover { border-color: #2a5298; box-shadow: 0 4px 14px rgba(42,82,152,.12); transform: translateY(-1px); }
-  .topic-card.active { border-color: #2a5298; background: #f5f9ff; box-shadow: 0 3px 10px rgba(42,82,152,.15); }
   .topic-card .order { font-size: 12px; color: #889; margin-bottom: 6px; }
   .topic-card .name { font-size: 17px; font-weight: 700; color: #1e3c72; margin-bottom: 14px; padding-right: 42px; }
   .topic-card .del-btn { position: absolute; right: 10px; top: 10px; padding: 2px 7px; font-size: 11px; background:#f8d7da; color:#a71d2a; border:none; border-radius:5px; cursor:pointer; }
@@ -143,8 +147,10 @@
   .filter-chip:hover { background: #dce8fa; }
   .cat-badge { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 11px; background: #eef3fc; color: #2a5298; margin-left: 6px; }
   .topic-badge { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 11px; background: #fff5e6; color: #9a5b00; margin-left: 6px; }
+  .role-badge-admin { display:inline-block; padding:1px 8px; border-radius:10px; background:#fff3cd; color:#9a5b00; font-size:12px; font-weight:600; }
+  .role-badge-student { display:inline-block; padding:1px 8px; border-radius:10px; background:#eef3fc; color:#2a5298; font-size:12px; }
 
-  /* ===== 首页右侧聊天布局 ===== */
+  /* 首页右侧聊天布局 */
   .home-layout { display: grid; grid-template-columns: minmax(0,1fr) 390px; gap: 16px; align-items: start; }
   .home-left { min-width: 0; }
   .home-right { position: sticky; top: 72px; }
@@ -183,7 +189,7 @@
       <div id="recentAccountsList"></div>
     </div>
     <div class="login-hint">
-      默认教师：<b>teacher / 123456</b><br>
+      默认教师管理员：<b>teacher / 123456</b><br>
       默认学生：<b>student / 123456</b>
     </div>
   </div>
@@ -206,13 +212,14 @@
     <nav id="navBar"></nav>
     <div class="user">
       <span id="currentUserLabel"></span>
-      <button onclick="doLogout()">退出</button>
+      <button class="btn-pwd" onclick="openChangeMyPasswordModal()">修改密码</button>
+      <button class="btn-logout" onclick="doLogout()">退出</button>
     </div>
   </header>
   <main>
     <div class="backend-bar" id="backendBar">
       <span>判题后端：</span>
-      <input type="text" id="backendUrl" placeholder="http://localhost:8000（留空模拟）">
+      <input type="text" id="backendUrl" placeholder="https://...（留空模拟）">
       <span class="backend-status status-offline" id="backendStatus">本地模拟</span>
       <button class="btn btn-sm" onclick="saveBackend()">保存</button>
       <span>聊天：</span>
@@ -237,7 +244,7 @@
    ========================================================= */
 const DEFAULT_CLOUD_URL = 'https://api.jsonbin.io/v3/b/6b2223931b791d55a1f72c9e';
 const DEFAULT_CLOUD_KEY = '$2a$10$KdAKe95zf5jilr/EtAYoWuUq6BwUZddkr7MKOGNJv5yWsolKToSu2';
-const DB_KEY = 'oj_platform_db_v13';
+const DB_KEY = 'oj_platform_db_v14';
 const RECENT_KEY = 'oj_recent_accounts_v1';
 const UNASSIGNED_TOPIC = '未分类';
 
@@ -251,7 +258,7 @@ const STD_CATEGORIES = [
   { name: '竞赛挑战', icon: '🏆', desc: 'CSP-S 备赛与高难度综合题训练。' }
 ];
 function buildDefaultTopicLists() {
-  const list = [
+  return [
     { id: 1, category: '编程启航', name: '顺序结构', order: 1 },
     { id: 2, category: '基础进阶', name: '分支与循环', order: 1 },
     { id: 3, category: '基础进阶', name: '数组与字符串', order: 2 },
@@ -271,7 +278,6 @@ function buildDefaultTopicLists() {
     { id: 17, category: '考级备战', name: '等级考试专项', order: 1 },
     { id: 18, category: '竞赛挑战', name: 'CSP-S 综合挑战', order: 1 }
   ];
-  return list;
 }
 function inferCategoryAndTopic(title, desc, source) {
   const t = `${title || ''} ${desc || ''} ${source || ''}`;
@@ -290,14 +296,15 @@ function inferCategoryAndTopic(title, desc, source) {
   if (/A \+ B|求和|输入输出/i.test(t)) return { category: '编程启航', topic: '顺序结构' };
   return { category: '基础进阶', topic: '综合练习' };
 }
+function isAdmin(u) { return u && u.role === 'teacher'; }
 
 /* =========================================================
-   数据加载 / 迁移 / 题单初始化
+   数据加载 / 迁移 / 题单
    ========================================================= */
 function loadDB() {
   let raw = localStorage.getItem(DB_KEY);
   if (!raw) {
-    const oldKeys = ['oj_platform_db_v12', 'oj_platform_db_v11', 'oj_platform_db_v10', 'oj_platform_db_v9', 'oj_platform_db_v8'];
+    const oldKeys = ['oj_platform_db_v13', 'oj_platform_db_v12', 'oj_platform_db_v11', 'oj_platform_db_v10', 'oj_platform_db_v9', 'oj_platform_db_v8'];
     for (const k of oldKeys) {
       const old = localStorage.getItem(k);
       if (old) {
@@ -455,20 +462,14 @@ let cloudSyncEnabled = true;
 let cloudPollTimer = null;
 let isSyncing = false;
 
-/* 题库/题单筛选状态 */
 let problemFilterCategory = '全部';
 let problemSearchKeyword = '';
 let problemFilterTopic = '';
 let topicSearchKeyword = '';
 let topicFilterCategory = '全部';
-
-/* 聊天状态 */
-let chatMode = 'room'; // 'room' | 'private'
+let chatMode = 'room';
 let chatPeerId = null;
 
-/* =========================================================
-   题单初始化
-   ========================================================= */
 function ensureTopicLists() {
   if (!Array.isArray(DB.topicLists)) {
     DB.topicLists = buildDefaultTopicLists();
@@ -736,7 +737,7 @@ function renderRecentAccounts() {
   if (list.length === 0) { wrap.style.display = 'none'; return; }
   wrap.style.display = 'block';
   box.innerHTML = list.map((a, idx) =>
-    `<span class="acc-chip" onclick="fillLogin(${idx})">${a.role === 'teacher' ? '👨‍🏫' : '🎓'} ${escapeHtml(a.username)}</span>`
+    `<span class="acc-chip" onclick="fillLogin(${idx})">${a.role === 'teacher' ? '👑' : '🎓'} ${escapeHtml(a.username)}</span>`
   ).join('');
   const uEl = document.getElementById('loginUser');
   const pEl = document.getElementById('loginPass');
@@ -754,7 +755,7 @@ function fillLogin(idx) {
 }
 
 /* =========================================================
-   云同步
+   云同步（修复本地修改覆盖优先级）
    ========================================================= */
 function saveCloud() {
   DB.cloudUrl = document.getElementById('cloudUrl').value.trim() || DEFAULT_CLOUD_URL;
@@ -776,66 +777,101 @@ function cloudHeaders() {
   if (DB.cloudKey) h['X-Master-Key'] = DB.cloudKey;
   return h;
 }
-function mergeDB(a, b) {
-  const res = JSON.parse(JSON.stringify(a));
-  const unionById = (arrA, arrB) => {
-    const map = new Map();
-    (arrA || []).forEach(item => map.set(item.id, item));
-    (arrB || []).forEach(item => {
-      if (!map.has(item.id)) map.set(item.id, item);
-      else {
-        const old = map.get(item.id);
-        if (old.replies && item.replies) {
-          const rm = new Map();
-          old.replies.forEach(r => rm.set(r.id, r));
-          item.replies.forEach(r => { if (!rm.has(r.id)) rm.set(r.id, r); });
-          old.replies = Array.from(rm.values());
-        }
-        if (old.reads && item.reads) old.reads = Array.from(new Set([...old.reads, ...item.reads]));
-        if (!old.problemNo && item.problemNo) old.problemNo = item.problemNo;
-        if (!old.category && item.category) old.category = item.category;
-        if (!old.topic && item.topic) old.topic = item.topic;
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+function mergeEntityList(localArr, remoteArr, preferLocal) {
+  const map = new Map();
+  (remoteArr || []).forEach(item => map.set(item.id, clone(item)));
+  (localArr || []).forEach(item => {
+    if (!map.has(item.id)) {
+      map.set(item.id, clone(item));
+      return;
+    }
+    const remoteItem = map.get(item.id);
+    if (preferLocal) {
+      const merged = Object.assign({}, remoteItem, clone(item));
+      if (remoteItem.replies && item.replies) {
+        const rm = new Map();
+        remoteItem.replies.forEach(r => rm.set(r.id, r));
+        item.replies.forEach(r => rm.set(r.id, r));
+        merged.replies = Array.from(rm.values());
       }
-    });
-    return Array.from(map.values());
-  };
-  res.users = unionById(a.users, b.users);
-  res.announcements = unionById(a.announcements, b.announcements);
-  res.posts = unionById(a.posts, b.posts);
-  res.problems = unionById(a.problems, b.problems);
-  res.submissions = unionById(a.submissions, b.submissions);
-  res.chats = unionById(a.chats, b.chats);
+      if (remoteItem.reads && item.reads) {
+        merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
+      }
+      map.set(item.id, merged);
+    } else {
+      const merged = Object.assign({}, clone(item), remoteItem);
+      if (remoteItem.replies && item.replies) {
+        const rm = new Map();
+        item.replies.forEach(r => rm.set(r.id, r));
+        remoteItem.replies.forEach(r => rm.set(r.id, r));
+        merged.replies = Array.from(rm.values());
+      }
+      if (remoteItem.reads && item.reads) {
+        merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
+      }
+      map.set(item.id, merged);
+    }
+  });
+  return Array.from(map.values());
+}
+function mergeSimpleList(localArr, remoteArr) {
+  const map = new Map();
+  (remoteArr || []).forEach(item => map.set(item.id, clone(item)));
+  (localArr || []).forEach(item => { if (!map.has(item.id)) map.set(item.id, clone(item)); });
+  return Array.from(map.values());
+}
+function mergeDB(localDB, remoteDB, preferLocal) {
+  const res = clone(localDB);
+  res.users = mergeEntityList(localDB.users, remoteDB.users, preferLocal);
+  res.announcements = mergeEntityList(localDB.announcements, remoteDB.announcements, preferLocal);
+  res.posts = mergeEntityList(localDB.posts, remoteDB.posts, preferLocal);
+  res.problems = mergeEntityList(localDB.problems, remoteDB.problems, preferLocal);
+  res.submissions = mergeSimpleList(localDB.submissions, remoteDB.submissions);
+  res.chats = mergeSimpleList(localDB.chats, remoteDB.chats);
   res.chats.sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
   if (res.chats.length > 500) res.chats = res.chats.slice(-500);
 
-  // 题单列表：用较新时间戳为准，避免删除被旧本地数据复活
-  const remoteT = a.topicListsUpdatedAt || 0;
-  const localT = b.topicListsUpdatedAt || 0;
-  if (Array.isArray(a.topicLists) && remoteT >= localT) {
-    res.topicLists = JSON.parse(JSON.stringify(a.topicLists));
-  } else if (Array.isArray(b.topicLists)) {
-    res.topicLists = JSON.parse(JSON.stringify(b.topicLists));
+  const localT = localDB.topicListsUpdatedAt || 0;
+  const remoteT = remoteDB.topicListsUpdatedAt || 0;
+  if (preferLocal) {
+    if (Array.isArray(localDB.topicLists) && localT >= remoteT) res.topicLists = clone(localDB.topicLists);
+    else if (Array.isArray(remoteDB.topicLists)) res.topicLists = clone(remoteDB.topicLists);
   } else {
-    res.topicLists = buildDefaultTopicLists();
+    if (Array.isArray(remoteDB.topicLists) && remoteT >= localT) res.topicLists = clone(remoteDB.topicLists);
+    else if (Array.isArray(localDB.topicLists)) res.topicLists = clone(localDB.topicLists);
   }
-  res.topicListsUpdatedAt = Math.max(remoteT, localT);
+  res.topicListsUpdatedAt = Math.max(localT, remoteT);
 
   const maxId = arr => (arr || []).reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
   res.nextId = {
-    user: Math.max(a.nextId?.user || 1, b.nextId?.user || 1, maxId(res.users)),
-    announcement: Math.max(a.nextId?.announcement || 1, b.nextId?.announcement || 1, maxId(res.announcements)),
-    post: Math.max(a.nextId?.post || 1, b.nextId?.post || 1, maxId(res.posts)),
-    reply: Math.max(a.nextId?.reply || 1, b.nextId?.reply || 1, maxId(res.posts.flatMap(p => p.replies || []))),
-    problem: Math.max(a.nextId?.problem || 1, b.nextId?.problem || 1, maxId(res.problems)),
-    submission: Math.max(a.nextId?.submission || 1, b.nextId?.submission || 1, maxId(res.submissions)),
-    chat: Math.max(a.nextId?.chat || 1, b.nextId?.chat || 1, maxId(res.chats)),
-    topicList: Math.max(a.nextId?.topicList || 1, b.nextId?.topicList || 1, maxId(res.topicLists))
+    user: Math.max(localDB.nextId?.user || 1, remoteDB.nextId?.user || 1, maxId(res.users)),
+    announcement: Math.max(localDB.nextId?.announcement || 1, remoteDB.nextId?.announcement || 1, maxId(res.announcements)),
+    post: Math.max(localDB.nextId?.post || 1, remoteDB.nextId?.post || 1, maxId(res.posts)),
+    reply: Math.max(localDB.nextId?.reply || 1, remoteDB.nextId?.reply || 1, maxId(res.posts.flatMap(p => p.replies || []))),
+    problem: Math.max(localDB.nextId?.problem || 1, remoteDB.nextId?.problem || 1, maxId(res.problems)),
+    submission: Math.max(localDB.nextId?.submission || 1, remoteDB.nextId?.submission || 1, maxId(res.submissions)),
+    chat: Math.max(localDB.nextId?.chat || 1, remoteDB.nextId?.chat || 1, maxId(res.chats)),
+    topicList: Math.max(localDB.nextId?.topicList || 1, remoteDB.nextId?.topicList || 1, maxId(res.topicLists))
   };
-  res.cloudUrl = a.cloudUrl || b.cloudUrl || DEFAULT_CLOUD_URL;
-  res.cloudKey = a.cloudKey || b.cloudKey || DEFAULT_CLOUD_KEY;
-  res.backendUrl = a.backendUrl || b.backendUrl || '';
-  res.chatWsUrl = a.chatWsUrl || b.chatWsUrl || '';
+  res.cloudUrl = localDB.cloudUrl || remoteDB.cloudUrl || DEFAULT_CLOUD_URL;
+  res.cloudKey = localDB.cloudKey || remoteDB.cloudKey || DEFAULT_CLOUD_KEY;
+  res.backendUrl = localDB.backendUrl || remoteDB.backendUrl || '';
+  res.chatWsUrl = localDB.chatWsUrl || remoteDB.chatWsUrl || '';
   return res;
+}
+function refreshCurrentUserRef() {
+  if (!CURRENT_USER) return;
+  const fresh = DB.users.find(u => u.id === CURRENT_USER.id);
+  if (!fresh) {
+    alert('当前账号已被管理员删除，请重新登录');
+    doLogout();
+    return;
+  }
+  CURRENT_USER = fresh;
+  sessionStorage.setItem('oj_current_user', JSON.stringify(CURRENT_USER));
+  document.getElementById('currentUserLabel').textContent =
+    CURRENT_USER.username + '（' + (isAdmin(CURRENT_USER) ? '管理员/教师' : '学生') + '）';
 }
 async function pushCloud(silent = false) {
   if (!DB.cloudUrl || isSyncing) return;
@@ -847,10 +883,11 @@ async function pushCloud(silent = false) {
         const json = await getRes.json();
         const remote = json.record ? json.record : json;
         if (remote && remote.users) {
-          DB = mergeDB(remote, DB);
+          DB = mergeDB(DB, remote, true);
           ensureTopicLists();
           sanitizeAllProblems();
           saveDB(DB);
+          refreshCurrentUserRef();
         }
       }
     } catch(e) {}
@@ -876,10 +913,11 @@ async function pullCloud(silent = false) {
     const json = await res.json();
     const remote = json.record ? json.record : json;
     if (remote && remote.users) {
-      DB = mergeDB(remote, DB);
+      DB = mergeDB(DB, remote, false);
       ensureTopicLists();
       sanitizeAllProblems();
       saveDB(DB);
+      refreshCurrentUserRef();
       if (!silent) alert('已从云端拉取最新数据');
       if (CURRENT_USER) {
         if (currentPage === 'home') {
@@ -907,7 +945,7 @@ function startCloudPolling() {
 }
 
 /* =========================================================
-   登录 / 注册 / 登出
+   登录 / 注册 / 登出 / 修改密码
    ========================================================= */
 function toggleRegister(show) {
   document.querySelectorAll('.login-box')[0].classList.toggle('hidden', show);
@@ -916,7 +954,7 @@ function toggleRegister(show) {
 function doLogin() {
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value;
-  const user = DB.users.find(x => x.username === u && x.password === p);
+  const user = DB.users.find(x => x.username === u && String(x.password) === String(p));
   if (!user) { alert('用户名或密码错误'); return; }
   CURRENT_USER = user;
   sessionStorage.setItem('oj_current_user', JSON.stringify(user));
@@ -958,7 +996,7 @@ function enterApp() {
   document.getElementById('loginPage').style.display = 'none';
   document.getElementById('app').style.display = 'block';
   document.getElementById('currentUserLabel').textContent =
-    CURRENT_USER.username + '（' + (CURRENT_USER.role === 'teacher' ? '教师' : '学生') + '）';
+    CURRENT_USER.username + '（' + (isAdmin(CURRENT_USER) ? '管理员/教师' : '学生') + '）';
   document.getElementById('backendUrl').value = DB.backendUrl || '';
   document.getElementById('chatWsUrl').value = DB.chatWsUrl || '';
   document.getElementById('cloudUrl').value = DB.cloudUrl || DEFAULT_CLOUD_URL;
@@ -972,6 +1010,45 @@ function enterApp() {
   if (DB.cloudUrl) { cloudSyncEnabled = true; startCloudPolling(); pullCloud(true); }
 }
 
+/* 当前用户修改自己的密码 */
+function openChangeMyPasswordModal() {
+  if (!CURRENT_USER) return;
+  showModal(`
+    <h3>修改我的密码</h3>
+    <p style="font-size:13px;color:#666;margin-bottom:12px">当前账号：<b>${escapeHtml(CURRENT_USER.username)}</b></p>
+    <div class="section-title">原密码</div>
+    <input type="password" id="cpOld" placeholder="请输入当前密码">
+    <div class="section-title">新密码</div>
+    <input type="password" id="cpNew" placeholder="请输入新密码">
+    <div class="section-title">确认新密码</div>
+    <input type="password" id="cpNew2" placeholder="请再次输入新密码">
+    <div style="text-align:right;margin-top:12px">
+      <button class="btn btn-gray" onclick="closeModal()">取消</button>
+      <button class="btn btn-green" onclick="saveMyPassword()">保存新密码</button>
+    </div>`);
+}
+function saveMyPassword() {
+  if (!CURRENT_USER) return;
+  const oldP = document.getElementById('cpOld').value;
+  const newP = document.getElementById('cpNew').value.trim();
+  const newP2 = document.getElementById('cpNew2').value.trim();
+  if (String(CURRENT_USER.password || '') !== String(oldP)) {
+    alert('原密码不正确'); return;
+  }
+  if (!newP) { alert('新密码不能为空'); return; }
+  if (newP !== newP2) { alert('两次输入的新密码不一致'); return; }
+  const u = DB.users.find(x => x.id === CURRENT_USER.id);
+  if (!u) return;
+  u.password = newP;
+  CURRENT_USER.password = newP;
+  saveDB(DB);
+  saveRecentAccount(CURRENT_USER);
+  sessionStorage.setItem('oj_current_user', JSON.stringify(CURRENT_USER));
+  if (cloudSyncEnabled) pushCloud(true);
+  closeModal();
+  alert('密码已修改，请牢记新密码');
+}
+
 /* =========================================================
    后端 & 聊天配置
    ========================================================= */
@@ -981,6 +1058,7 @@ function saveBackend() {
 }
 function updateBackendStatus() {
   const el = document.getElementById('backendStatus');
+  if (!el) return;
   if (DB.backendUrl) { el.textContent = '已配置'; el.className = 'backend-status status-online'; }
   else { el.textContent = '本地模拟'; el.className = 'backend-status status-offline'; }
 }
@@ -993,6 +1071,7 @@ function saveChatWs() {
 }
 function updateChatStatus() {
   const el = document.getElementById('chatStatus');
+  if (!el) return;
   if (DB.chatWsUrl) { el.textContent = 'WS'; el.className = 'backend-status status-online'; }
   else { el.textContent = '云同步'; el.className = 'backend-status status-online'; }
 }
@@ -1004,7 +1083,7 @@ function connectChatSocket() {
     chatSocket.onmessage = (e) => {
       try {
         const msg = JSON.parse(e.data);
-        if (Number(msg.userId) === Number(CURRENT_USER.id)) return; // 忽略自己广播回来的
+        if (Number(msg.userId) === Number(CURRENT_USER.id)) return;
         const type = msg.type || 'room';
         if (type === 'private' && Number(msg.userId) !== Number(CURRENT_USER.id) && Number(msg.toUserId) !== Number(CURRENT_USER.id)) return;
         DB.chats.push({
@@ -1050,13 +1129,13 @@ const PAGES = [
 function renderNav() {
   const nav = document.getElementById('navBar');
   if (!nav) return;
-  nav.innerHTML = PAGES.filter(p => !p.teacherOnly || (CURRENT_USER && CURRENT_USER.role === 'teacher'))
+  nav.innerHTML = PAGES.filter(p => !p.teacherOnly || isAdmin(CURRENT_USER))
     .map(p => {
       let badge = '';
       if (p.key === 'home' && CURRENT_USER) {
         try { const u = getUnreadCounts().total; if (u > 0) badge += `<span class="nav-badge">${u}</span>`; } catch(e) {}
       }
-      if (p.key === 'announcements' && CURRENT_USER && CURRENT_USER.role === 'student') {
+      if (p.key === 'announcements' && CURRENT_USER && !isAdmin(CURRENT_USER)) {
         const unread = DB.announcements.filter(a => !a.reads.includes(CURRENT_USER.id)).length;
         if (unread > 0) badge += `<span class="unread-dot"></span>`;
       }
@@ -1175,7 +1254,7 @@ function buildChatTargetOptions() {
   let html = `<option value="room" ${selVal==='room'?'selected':''}>🌐 公共聊天室${unread.room ? `（未读 ${unread.room}）` : ''}</option>`;
   const others = DB.users.filter(u => Number(u.id) !== Number(CURRENT_USER.id));
   const groups = [
-    { role: 'teacher', label: '教师' },
+    { role: 'teacher', label: '管理员/教师' },
     { role: 'student', label: '学生' }
   ];
   groups.forEach(g => {
@@ -1185,7 +1264,7 @@ function buildChatTargetOptions() {
     arr.forEach(u => {
       const cnt = unread.private[u.id] || 0;
       const extra = u.className ? `（${u.className}）` : '';
-      html += `<option value="${u.id}" ${String(u.id)===selVal?'selected':''}>${escapeHtml(u.username)}${escapeHtml(extra)}${g.role==='teacher'?' [教师]':''}${cnt?`（未读 ${cnt}）`:''}</option>`;
+      html += `<option value="${u.id}" ${String(u.id)===selVal?'selected':''}>${escapeHtml(u.username)}${escapeHtml(extra)}${g.role==='teacher'?' [管理员]':''}${cnt?`（未读 ${cnt}）`:''}</option>`;
     });
     html += `</optgroup>`;
   });
@@ -1310,6 +1389,7 @@ function bindHomeEvents() {
 window.addEventListener('storage', e => {
   if (e.key !== DB_KEY) return;
   DB = loadDB();
+  refreshCurrentUserRef();
   if (currentPage === 'home') {
     refreshChatArea();
     updateChatBadges();
@@ -1319,11 +1399,11 @@ window.addEventListener('storage', e => {
 });
 
 /* =========================================================
-   首页（左内容 + 右聊天）
+   首页
    ========================================================= */
 function pageHome() {
   const subs = DB.submissions;
-  const mySubs = CURRENT_USER.role === 'student' ? subs.filter(s => s.userId === CURRENT_USER.id) : subs;
+  const mySubs = !isAdmin(CURRENT_USER) ? subs.filter(s => s.userId === CURRENT_USER.id) : subs;
   const myTotal = mySubs.length;
   const myAC = mySubs.filter(s => s.status === 'AC').length;
   const myRate = myTotal ? Math.round(myAC / myTotal * 100) : 0;
@@ -1417,7 +1497,7 @@ function buildHomeAnnouncements() {
 function pageAnnouncements() {
   const list = [...DB.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt));
   let html = `<div class="card"><h3>📢 公告通知</h3>`;
-  if (CURRENT_USER.role === 'teacher') html += `<button class="btn btn-sm" onclick="openAnnouncementModal()">＋ 发布公告</button><div style="height:12px"></div>`;
+  if (isAdmin(CURRENT_USER)) html += `<button class="btn btn-sm" onclick="openAnnouncementModal()">＋ 发布公告</button><div style="height:12px"></div>`;
   if (list.length === 0) html += `<p style="color:#999">暂无公告</p>`;
   list.forEach(a => {
     const author = DB.users.find(u => u.id === a.authorId);
@@ -1427,10 +1507,10 @@ function pageAnnouncements() {
     html += `<div class="announcement">
       <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
       <div class="meta">发布人：${author ? author.username : '未知'} · ${fmtTime(a.createdAt)}
-        ${CURRENT_USER.role === 'teacher' ? ` · 已读 ${readCount}/${totalStudents}` : (read ? ' · 已读' : ' · <span style="color:#e74c3c">未读</span>')}
+        ${isAdmin(CURRENT_USER) ? ` · 已读 ${readCount}/${totalStudents}` : (read ? ' · 已读' : ' · <span style="color:#e74c3c">未读</span>')}
       </div>
       <div class="content">${escapeHtml(a.content)}</div>
-      ${CURRENT_USER.role === 'student' && !read ? `<button class="btn btn-sm" style="margin-top:8px" onclick="markRead(${a.id})">标记已读</button>` : ''}
+      ${!isAdmin(CURRENT_USER) && !read ? `<button class="btn btn-sm" style="margin-top:8px" onclick="markRead(${a.id})">标记已读</button>` : ''}
     </div>`;
   });
   html += `</div>`; return html;
@@ -1496,7 +1576,7 @@ function addReply(postId) {
 }
 
 /* =========================================================
-   题单页（独立页面）
+   题单页
    ========================================================= */
 function doTopicSearch() {
   const inp = document.getElementById('topicSearchInput');
@@ -1576,7 +1656,7 @@ function pageTopics() {
       const pct = total ? Math.round(acCnt / total * 100) : 0;
       const statusText = acCnt === 0 ? '未开始' : (acCnt >= total ? '已完成' : '练习中');
       return `<div class="topic-card" onclick="openTopicPractice('${escapeAttr(tl.category)}','${escapeAttr(tl.name)}')">
-        ${CURRENT_USER.role === 'teacher' ? `<button class="del-btn" onclick="event.stopPropagation();deleteTopicList(${tl.id})">删除</button>` : ''}
+        ${isAdmin(CURRENT_USER) ? `<button class="del-btn" onclick="event.stopPropagation();deleteTopicList(${tl.id})">删除</button>` : ''}
         <div>
           <div class="order">${String(tl.order || 1).padStart(2,'0')} 学习顺序</div>
           <div class="name">${escapeHtml(tl.name)}</div>
@@ -1598,7 +1678,7 @@ function pageTopics() {
         <input type="text" id="topicSearchInput" placeholder="输入题单名称" value="${escapeAttr(topicSearchKeyword)}" onkeydown="if(event.key==='Enter')doTopicSearch()">
         <button class="btn" onclick="doTopicSearch()">查询</button>
         <button class="btn btn-gray" onclick="resetTopicFilters()">重置</button>
-        ${CURRENT_USER.role === 'teacher' ? `<button class="btn btn-green" onclick="openAddTopicModal()">＋ 新增题单</button>` : ''}
+        ${isAdmin(CURRENT_USER) ? `<button class="btn btn-green" onclick="openAddTopicModal()">＋ 新增题单</button>` : ''}
       </div>
       <div class="topic-banner">
         <div>
@@ -1665,7 +1745,7 @@ function deleteTopicList(id) {
 }
 
 /* =========================================================
-   题库页（题目列表，与题单页分开）
+   题库页
    ========================================================= */
 function problemMatchesSearch(p, kw) {
   if (!kw) return true;
@@ -1742,7 +1822,7 @@ function pageProblems() {
         ${ac ? '<span class="tag tag-AC" style="margin-left:8px">已通过</span>' : ''}
         <div style="font-size:12px;color:#999;margin-top:4px">时间限制 ${p.timeLimit}ms · 内存限制 ${p.memoryLimit}MB · 测试点 ${(p.testCases||[]).length} 个</div>
       </div><div style="display:flex;gap:6px">
-        ${CURRENT_USER.role === 'teacher' ? `<button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>` : ''}
+        ${isAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>` : ''}
         <button class="btn btn-sm" onclick="openProblemDetail(${p.id})">去做题</button>
       </div></div>`;
     });
@@ -1764,7 +1844,7 @@ function pageProblems() {
 }
 
 /* =========================================================
-   题目详情（三栏）
+   题目详情
    ========================================================= */
 function openProblemDetail(id) {
   currentProblemId = id; currentPage = 'problemDetail'; renderNav();
@@ -1812,7 +1892,7 @@ function pageProblemDetail() {
   return `
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div class="back-link" onclick="renderPage('problems')">← 返回题库</div>
-      ${CURRENT_USER.role === 'teacher' ? `<button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑题目</button>` : ''}
+      ${isAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑题目</button>` : ''}
     </div>
     <div class="problem-detail-3col">
       <div class="card">
@@ -1931,11 +2011,11 @@ function simulateJudge(sub, problem) {
 }
 
 /* =========================================================
-   提交记录 / 统计 / 管理
+   提交记录 / 统计
    ========================================================= */
 function pageSubmissions() {
   let list = DB.submissions;
-  if (CURRENT_USER.role === 'student') list = list.filter(s => s.userId === CURRENT_USER.id);
+  if (!isAdmin(CURRENT_USER)) list = list.filter(s => s.userId === CURRENT_USER.id);
   list = [...list].sort((a,b) => b.createdAt - a.createdAt);
   let html = `<div class="card"><h3>📝 提交记录</h3>`;
   if (list.length === 0) html += `<p style="color:#999">暂无提交</p>`;
@@ -1958,7 +2038,7 @@ function viewCode(id) {
     <div style="text-align:right"><button class="btn" onclick="closeModal()">关闭</button></div>`);
 }
 function pageStats() {
-  const subs = CURRENT_USER.role === 'student' ? DB.submissions.filter(s => s.userId === CURRENT_USER.id) : DB.submissions;
+  const subs = !isAdmin(CURRENT_USER) ? DB.submissions.filter(s => s.userId === CURRENT_USER.id) : DB.submissions;
   const total = subs.length;
   const ac = subs.filter(s => s.status === 'AC').length;
   const rate = total ? Math.round(ac / total * 100) : 0;
@@ -1996,7 +2076,7 @@ function renderStatsChart() {
     const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - i);
     const start = d.getTime(), end = start + 86400000;
     const c = DB.submissions.filter(s =>
-      (CURRENT_USER.role === 'teacher' || s.userId === CURRENT_USER.id) &&
+      (isAdmin(CURRENT_USER) || s.userId === CURRENT_USER.id) &&
       s.createdAt >= start && s.createdAt < end).length;
     days.push((d.getMonth()+1) + '/' + d.getDate());
     counts.push(c);
@@ -2009,32 +2089,166 @@ function renderStatsChart() {
   });
   window.addEventListener('resize', () => chart.resize());
 }
+
+/* =========================================================
+   管理页（多管理员 + 修改任意密码 + 角色/删除）
+   ========================================================= */
 function pageAdmin() {
-  const students = DB.users.filter(u => u.role === 'student');
-  let html = `<div class="card"><h3>⚙️ 教师管理</h3><div class="section-title">学生列表</div>
-    <table><thead><tr><th>用户名</th><th>班级</th><th>提交数</th><th>通过数</th><th>正确率</th><th>本周做题</th><th>本月做题</th></tr></thead><tbody>`;
-  students.forEach(u => {
+  if (!isAdmin(CURRENT_USER)) return `<div class="card"><h3>无权限</h3></div>`;
+  const users = [...DB.users].sort((a, b) => {
+    const ra = a.role === 'teacher' ? 0 : 1;
+    const rb = b.role === 'teacher' ? 0 : 1;
+    if (ra !== rb) return ra - rb;
+    return String(a.username).localeCompare(String(b.username));
+  });
+  let html = `<div class="card"><h3>⚙️ 账号与教师管理</h3>
+    <p style="font-size:13px;color:#666;margin-bottom:12px">
+      管理员由角色决定（教师/管理员），不再限制用户名必须是 teacher。你可以添加管理员账号、将学生设为管理员、重置任意账号密码或删除账号。
+    </p>
+    <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm btn-green" onclick="openAddUserModal('student')">＋ 添加学生</button>
+      <button class="btn btn-sm btn-orange" onclick="openAddUserModal('teacher')">＋ 添加管理员/教师</button>
+    </div>
+    <table><thead><tr>
+      <th>用户名</th><th>角色</th><th>班级</th><th>提交数</th><th>通过数</th><th>正确率</th><th>本周</th><th>本月</th><th>操作</th>
+    </tr></thead><tbody>`;
+  users.forEach(u => {
     const subs = DB.submissions.filter(s => s.userId === u.id);
     const ac = subs.filter(s => s.status === 'AC').length;
     const rate = subs.length ? Math.round(ac / subs.length * 100) : 0;
-    html += `<tr><td>${u.username}</td><td>${u.className || '-'}</td><td>${subs.length}</td><td>${ac}</td><td>${rate}%</td>
-      <td>${countACInRange(subs, startOfWeek(), Date.now())}</td><td>${countACInRange(subs, startOfMonth(), Date.now())}</td></tr>`;
+    const isMe = Number(u.id) === Number(CURRENT_USER.id);
+    html += `<tr>
+      <td>${escapeHtml(u.username)}${isMe ? ' <span style="font-size:11px;color:#3498db">(我)</span>' : ''}</td>
+      <td>${u.role === 'teacher' ? '<span class="role-badge-admin">👑 管理员/教师</span>' : '<span class="role-badge-student">🎓 学生</span>'}</td>
+      <td>${escapeHtml(u.className || '-')}</td>
+      <td>${subs.length}</td>
+      <td>${ac}</td>
+      <td>${rate}%</td>
+      <td>${countACInRange(subs, startOfWeek(), Date.now())}</td>
+      <td>${countACInRange(subs, startOfMonth(), Date.now())}</td>
+      <td>
+        <button class="btn btn-sm btn-gray" onclick="openResetUserPasswordModal(${u.id})">改密</button>
+        <button class="btn btn-sm btn-orange" onclick="toggleUserRole(${u.id})">${u.role === 'teacher' ? '设为普通用户' : '设为管理员'}</button>
+        ${!isMe ? `<button class="btn btn-sm btn-danger" onclick="deleteUser(${u.id})">删除</button>` : ''}
+      </td>
+    </tr>`;
   });
-  html += `</tbody></table><div style="margin-top:14px"><button class="btn btn-sm" onclick="openAddUserModal()">＋ 添加学生</button></div></div>`;
+  html += `</tbody></table></div>`;
   return html;
 }
-function openAddUserModal() {
-  showModal(`<h3>添加学生</h3><input type="text" id="newUserName" placeholder="用户名"><input type="text" id="newUserClass" placeholder="班级"><input type="text" id="newUserPass" placeholder="密码（默认 123456）" value="123456">
-    <div style="text-align:right"><button class="btn btn-gray" onclick="closeModal()">取消</button><button class="btn" onclick="saveUser()">添加</button></div>`);
+function openAddUserModal(defaultRole) {
+  const role = defaultRole || 'student';
+  showModal(`
+    <h3>${role === 'teacher' ? '添加管理员/教师' : '添加学生'}</h3>
+    <div class="section-title">用户名</div>
+    <input type="text" id="newUserName" placeholder="请输入唯一用户名">
+    <div class="section-title">角色</div>
+    <select id="newUserRole">
+      <option value="student" ${role==='student'?'selected':''}>学生</option>
+      <option value="teacher" ${role==='teacher'?'selected':''}>管理员/教师</option>
+    </select>
+    <div class="section-title">班级（可选）</div>
+    <input type="text" id="newUserClass" placeholder="如：高一(1)班">
+    <div class="section-title">密码</div>
+    <input type="text" id="newUserPass" placeholder="默认 123456" value="123456">
+    <div style="text-align:right;margin-top:12px">
+      <button class="btn btn-gray" onclick="closeModal()">取消</button>
+      <button class="btn btn-green" onclick="saveUser()">添加</button>
+    </div>`);
 }
 function saveUser() {
+  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
   const username = document.getElementById('newUserName').value.trim();
   const className = document.getElementById('newUserClass').value.trim();
   const password = document.getElementById('newUserPass').value.trim() || '123456';
+  const role = document.getElementById('newUserRole').value || 'student';
   if (!username) { alert('请输入用户名'); return; }
   if (DB.users.some(u => u.username === username)) { alert('用户名已存在'); return; }
-  DB.users.push({ id: DB.nextId.user++, username, password, role: 'student', className });
-  saveDB(DB); if (cloudSyncEnabled) pushCloud(true); closeModal(); renderPage('admin');
+  const newUser = { id: DB.nextId.user++, username, password, role, className };
+  DB.users.push(newUser);
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  closeModal();
+  alert(role === 'teacher' ? '管理员账号已添加' : '学生账号已添加');
+  renderPage('admin');
+}
+function openResetUserPasswordModal(userId) {
+  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  const u = DB.users.find(x => x.id === userId);
+  if (!u) return;
+  showModal(`
+    <h3>重置账号密码</h3>
+    <p style="font-size:13px;color:#666;margin-bottom:12px">账号：<b>${escapeHtml(u.username)}</b>（${u.role === 'teacher' ? '管理员/教师' : '学生'}）</p>
+    <div class="section-title">新密码</div>
+    <input type="password" id="rpNew" placeholder="请输入新密码">
+    <div class="section-title">确认新密码</div>
+    <input type="password" id="rpNew2" placeholder="请再次输入新密码">
+    <div style="text-align:right;margin-top:12px">
+      <button class="btn btn-gray" onclick="closeModal()">取消</button>
+      <button class="btn btn-green" onclick="saveResetUserPassword(${u.id})">确认修改</button>
+    </div>`);
+}
+function saveResetUserPassword(userId) {
+  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  const u = DB.users.find(x => x.id === userId);
+  if (!u) return;
+  const p1 = document.getElementById('rpNew').value.trim();
+  const p2 = document.getElementById('rpNew2').value.trim();
+  if (!p1) { alert('新密码不能为空'); return; }
+  if (p1 !== p2) { alert('两次输入不一致'); return; }
+  u.password = p1;
+  if (Number(u.id) === Number(CURRENT_USER.id)) {
+    CURRENT_USER.password = p1;
+    sessionStorage.setItem('oj_current_user', JSON.stringify(CURRENT_USER));
+  }
+  saveDB(DB);
+  saveRecentAccount({ ...u });
+  if (cloudSyncEnabled) pushCloud(true);
+  closeModal();
+  alert('密码已重置');
+  renderPage('admin');
+}
+function toggleUserRole(userId) {
+  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  const u = DB.users.find(x => x.id === userId);
+  if (!u) return;
+  const newRole = u.role === 'teacher' ? 'student' : 'teacher';
+  if (u.role === 'teacher' && newRole === 'student') {
+    const teacherCount = DB.users.filter(x => x.role === 'teacher').length;
+    if (teacherCount <= 1) {
+      alert('系统至少需要保留一个管理员账号，不能降级最后一个管理员。');
+      return;
+    }
+  }
+  const label = newRole === 'teacher' ? '管理员/教师' : '学生';
+  if (!confirm(`确定将账号「${u.username}」改为「${label}」吗？`)) return;
+  u.role = newRole;
+  saveDB(DB);
+  if (Number(u.id) === Number(CURRENT_USER.id)) {
+    refreshCurrentUserRef();
+    renderNav();
+  }
+  if (cloudSyncEnabled) pushCloud(true);
+  alert('角色已更新');
+  if (!isAdmin(CURRENT_USER) && currentPage === 'admin') renderPage('home');
+  else renderPage('admin');
+}
+function deleteUser(userId) {
+  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  const u = DB.users.find(x => x.id === userId);
+  if (!u) return;
+  if (Number(u.id) === Number(CURRENT_USER.id)) {
+    alert('不能删除当前正在登录的账号'); return;
+  }
+  if (u.role === 'teacher' && DB.users.filter(x => x.role === 'teacher').length <= 1) {
+    alert('系统至少需要保留一个管理员账号，不能删除最后一个管理员。'); return;
+  }
+  if (!confirm(`确定删除账号「${u.username}」吗？其历史提交/聊天记录会保留但显示原用户名。`)) return;
+  DB.users = DB.users.filter(x => x.id !== userId);
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  alert('账号已删除');
+  renderPage('admin');
 }
 
 /* =========================================================
@@ -2257,11 +2471,13 @@ function exportCurrent() {
   alert('已导出到上方文本框，可复制保存');
 }
 function deleteProblem(id) {
+  if (!isAdmin(CURRENT_USER)) return;
   if (!confirm('确定删除该题目？')) return;
   DB.problems = DB.problems.filter(p => p.id !== id);
   saveDB(DB); if (cloudSyncEnabled) pushCloud(true); renderPage('import');
 }
 function openEditProblemModal(id) {
+  if (!isAdmin(CURRENT_USER)) return;
   const rawP = DB.problems.find(x => x.id === id);
   if (!rawP) return;
   sanitizeProblemInPlace(rawP);
