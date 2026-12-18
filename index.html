@@ -244,7 +244,7 @@
    ========================================================= */
 const DEFAULT_CLOUD_URL = 'https://api.jsonbin.io/v3/b/6b2223931b791d55a1f72c9e';
 const DEFAULT_CLOUD_KEY = '$2a$10$KdAKe95zf5jilr/EtAYoWuUq6BwUZddkr7MKOGNJv5yWsolKToSu2';
-const DB_KEY = 'oj_platform_db_v14';
+const DB_KEY = 'oj_platform_db_v15';
 const RECENT_KEY = 'oj_recent_accounts_v1';
 const UNASSIGNED_TOPIC = '未分类';
 
@@ -297,6 +297,24 @@ function inferCategoryAndTopic(title, desc, source) {
   return { category: '基础进阶', topic: '综合练习' };
 }
 function isAdmin(u) { return u && u.role === 'teacher'; }
+function ensureDeletedIds(d) {
+  if (!d.deletedIds || typeof d.deletedIds !== 'object') d.deletedIds = {};
+  ['problems', 'users', 'topicLists', 'announcements', 'posts'].forEach(k => {
+    if (!Array.isArray(d.deletedIds[k])) d.deletedIds[k] = [];
+  });
+  return d.deletedIds;
+}
+function markDeleted(type, id) {
+  if (!DB.deletedIds) ensureDeletedIds(DB);
+  const arr = DB.deletedIds[type] || [];
+  const key = String(id);
+  if (!arr.some(x => String(x) === key)) arr.push(id);
+  DB.deletedIds[type] = arr;
+}
+function unmarkDeleted(type, id) {
+  if (!DB.deletedIds || !Array.isArray(DB.deletedIds[type])) return;
+  DB.deletedIds[type] = DB.deletedIds[type].filter(x => String(x) !== String(id));
+}
 
 /* =========================================================
    数据加载 / 迁移 / 题单
@@ -304,7 +322,7 @@ function isAdmin(u) { return u && u.role === 'teacher'; }
 function loadDB() {
   let raw = localStorage.getItem(DB_KEY);
   if (!raw) {
-    const oldKeys = ['oj_platform_db_v13', 'oj_platform_db_v12', 'oj_platform_db_v11', 'oj_platform_db_v10', 'oj_platform_db_v9', 'oj_platform_db_v8'];
+    const oldKeys = ['oj_platform_db_v14', 'oj_platform_db_v13', 'oj_platform_db_v12', 'oj_platform_db_v11', 'oj_platform_db_v10'];
     for (const k of oldKeys) {
       const old = localStorage.getItem(k);
       if (old) {
@@ -317,6 +335,7 @@ function loadDB() {
       const d = JSON.parse(raw);
       d.cloudUrl = d.cloudUrl || DEFAULT_CLOUD_URL;
       d.cloudKey = d.cloudKey || DEFAULT_CLOUD_KEY;
+      ensureDeletedIds(d);
       DB = d;
       ensureTopicLists();
       sanitizeAllProblems();
@@ -443,6 +462,7 @@ function loadDB() {
     chats: [],
     topicLists: defaults,
     topicListsUpdatedAt: 0,
+    deletedIds: { problems: [], users: [], topicLists: [], announcements: [], posts: [] },
     backendUrl: '', chatWsUrl: '',
     cloudUrl: DEFAULT_CLOUD_URL,
     cloudKey: DEFAULT_CLOUD_KEY,
@@ -453,7 +473,7 @@ function loadDB() {
   return DB;
 }
 function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], topicLists: [], nextId: {} };
+let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], topicLists: [], deletedIds: {}, nextId: {} };
 let CURRENT_USER = null;
 let rankMode = 'week';
 let chatSocket = null;
@@ -461,6 +481,8 @@ let currentProblemId = null;
 let cloudSyncEnabled = true;
 let cloudPollTimer = null;
 let isSyncing = false;
+let pendingPush = false;
+let pendingPull = false;
 
 let problemFilterCategory = '全部';
 let problemSearchKeyword = '';
@@ -755,7 +777,7 @@ function fillLogin(idx) {
 }
 
 /* =========================================================
-   云同步（修复本地修改覆盖优先级）
+   云同步（含删除墓碑过滤 + 同步排队）
    ========================================================= */
 function saveCloud() {
   DB.cloudUrl = document.getElementById('cloudUrl').value.trim() || DEFAULT_CLOUD_URL;
@@ -778,6 +800,17 @@ function cloudHeaders() {
   return h;
 }
 function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+function mergeTombstones(a, b) {
+  const keys = ['problems', 'users', 'topicLists', 'announcements', 'posts'];
+  const res = {};
+  keys.forEach(k => {
+    const set = new Set();
+    (a && Array.isArray(a[k]) ? a[k] : []).forEach(x => set.add(String(x)));
+    (b && Array.isArray(b[k]) ? b[k] : []).forEach(x => set.add(String(x)));
+    res[k] = Array.from(set).map(x => (/^\d+$/.test(x) ? Number(x) : x));
+  });
+  return res;
+}
 function mergeEntityList(localArr, remoteArr, preferLocal) {
   const map = new Map();
   (remoteArr || []).forEach(item => map.set(item.id, clone(item)));
@@ -823,6 +856,9 @@ function mergeSimpleList(localArr, remoteArr) {
 }
 function mergeDB(localDB, remoteDB, preferLocal) {
   const res = clone(localDB);
+  const tombstones = mergeTombstones(localDB.deletedIds, remoteDB.deletedIds);
+  res.deletedIds = tombstones;
+
   res.users = mergeEntityList(localDB.users, remoteDB.users, preferLocal);
   res.announcements = mergeEntityList(localDB.announcements, remoteDB.announcements, preferLocal);
   res.posts = mergeEntityList(localDB.posts, remoteDB.posts, preferLocal);
@@ -842,6 +878,18 @@ function mergeDB(localDB, remoteDB, preferLocal) {
     else if (Array.isArray(localDB.topicLists)) res.topicLists = clone(localDB.topicLists);
   }
   res.topicListsUpdatedAt = Math.max(localT, remoteT);
+
+  // 关键：按删除墓碑过滤，防止已删除的题目/账号/题单被云端旧数据复活
+  const delProblemSet = new Set((tombstones.problems || []).map(String));
+  const delUserSet = new Set((tombstones.users || []).map(String));
+  const delTopicSet = new Set((tombstones.topicLists || []).map(String));
+  const delAnnSet = new Set((tombstones.announcements || []).map(String));
+  const delPostSet = new Set((tombstones.posts || []).map(String));
+  res.problems = res.problems.filter(x => !delProblemSet.has(String(x.id)));
+  res.users = res.users.filter(x => !delUserSet.has(String(x.id)));
+  res.topicLists = res.topicLists.filter(x => !delTopicSet.has(String(x.id)));
+  res.announcements = res.announcements.filter(x => !delAnnSet.has(String(x.id)));
+  res.posts = res.posts.filter(x => !delPostSet.has(String(x.id)));
 
   const maxId = arr => (arr || []).reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
   res.nextId = {
@@ -870,11 +918,12 @@ function refreshCurrentUserRef() {
   }
   CURRENT_USER = fresh;
   sessionStorage.setItem('oj_current_user', JSON.stringify(CURRENT_USER));
-  document.getElementById('currentUserLabel').textContent =
-    CURRENT_USER.username + '（' + (isAdmin(CURRENT_USER) ? '管理员/教师' : '学生') + '）';
+  const label = document.getElementById('currentUserLabel');
+  if (label) label.textContent = CURRENT_USER.username + '（' + (isAdmin(CURRENT_USER) ? '管理员/教师' : '学生') + '）';
 }
 async function pushCloud(silent = false) {
-  if (!DB.cloudUrl || isSyncing) return;
+  if (!DB.cloudUrl) return;
+  if (isSyncing) { pendingPush = true; return; }
   isSyncing = true;
   try {
     try {
@@ -902,10 +951,18 @@ async function pushCloud(silent = false) {
     if (!silent) alert('上传失败：' + e.message);
   } finally {
     isSyncing = false;
+    if (pendingPush) {
+      pendingPush = false;
+      pushCloud(true);
+    } else if (pendingPull) {
+      pendingPull = false;
+      pullCloud(true);
+    }
   }
 }
 async function pullCloud(silent = false) {
-  if (!DB.cloudUrl || isSyncing) return;
+  if (!DB.cloudUrl) return;
+  if (isSyncing) { pendingPull = true; return; }
   isSyncing = true;
   try {
     const res = await fetch(DB.cloudUrl, { headers: cloudHeaders() });
@@ -920,14 +977,28 @@ async function pullCloud(silent = false) {
       refreshCurrentUserRef();
       if (!silent) alert('已从云端拉取最新数据');
       if (CURRENT_USER) {
+        const modalOpen = document.getElementById('modalMask') && document.getElementById('modalMask').style.display !== 'none';
         if (currentPage === 'home') {
           markCurrentChatRead();
           refreshChatArea();
           updateChatBadges();
           const rl = document.getElementById('rankList');
           if (rl) rl.innerHTML = buildRanking(rankMode);
-        } else {
-          updateChatBadges();
+        } else if (!modalOpen) {
+          if (currentPage === 'problems' || currentPage === 'topics' || currentPage === 'admin') {
+            renderPage(currentPage);
+          } else if (currentPage === 'import') {
+            const el = document.activeElement;
+            const editing = el && (el.id === 'importJson' || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT');
+            if (!editing) renderPage('import');
+          } else if (currentPage === 'problemDetail' && currentProblemId) {
+            const subBox = document.getElementById('problemSubs');
+            if (subBox) subBox.innerHTML = buildMyProblemSubsHtml(currentProblemId);
+            const allBox = document.getElementById('allProblemSubs');
+            if (allBox) allBox.innerHTML = buildAllProblemSubsHtml(currentProblemId);
+          } else {
+            updateChatBadges();
+          }
         }
       }
     } else if (!silent) {
@@ -937,6 +1008,13 @@ async function pullCloud(silent = false) {
     if (!silent) alert('拉取失败：' + e.message);
   } finally {
     isSyncing = false;
+    if (pendingPull) {
+      pendingPull = false;
+      pullCloud(true);
+    } else if (pendingPush) {
+      pendingPush = false;
+      pushCloud(true);
+    }
   }
 }
 function startCloudPolling() {
@@ -1009,8 +1087,6 @@ function enterApp() {
   if (DB.chatWsUrl) connectChatSocket();
   if (DB.cloudUrl) { cloudSyncEnabled = true; startCloudPolling(); pullCloud(true); }
 }
-
-/* 当前用户修改自己的密码 */
 function openChangeMyPasswordModal() {
   if (!CURRENT_USER) return;
   showModal(`
@@ -1032,9 +1108,7 @@ function saveMyPassword() {
   const oldP = document.getElementById('cpOld').value;
   const newP = document.getElementById('cpNew').value.trim();
   const newP2 = document.getElementById('cpNew2').value.trim();
-  if (String(CURRENT_USER.password || '') !== String(oldP)) {
-    alert('原密码不正确'); return;
-  }
+  if (String(CURRENT_USER.password || '') !== String(oldP)) { alert('原密码不正确'); return; }
   if (!newP) { alert('新密码不能为空'); return; }
   if (newP !== newP2) { alert('两次输入的新密码不一致'); return; }
   const u = DB.users.find(x => x.id === CURRENT_USER.id);
@@ -1738,6 +1812,7 @@ function deleteTopicList(id) {
   related.forEach(p => { p.topic = UNASSIGNED_TOPIC; });
   DB.topicLists = DB.topicLists.filter(t => t.id !== id);
   DB.topicListsUpdatedAt = Date.now();
+  markDeleted('topicLists', id);
   saveDB(DB);
   if (cloudSyncEnabled) pushCloud(true);
   alert('题单已删除');
@@ -1873,7 +1948,7 @@ function buildAllProblemSubsHtml(problemId) {
 }
 function pageProblemDetail() {
   const rawP = DB.problems.find(x => x.id === currentProblemId);
-  if (!rawP) return `<div class="card"><h3>题目不存在</h3></div>`;
+  if (!rawP) return `<div class="card"><h3>题目不存在（可能已被管理员删除）</h3></div>`;
   sanitizeProblemInPlace(rawP);
   const p = rawP;
   const diffLabel = { easy: '简单', medium: '中等', hard: '困难' }[p.difficulty] || '简单';
@@ -2091,7 +2166,7 @@ function renderStatsChart() {
 }
 
 /* =========================================================
-   管理页（多管理员 + 修改任意密码 + 角色/删除）
+   管理页
    ========================================================= */
 function pageAdmin() {
   if (!isAdmin(CURRENT_USER)) return `<div class="card"><h3>无权限</h3></div>`;
@@ -2245,6 +2320,7 @@ function deleteUser(userId) {
   }
   if (!confirm(`确定删除账号「${u.username}」吗？其历史提交/聊天记录会保留但显示原用户名。`)) return;
   DB.users = DB.users.filter(x => x.id !== userId);
+  markDeleted('users', userId);
   saveDB(DB);
   if (cloudSyncEnabled) pushCloud(true);
   alert('账号已删除');
@@ -2404,7 +2480,7 @@ function doImport() {
         memoryLimit: item.memory_limit || 128,
         testCases: tests
       });
-      if (existing) Object.assign(existing, obj);
+      if (existing) { Object.assign(existing, obj); unmarkDeleted('problems', existing.id); }
       else DB.problems.push(obj);
       count++;
     });
@@ -2430,6 +2506,7 @@ function doImport() {
     existing.samples = parsed.samples;
     existing.testCases = parsed.samples.map(s => ({ input: s.input, output: s.output }));
     sanitizeProblemInPlace(existing);
+    unmarkDeleted('problems', existing.id);
     saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
     alert('已更新题目 ' + problemLabel(existing) + '\n分类：' + existing.category + ' / 题单：' + existing.topic + '\n识别到样例数：' + existing.samples.length);
     renderPage('import'); return;
@@ -2473,8 +2550,13 @@ function exportCurrent() {
 function deleteProblem(id) {
   if (!isAdmin(CURRENT_USER)) return;
   if (!confirm('确定删除该题目？')) return;
+  const target = DB.problems.find(p => p.id === id);
   DB.problems = DB.problems.filter(p => p.id !== id);
-  saveDB(DB); if (cloudSyncEnabled) pushCloud(true); renderPage('import');
+  markDeleted('problems', id);
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  alert('题目已删除' + (target ? '：' + problemLabel(target) + ' ' + target.title : ''));
+  renderPage('import');
 }
 function openEditProblemModal(id) {
   if (!isAdmin(CURRENT_USER)) return;
@@ -2561,6 +2643,7 @@ function saveEditProblem(id) {
   p.testCases = parsePairs(document.getElementById('epTests').value);
   if (p.testCases.length === 0) p.testCases = p.samples.map(s => ({ input: s.input, output: s.output }));
   sanitizeProblemInPlace(p);
+  unmarkDeleted('problems', p.id);
   saveDB(DB); if (cloudSyncEnabled) pushCloud(true); closeModal();
   alert('题目已更新');
   if (currentPage === 'problemDetail' && currentProblemId === id) document.getElementById('mainContent').innerHTML = pageProblemDetail();
