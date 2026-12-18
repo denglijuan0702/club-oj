@@ -39,6 +39,7 @@
   .btn { background: #2a5298; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
   .btn:hover { background: #1e3c72; }
   .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-xs { padding: 3px 8px; font-size: 11px; }
   .btn-danger { background: #e74c3c; }
   .btn-danger:hover { background: #c0392b; }
   .btn-gray { background: #7f8c8d; }
@@ -59,7 +60,27 @@
   .problem-link { color: #2a5298; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; }
   .problem-link:hover { text-decoration: underline; color: #1e3c72; }
   .difficulty-easy { color: #27ae60; } .difficulty-medium { color: #e67e22; } .difficulty-hard { color: #e74c3c; }
-  .code-editor { font-family: "Consolas", "Monaco", monospace; font-size: 13px; background: #1e1e1e; color: #d4d4d4; border: none; border-radius: 8px; padding: 14px; width: 100%; height: 340px; margin-bottom: 10px; line-height: 1.5; }
+
+  /* ===== 图7风格深色代码编辑器 ===== */
+  .code-editor-wrap {
+    display: flex; background: #1e1e1e; border-radius: 8px; overflow: hidden;
+    border: 1px solid #333; margin-bottom: 10px; font-family: "Consolas", "Monaco", monospace;
+    font-size: 13px; line-height: 20px;
+  }
+  .code-line-numbers {
+    background: #252526; color: #858585; padding: 12px 8px 12px 10px;
+    text-align: right; user-select: none; min-width: 40px;
+    white-space: pre; overflow: hidden; flex-shrink: 0;
+    font-family: inherit; font-size: inherit; line-height: inherit;
+  }
+  .code-editor {
+    flex: 1; background: #1e1e1e; color: #d4d4d4; border: none; outline: none;
+    padding: 12px; width: 100%; height: 340px; margin: 0;
+    resize: vertical; white-space: pre; overflow: auto; tab-size: 4;
+    font-family: inherit; font-size: inherit; line-height: inherit;
+  }
+  .code-editor::placeholder { color: #555; }
+
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
   .stat-box { background: #f7f9fc; border-radius: 10px; padding: 16px; text-align: center; }
   .stat-box .num { font-size: 26px; font-weight: 700; color: #2a5298; }
@@ -136,8 +157,12 @@
   .topic-card { background: #fff; border: 1px solid #e6ecf4; border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all .18s; display: flex; flex-direction: column; justify-content: space-between; min-height: 138px; position: relative; }
   .topic-card:hover { border-color: #2a5298; box-shadow: 0 4px 14px rgba(42,82,152,.12); transform: translateY(-1px); }
   .topic-card .order { font-size: 12px; color: #889; margin-bottom: 6px; }
-  .topic-card .name { font-size: 17px; font-weight: 700; color: #1e3c72; margin-bottom: 14px; padding-right: 42px; }
-  .topic-card .del-btn { position: absolute; right: 10px; top: 10px; padding: 2px 7px; font-size: 11px; background:#f8d7da; color:#a71d2a; border:none; border-radius:5px; cursor:pointer; }
+  .topic-card .name { font-size: 17px; font-weight: 700; color: #1e3c72; margin-bottom: 14px; padding-right: 90px; }
+  .topic-card .card-actions { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; }
+  .topic-card .card-actions button { padding: 2px 6px; font-size: 11px; border: none; border-radius: 5px; cursor: pointer; }
+  .topic-card .edit-btn { background: #e6f0ff; color: #1e3c72; }
+  .topic-card .edit-btn:hover { background: #2a5298; color: #fff; }
+  .topic-card .del-btn { background:#f8d7da; color:#a71d2a; }
   .topic-card .del-btn:hover { background:#e74c3c; color:#fff; }
   .topic-card .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: #667; margin-bottom: 6px; }
   .topic-card .progress-bar { height: 6px; background: #edf1f7; border-radius: 4px; overflow: hidden; }
@@ -149,6 +174,13 @@
   .topic-badge { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 11px; background: #fff5e6; color: #9a5b00; margin-left: 6px; }
   .role-badge-admin { display:inline-block; padding:1px 8px; border-radius:10px; background:#fff3cd; color:#9a5b00; font-size:12px; font-weight:600; }
   .role-badge-student { display:inline-block; padding:1px 8px; border-radius:10px; background:#eef3fc; color:#2a5298; font-size:12px; }
+  .cat-chip-edit { display:inline-flex; align-items:center; gap:6px; background:#eef3fc; color:#1e3c72; padding:3px 10px; border-radius:14px; font-size:12px; cursor:pointer; }
+  .cat-chip-edit:hover { background:#dce8fa; }
+  .cat-chip-edit .x { color:#e74c3c; font-weight:700; padding:0 2px; }
+  .cat-chip-edit .x:hover { color:#c0392b; }
+
+  /* Toast */
+  #toastWrap { position: fixed; top: 68px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 
   /* 首页右侧聊天布局 */
   .home-layout { display: grid; grid-template-columns: minmax(0,1fr) 390px; gap: 16px; align-items: start; }
@@ -174,6 +206,9 @@
 </style>
 </head>
 <body>
+
+<!-- Toast 容器 -->
+<div id="toastWrap"></div>
 
 <!-- ================= 登录页 ================= -->
 <div id="loginPage">
@@ -240,13 +275,30 @@
 
 <script>
 /* =========================================================
-   基础配置
+   基础配置与 Toast
    ========================================================= */
 const DEFAULT_CLOUD_URL = 'https://api.jsonbin.io/v3/b/6b2223931b791d55a1f72c9e';
 const DEFAULT_CLOUD_KEY = '$2a$10$KdAKe95zf5jilr/EtAYoWuUq6BwUZddkr7MKOGNJv5yWsolKToSu2';
-const DB_KEY = 'oj_platform_db_v15';
+const DB_KEY = 'oj_platform_db_v16';
 const RECENT_KEY = 'oj_recent_accounts_v1';
+const DRAFT_KEY = 'oj_code_drafts_v1';
 const UNASSIGNED_TOPIC = '未分类';
+const UNASSIGNED_CATEGORY = '未分类';
+
+function showToast(msg, type='info') {
+  const wrap = document.getElementById('toastWrap');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  let bg = '#333';
+  if (type === 'success') bg = '#27ae60';
+  if (type === 'error') bg = '#e74c3c';
+  if (type === 'warn') bg = '#e67e22';
+  el.style.cssText = `background:${bg};color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.2);opacity:0;transition:opacity .2s;max-width:360px;word-break:break-word;`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  requestAnimationFrame(()=>el.style.opacity='1');
+  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(), 250); }, 2400);
+}
 
 const STD_CATEGORIES = [
   { name: '编程启航', icon: '💻', desc: '从零开始熟悉输入输出与基础语法。' },
@@ -279,6 +331,9 @@ function buildDefaultTopicLists() {
     { id: 18, category: '竞赛挑战', name: 'CSP-S 综合挑战', order: 1 }
   ];
 }
+function buildDefaultCategories() {
+  return STD_CATEGORIES.map(c => ({ ...c }));
+}
 function inferCategoryAndTopic(title, desc, source) {
   const t = `${title || ''} ${desc || ''} ${source || ''}`;
   if (/迷宫|DFS|深度优先|搜索|路径/.test(t)) return { category: '核心算法', topic: '深度优先搜索-DFS' };
@@ -297,9 +352,11 @@ function inferCategoryAndTopic(title, desc, source) {
   return { category: '基础进阶', topic: '综合练习' };
 }
 function isAdmin(u) { return u && u.role === 'teacher'; }
+
+/* 删除墓碑 */
 function ensureDeletedIds(d) {
   if (!d.deletedIds || typeof d.deletedIds !== 'object') d.deletedIds = {};
-  ['problems', 'users', 'topicLists', 'announcements', 'posts'].forEach(k => {
+  ['problems', 'users', 'topicLists', 'announcements', 'posts', 'categories'].forEach(k => {
     if (!Array.isArray(d.deletedIds[k])) d.deletedIds[k] = [];
   });
   return d.deletedIds;
@@ -316,13 +373,85 @@ function unmarkDeleted(type, id) {
   DB.deletedIds[type] = DB.deletedIds[type].filter(x => String(x) !== String(id));
 }
 
+/* 分类管理 */
+function ensureCategories() {
+  if (!Array.isArray(DB.categories)) {
+    DB.categories = buildDefaultCategories();
+  }
+  const names = new Set(DB.categories.map(c => c.name));
+  (DB.topicLists || []).forEach(tl => {
+    if (tl.category && !names.has(tl.category)) {
+      DB.categories.push({ name: tl.category, icon: '📘', desc: '' });
+      names.add(tl.category);
+    }
+  });
+  (DB.problems || []).forEach(p => {
+    if (p.category && !names.has(p.category)) {
+      DB.categories.push({ name: p.category, icon: '📘', desc: '' });
+      names.add(p.category);
+    }
+  });
+}
+function getAllCategoryNames() {
+  ensureCategories();
+  const arr = [];
+  const seen = new Set();
+  STD_CATEGORIES.forEach(c => {
+    if (DB.categories.some(x => x.name === c.name) && !seen.has(c.name)) { arr.push(c.name); seen.add(c.name); }
+  });
+  DB.categories.forEach(c => {
+    if (c.name && !seen.has(c.name)) { arr.push(c.name); seen.add(c.name); }
+  });
+  return arr;
+}
+function getCategoryMeta(name) {
+  ensureCategories();
+  const found = DB.categories.find(c => c.name === name);
+  if (found) return found;
+  const std = STD_CATEGORIES.find(c => c.name === name);
+  if (std) return std;
+  return { name, icon: '📘', desc: '按主题分类的专项训练题单。' };
+}
+function addCategoryName(name) {
+  const nm = String(name || '').trim();
+  if (!nm) return '';
+  ensureCategories();
+  if (!DB.categories.some(c => c.name === nm)) {
+    DB.categories.push({ name: nm, icon: '📘', desc: '' });
+    unmarkDeleted('categories', nm);
+    saveDB(DB);
+  }
+  return nm;
+}
+function deleteCategoryName(name) {
+  if (!name) return;
+  ensureCategories();
+  if (name === UNASSIGNED_CATEGORY) {
+    showToast('“未分类”是保留分类，不能删除', 'warn');
+    return;
+  }
+  // 将该分类下的题单和题目移到 未分类
+  const tls = DB.topicLists.filter(t => t.category === name);
+  tls.forEach(t => { t.category = UNASSIGNED_CATEGORY; });
+  DB.problems.forEach(p => {
+    if (p.category === name) { p.category = UNASSIGNED_CATEGORY; p.topic = UNASSIGNED_TOPIC; }
+  });
+  DB.topicLists = DB.topicLists.filter(t => !(t.category === name && t.name === UNASSIGNED_TOPIC && false));
+  DB.categories = DB.categories.filter(c => c.name !== name);
+  markDeleted('categories', name);
+  DB.topicListsUpdatedAt = Date.now();
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  showToast('分类已删除（其题单和题目已移到“未分类”）', 'success');
+}
+
 /* =========================================================
    数据加载 / 迁移 / 题单
    ========================================================= */
 function loadDB() {
   let raw = localStorage.getItem(DB_KEY);
   if (!raw) {
-    const oldKeys = ['oj_platform_db_v14', 'oj_platform_db_v13', 'oj_platform_db_v12', 'oj_platform_db_v11', 'oj_platform_db_v10'];
+    const oldKeys = ['oj_platform_db_v15', 'oj_platform_db_v14', 'oj_platform_db_v13', 'oj_platform_db_v12', 'oj_platform_db_v11', 'oj_platform_db_v10'];
     for (const k of oldKeys) {
       const old = localStorage.getItem(k);
       if (old) {
@@ -338,6 +467,7 @@ function loadDB() {
       ensureDeletedIds(d);
       DB = d;
       ensureTopicLists();
+      ensureCategories();
       sanitizeAllProblems();
       return DB;
     } catch(e) {}
@@ -460,9 +590,10 @@ function loadDB() {
     ],
     submissions: [],
     chats: [],
+    categories: buildDefaultCategories(),
     topicLists: defaults,
     topicListsUpdatedAt: 0,
-    deletedIds: { problems: [], users: [], topicLists: [], announcements: [], posts: [] },
+    deletedIds: { problems: [], users: [], topicLists: [], announcements: [], posts: [], categories: [] },
     backendUrl: '', chatWsUrl: '',
     cloudUrl: DEFAULT_CLOUD_URL,
     cloudKey: DEFAULT_CLOUD_KEY,
@@ -473,7 +604,7 @@ function loadDB() {
   return DB;
 }
 function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], topicLists: [], deletedIds: {}, nextId: {} };
+let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], categories: [], topicLists: [], deletedIds: {}, nextId: {} };
 let CURRENT_USER = null;
 let rankMode = 'week';
 let chatSocket = null;
@@ -491,6 +622,23 @@ let topicSearchKeyword = '';
 let topicFilterCategory = '全部';
 let chatMode = 'room';
 let chatPeerId = null;
+
+/* 导入表单状态（防止云同步/重绘丢失） */
+let importFormState = {
+  category: '',
+  topicVal: '',
+  customTopic: '',
+  text: ''
+};
+
+/* 代码草稿 */
+let draftCodes = {};
+try { draftCodes = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch(e) { draftCodes = {}; }
+function getDraftCode(pid) { return draftCodes[String(pid)] || ''; }
+function saveDraftCode(pid, code) {
+  draftCodes[String(pid)] = code;
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draftCodes)); } catch(e) {}
+}
 
 function ensureTopicLists() {
   if (!Array.isArray(DB.topicLists)) {
@@ -513,7 +661,7 @@ function ensureTopicLists() {
   saveDB(DB);
 }
 function ensureTopicExists(category, name) {
-  const cat = category || '基础进阶';
+  const cat = category || UNASSIGNED_CATEGORY;
   const nm = (name || '').trim();
   if (!nm) return '';
   if (!Array.isArray(DB.topicLists)) ensureTopicLists();
@@ -777,7 +925,7 @@ function fillLogin(idx) {
 }
 
 /* =========================================================
-   云同步（含删除墓碑过滤 + 同步排队）
+   云同步（含删除墓碑过滤 + 同步排队 + 分类合并）
    ========================================================= */
 function saveCloud() {
   DB.cloudUrl = document.getElementById('cloudUrl').value.trim() || DEFAULT_CLOUD_URL;
@@ -786,7 +934,7 @@ function saveCloud() {
   cloudSyncEnabled = !!DB.cloudUrl;
   updateCloudStatus();
   if (cloudSyncEnabled) { startCloudPolling(); pullCloud(true); }
-  alert('云同步设置已保存');
+  showToast('云同步设置已保存', 'success');
 }
 function updateCloudStatus() {
   const el = document.getElementById('cloudStatus');
@@ -801,7 +949,7 @@ function cloudHeaders() {
 }
 function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 function mergeTombstones(a, b) {
-  const keys = ['problems', 'users', 'topicLists', 'announcements', 'posts'];
+  const keys = ['problems', 'users', 'topicLists', 'announcements', 'posts', 'categories'];
   const res = {};
   keys.forEach(k => {
     const set = new Set();
@@ -815,10 +963,7 @@ function mergeEntityList(localArr, remoteArr, preferLocal) {
   const map = new Map();
   (remoteArr || []).forEach(item => map.set(item.id, clone(item)));
   (localArr || []).forEach(item => {
-    if (!map.has(item.id)) {
-      map.set(item.id, clone(item));
-      return;
-    }
+    if (!map.has(item.id)) { map.set(item.id, clone(item)); return; }
     const remoteItem = map.get(item.id);
     if (preferLocal) {
       const merged = Object.assign({}, remoteItem, clone(item));
@@ -828,9 +973,7 @@ function mergeEntityList(localArr, remoteArr, preferLocal) {
         item.replies.forEach(r => rm.set(r.id, r));
         merged.replies = Array.from(rm.values());
       }
-      if (remoteItem.reads && item.reads) {
-        merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
-      }
+      if (remoteItem.reads && item.reads) merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
       map.set(item.id, merged);
     } else {
       const merged = Object.assign({}, clone(item), remoteItem);
@@ -840,9 +983,7 @@ function mergeEntityList(localArr, remoteArr, preferLocal) {
         remoteItem.replies.forEach(r => rm.set(r.id, r));
         merged.replies = Array.from(rm.values());
       }
-      if (remoteItem.reads && item.reads) {
-        merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
-      }
+      if (remoteItem.reads && item.reads) merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
       map.set(item.id, merged);
     }
   });
@@ -868,6 +1009,15 @@ function mergeDB(localDB, remoteDB, preferLocal) {
   res.chats.sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
   if (res.chats.length > 500) res.chats = res.chats.slice(-500);
 
+  // 合并分类（按 name）
+  const catMap = new Map();
+  (remoteDB.categories || []).forEach(c => catMap.set(c.name, clone(c)));
+  (localDB.categories || []).forEach(c => catMap.set(c.name, clone(c)));
+  let cats = Array.from(catMap.values());
+  const delCatSet = new Set((tombstones.categories || []).map(String));
+  cats = cats.filter(c => !delCatSet.has(String(c.name)));
+  res.categories = cats;
+
   const localT = localDB.topicListsUpdatedAt || 0;
   const remoteT = remoteDB.topicListsUpdatedAt || 0;
   if (preferLocal) {
@@ -879,7 +1029,7 @@ function mergeDB(localDB, remoteDB, preferLocal) {
   }
   res.topicListsUpdatedAt = Math.max(localT, remoteT);
 
-  // 关键：按删除墓碑过滤，防止已删除的题目/账号/题单被云端旧数据复活
+  // 按删除墓碑过滤
   const delProblemSet = new Set((tombstones.problems || []).map(String));
   const delUserSet = new Set((tombstones.users || []).map(String));
   const delTopicSet = new Set((tombstones.topicLists || []).map(String));
@@ -912,7 +1062,7 @@ function refreshCurrentUserRef() {
   if (!CURRENT_USER) return;
   const fresh = DB.users.find(u => u.id === CURRENT_USER.id);
   if (!fresh) {
-    alert('当前账号已被管理员删除，请重新登录');
+    showToast('当前账号已被管理员删除，请重新登录', 'error');
     doLogout();
     return;
   }
@@ -934,6 +1084,7 @@ async function pushCloud(silent = false) {
         if (remote && remote.users) {
           DB = mergeDB(DB, remote, true);
           ensureTopicLists();
+          ensureCategories();
           sanitizeAllProblems();
           saveDB(DB);
           refreshCurrentUserRef();
@@ -946,18 +1097,13 @@ async function pushCloud(silent = false) {
       body: JSON.stringify(DB)
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    if (!silent) alert('已上传到云端');
+    if (!silent) showToast('已上传到云端', 'success');
   } catch (e) {
-    if (!silent) alert('上传失败：' + e.message);
+    if (!silent) showToast('上传失败：' + e.message, 'error');
   } finally {
     isSyncing = false;
-    if (pendingPush) {
-      pendingPush = false;
-      pushCloud(true);
-    } else if (pendingPull) {
-      pendingPull = false;
-      pullCloud(true);
-    }
+    if (pendingPush) { pendingPush = false; pushCloud(true); }
+    else if (pendingPull) { pendingPull = false; pullCloud(true); }
   }
 }
 async function pullCloud(silent = false) {
@@ -972,10 +1118,11 @@ async function pullCloud(silent = false) {
     if (remote && remote.users) {
       DB = mergeDB(DB, remote, false);
       ensureTopicLists();
+      ensureCategories();
       sanitizeAllProblems();
       saveDB(DB);
       refreshCurrentUserRef();
-      if (!silent) alert('已从云端拉取最新数据');
+      if (!silent) showToast('已从云端拉取最新数据', 'success');
       if (CURRENT_USER) {
         const modalOpen = document.getElementById('modalMask') && document.getElementById('modalMask').style.display !== 'none';
         if (currentPage === 'home') {
@@ -988,9 +1135,15 @@ async function pullCloud(silent = false) {
           if (currentPage === 'problems' || currentPage === 'topics' || currentPage === 'admin') {
             renderPage(currentPage);
           } else if (currentPage === 'import') {
-            const el = document.activeElement;
-            const editing = el && (el.id === 'importJson' || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT');
-            if (!editing) renderPage('import');
+            // 关键：只刷新题目表格，不动导入表单，防止选择分类跳回或粘贴文本消失
+            const wrap = document.getElementById('importTableWrap');
+            if (wrap) wrap.innerHTML = buildImportTableHtml();
+            const catSel = document.getElementById('importCategory');
+            if (catSel) {
+              const curVal = importFormState.category;
+              const names = getAllCategoryNames();
+              catSel.innerHTML = names.map(c => `<option value="${escapeAttr(c)}" ${c===curVal?'selected':''}>${escapeHtml(c)}</option>`).join('');
+            }
           } else if (currentPage === 'problemDetail' && currentProblemId) {
             const subBox = document.getElementById('problemSubs');
             if (subBox) subBox.innerHTML = buildMyProblemSubsHtml(currentProblemId);
@@ -1002,19 +1155,14 @@ async function pullCloud(silent = false) {
         }
       }
     } else if (!silent) {
-      alert('云端数据格式无效');
+      showToast('云端数据格式无效', 'error');
     }
   } catch (e) {
-    if (!silent) alert('拉取失败：' + e.message);
+    if (!silent) showToast('拉取失败：' + e.message, 'error');
   } finally {
     isSyncing = false;
-    if (pendingPull) {
-      pendingPull = false;
-      pullCloud(true);
-    } else if (pendingPush) {
-      pendingPush = false;
-      pushCloud(true);
-    }
+    if (pendingPull) { pendingPull = false; pullCloud(true); }
+    else if (pendingPush) { pendingPush = false; pushCloud(true); }
   }
 }
 function startCloudPolling() {
@@ -1033,7 +1181,7 @@ function doLogin() {
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value;
   const user = DB.users.find(x => x.username === u && String(x.password) === String(p));
-  if (!user) { alert('用户名或密码错误'); return; }
+  if (!user) { showToast('用户名或密码错误', 'error'); return; }
   CURRENT_USER = user;
   sessionStorage.setItem('oj_current_user', JSON.stringify(user));
   saveRecentAccount(user);
@@ -1044,15 +1192,15 @@ function doRegister() {
   const c = document.getElementById('regClass').value.trim();
   const p = document.getElementById('regPass').value;
   const p2 = document.getElementById('regPass2').value;
-  if (!u || !p) { alert('请填写用户名和密码'); return; }
-  if (p !== p2) { alert('两次密码不一致'); return; }
-  if (DB.users.some(x => x.username === u)) { alert('用户名已存在'); return; }
+  if (!u || !p) { showToast('请填写用户名和密码', 'warn'); return; }
+  if (p !== p2) { showToast('两次密码不一致', 'warn'); return; }
+  if (DB.users.some(x => x.username === u)) { showToast('用户名已存在', 'warn'); return; }
   const newUser = { id: DB.nextId.user++, username: u, password: p, role: 'student', className: c };
   DB.users.push(newUser);
   saveDB(DB);
   saveRecentAccount(newUser);
   if (cloudSyncEnabled) pushCloud(true);
-  alert('注册成功，已填入账号，请点击登录');
+  showToast('注册成功，已填入账号，请点击登录', 'success');
   document.getElementById('regUser').value = '';
   document.getElementById('regClass').value = '';
   document.getElementById('regPass').value = '';
@@ -1082,6 +1230,11 @@ function enterApp() {
   updateBackendStatus();
   updateChatStatus();
   updateCloudStatus();
+  ensureCategories();
+  if (!importFormState.category) {
+    const names = getAllCategoryNames();
+    importFormState.category = names[0] || UNASSIGNED_CATEGORY;
+  }
   renderNav();
   renderPage('home');
   if (DB.chatWsUrl) connectChatSocket();
@@ -1108,9 +1261,9 @@ function saveMyPassword() {
   const oldP = document.getElementById('cpOld').value;
   const newP = document.getElementById('cpNew').value.trim();
   const newP2 = document.getElementById('cpNew2').value.trim();
-  if (String(CURRENT_USER.password || '') !== String(oldP)) { alert('原密码不正确'); return; }
-  if (!newP) { alert('新密码不能为空'); return; }
-  if (newP !== newP2) { alert('两次输入的新密码不一致'); return; }
+  if (String(CURRENT_USER.password || '') !== String(oldP)) { showToast('原密码不正确', 'error'); return; }
+  if (!newP) { showToast('新密码不能为空', 'warn'); return; }
+  if (newP !== newP2) { showToast('两次输入的新密码不一致', 'warn'); return; }
   const u = DB.users.find(x => x.id === CURRENT_USER.id);
   if (!u) return;
   u.password = newP;
@@ -1120,7 +1273,7 @@ function saveMyPassword() {
   sessionStorage.setItem('oj_current_user', JSON.stringify(CURRENT_USER));
   if (cloudSyncEnabled) pushCloud(true);
   closeModal();
-  alert('密码已修改，请牢记新密码');
+  showToast('密码已修改，请牢记新密码', 'success');
 }
 
 /* =========================================================
@@ -1128,7 +1281,7 @@ function saveMyPassword() {
    ========================================================= */
 function saveBackend() {
   DB.backendUrl = document.getElementById('backendUrl').value.trim().replace(/\/$/, '');
-  saveDB(DB); updateBackendStatus(); alert('已保存');
+  saveDB(DB); updateBackendStatus(); showToast('判题后端地址已保存', 'success');
 }
 function updateBackendStatus() {
   const el = document.getElementById('backendStatus');
@@ -1141,7 +1294,7 @@ function saveChatWs() {
   saveDB(DB); updateChatStatus();
   if (chatSocket) { try { chatSocket.close(); } catch(e){} chatSocket = null; }
   if (DB.chatWsUrl) connectChatSocket();
-  alert('已保存');
+  showToast('聊天服务设置已保存', 'success');
 }
 function updateChatStatus() {
   const el = document.getElementById('chatStatus');
@@ -1226,7 +1379,7 @@ function renderPage(key) {
   else if (key === 'posts') main.innerHTML = pagePosts();
   else if (key === 'topics') main.innerHTML = pageTopics();
   else if (key === 'problems') main.innerHTML = pageProblems();
-  else if (key === 'problemDetail') main.innerHTML = pageProblemDetail();
+  else if (key === 'problemDetail') renderProblemDetailView();
   else if (key === 'submissions') main.innerHTML = pageSubmissions();
   else if (key === 'stats') { main.innerHTML = pageStats(); setTimeout(renderStatsChart, 50); }
   else if (key === 'import') main.innerHTML = pageImport();
@@ -1243,9 +1396,7 @@ function getReadState() {
     return { room: s.room || 0, private: s.private || {} };
   } catch(e) { return { room: 0, private: {} }; }
 }
-function saveReadState(st) {
-  localStorage.setItem(getReadStateKey(), JSON.stringify(st));
-}
+function saveReadState(st) { localStorage.setItem(getReadStateKey(), JSON.stringify(st)); }
 function getUnreadCounts() {
   if (!CURRENT_USER) return { room: 0, private: {}, total: 0 };
   const st = getReadState();
@@ -1258,9 +1409,7 @@ function getUnreadCounts() {
       if ((m.createdAt || 0) > (st.room || 0)) room++;
     } else if (t === 'private' && Number(m.toUserId) === Number(CURRENT_USER.id)) {
       const peer = Number(m.userId);
-      if ((m.createdAt || 0) > Number(st.private[peer] || 0)) {
-        privMap[peer] = (privMap[peer] || 0) + 1;
-      }
+      if ((m.createdAt || 0) > Number(st.private[peer] || 0)) privMap[peer] = (privMap[peer] || 0) + 1;
     }
   });
   let total = room;
@@ -1280,9 +1429,7 @@ function markCurrentChatRead() {
     const peer = Number(chatPeerId);
     let maxT = 0;
     DB.chats.forEach(m => {
-      if (m.type === 'private' && Number(m.userId) === peer && Number(m.toUserId) === Number(CURRENT_USER.id) && (m.createdAt || 0) > maxT) {
-        maxT = m.createdAt || 0;
-      }
+      if (m.type === 'private' && Number(m.userId) === peer && Number(m.toUserId) === Number(CURRENT_USER.id) && (m.createdAt || 0) > maxT) maxT = m.createdAt || 0;
     });
     if (maxT > Number(st.private[peer] || 0)) st.private[peer] = maxT;
   }
@@ -1290,9 +1437,7 @@ function markCurrentChatRead() {
 }
 function getVisibleChatMessages() {
   if (!CURRENT_USER) return [];
-  if (chatMode === 'room') {
-    return DB.chats.filter(m => (m.type || 'room') === 'room');
-  }
+  if (chatMode === 'room') return DB.chats.filter(m => (m.type || 'room') === 'room');
   if (!chatPeerId) return [];
   const me = Number(CURRENT_USER.id), peer = Number(chatPeerId);
   return DB.chats.filter(m =>
@@ -1314,10 +1459,7 @@ function buildChatMessagesInner() {
     const isPrivate = (m.type || 'room') === 'private';
     const toUser = isPrivate && m.toUserId ? DB.users.find(x => x.id === Number(m.toUserId)) : null;
     let title = name;
-    if (isPrivate) {
-      if (mine) title = name + ' → ' + (toUser ? toUser.username : '对方');
-      else title = name + '（私聊）';
-    }
+    if (isPrivate) title = mine ? (name + ' → ' + (toUser ? toUser.username : '对方')) : (name + '（私聊）');
     return `<div class="chat-msg ${mine?'mine':''}"><div class="meta">${escapeHtml(title)} · ${fmtTime(m.createdAt)}</div><div class="bubble">${escapeHtml(m.content)}</div></div>`;
   }).join('');
 }
@@ -1327,10 +1469,7 @@ function buildChatTargetOptions() {
   const selVal = chatMode === 'room' ? 'room' : String(chatPeerId || '');
   let html = `<option value="room" ${selVal==='room'?'selected':''}>🌐 公共聊天室${unread.room ? `（未读 ${unread.room}）` : ''}</option>`;
   const others = DB.users.filter(u => Number(u.id) !== Number(CURRENT_USER.id));
-  const groups = [
-    { role: 'teacher', label: '管理员/教师' },
-    { role: 'student', label: '学生' }
-  ];
+  const groups = [{ role: 'teacher', label: '管理员/教师' }, { role: 'student', label: '学生' }];
   groups.forEach(g => {
     const arr = others.filter(u => u.role === g.role);
     if (!arr.length) return;
@@ -1416,7 +1555,7 @@ function jumpToFirstUnread() {
     }
     if (unread && (!target || (m.createdAt || 0) > target.t)) target = { type, peer, t: m.createdAt || 0 };
   });
-  if (!target) { alert('没有未读消息'); return; }
+  if (!target) { showToast('没有未读消息', 'info'); return; }
   if (target.type === 'room') switchChatTarget('room');
   else switchChatTarget(String(target.peer));
 }
@@ -1428,9 +1567,9 @@ function sendChat() {
   const base = { id: DB.nextId.chat++, userId: CURRENT_USER.id, username: CURRENT_USER.username, content, createdAt: Date.now() };
   let msg;
   if (chatMode === 'private') {
-    if (!chatPeerId) { alert('请先选择私聊对象'); return; }
+    if (!chatPeerId) { showToast('请先选择私聊对象', 'warn'); return; }
     const peer = DB.users.find(u => Number(u.id) === Number(chatPeerId));
-    if (!peer) { alert('对方账号不存在'); return; }
+    if (!peer) { showToast('对方账号不存在', 'warn'); return; }
     msg = { ...base, type: 'private', toUserId: peer.id, toUsername: peer.username };
   } else {
     msg = { ...base, type: 'room' };
@@ -1602,9 +1741,10 @@ function saveAnnouncement() {
   const title = document.getElementById('annTitle').value.trim();
   const content = document.getElementById('annContent').value.trim();
   const pinned = document.getElementById('annPinned').checked;
-  if (!title || !content) { alert('请填写标题和内容'); return; }
+  if (!title || !content) { showToast('请填写标题和内容', 'warn'); return; }
   DB.announcements.push({ id: DB.nextId.announcement++, title, content, authorId: CURRENT_USER.id, pinned, createdAt: Date.now(), reads: [CURRENT_USER.id] });
   saveDB(DB); if (cloudSyncEnabled) pushCloud(true); closeModal(); renderPage('announcements');
+  showToast('公告已发布', 'success');
 }
 function pagePosts() {
   let html = `<div class="card"><h3>💬 讨论区</h3><button class="btn btn-sm" onclick="openPostModal()">＋ 发帖提问</button><div style="height:12px"></div>`;
@@ -1636,9 +1776,10 @@ function savePost() {
   const title = document.getElementById('postTitle').value.trim();
   const content = document.getElementById('postContent').value.trim();
   const pid = document.getElementById('postProblem').value;
-  if (!title || !content) { alert('请填写标题和内容'); return; }
+  if (!title || !content) { showToast('请填写标题和内容', 'warn'); return; }
   DB.posts.push({ id: DB.nextId.post++, title, content, authorId: CURRENT_USER.id, problemId: pid ? parseInt(pid) : null, createdAt: Date.now(), replies: [] });
   saveDB(DB); if (cloudSyncEnabled) pushCloud(true); closeModal(); renderPage('posts');
+  showToast('发帖成功', 'success');
 }
 function addReply(postId) {
   const input = document.getElementById('reply_' + postId);
@@ -1650,7 +1791,7 @@ function addReply(postId) {
 }
 
 /* =========================================================
-   题单页
+   题单页 + 分类/题单管理
    ========================================================= */
 function doTopicSearch() {
   const inp = document.getElementById('topicSearchInput');
@@ -1667,9 +1808,6 @@ function resetTopicFilters() {
 function setTopicFilterCategory(cat) {
   topicFilterCategory = cat;
   renderPage('topics');
-}
-function getCategoryMeta(name) {
-  return STD_CATEGORIES.find(c => c.name === name) || { name, icon: '📘', desc: '按主题分类的专项训练题单。' };
 }
 function getACProblemIdSet() {
   const set = new Set();
@@ -1690,6 +1828,7 @@ function openTopicPractice(category, name) {
 function pageTopics() {
   sanitizeAllProblems();
   ensureTopicLists();
+  ensureCategories();
   const acSet = getACProblemIdSet();
   const allTopics = DB.topicLists.slice();
   const kw = topicSearchKeyword.trim().toLowerCase();
@@ -1698,14 +1837,15 @@ function pageTopics() {
   const catCountMap = {};
   searchBase.forEach(t => { catCountMap[t.category] = (catCountMap[t.category] || 0) + 1; });
   const catNames = [];
-  STD_CATEGORIES.forEach(c => { if (catCountMap[c.name]) catNames.push(c.name); });
+  getAllCategoryNames().forEach(c => { if (catCountMap[c]) catNames.push(c); });
   Object.keys(catCountMap).forEach(c => { if (!catNames.includes(c)) catNames.push(c); });
   if (topicFilterCategory !== '全部' && !catNames.includes(topicFilterCategory)) topicFilterCategory = '全部';
 
   let list = searchBase.filter(t => topicFilterCategory === '全部' || t.category === topicFilterCategory);
   list.sort((a,b) => {
-    const ia = STD_CATEGORIES.findIndex(c => c.name === a.category);
-    const ib = STD_CATEGORIES.findIndex(c => c.name === b.category);
+    const allC = getAllCategoryNames();
+    const ia = allC.indexOf(a.category);
+    const ib = allC.indexOf(b.category);
     if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
     if ((a.order || 1) !== (b.order || 1)) return (a.order || 1) - (b.order || 1);
     return String(a.name).localeCompare(String(b.name), 'zh');
@@ -1730,9 +1870,12 @@ function pageTopics() {
       const pct = total ? Math.round(acCnt / total * 100) : 0;
       const statusText = acCnt === 0 ? '未开始' : (acCnt >= total ? '已完成' : '练习中');
       return `<div class="topic-card" onclick="openTopicPractice('${escapeAttr(tl.category)}','${escapeAttr(tl.name)}')">
-        ${isAdmin(CURRENT_USER) ? `<button class="del-btn" onclick="event.stopPropagation();deleteTopicList(${tl.id})">删除</button>` : ''}
+        ${isAdmin(CURRENT_USER) ? `<div class="card-actions">
+          <button class="edit-btn" onclick="event.stopPropagation();openAddTopicModal(${tl.id})">编辑</button>
+          <button class="del-btn" onclick="event.stopPropagation();deleteTopicList(${tl.id})">删除</button>
+        </div>` : ''}
         <div>
-          <div class="order">${String(tl.order || 1).padStart(2,'0')} 学习顺序</div>
+          <div class="order">${escapeHtml(tl.category)} · 学习顺序 ${String(tl.order || 1).padStart(2,'0')}</div>
           <div class="name">${escapeHtml(tl.name)}</div>
         </div>
         <div>
@@ -1752,6 +1895,7 @@ function pageTopics() {
         <input type="text" id="topicSearchInput" placeholder="输入题单名称" value="${escapeAttr(topicSearchKeyword)}" onkeydown="if(event.key==='Enter')doTopicSearch()">
         <button class="btn" onclick="doTopicSearch()">查询</button>
         <button class="btn btn-gray" onclick="resetTopicFilters()">重置</button>
+        ${isAdmin(CURRENT_USER) ? `<button class="btn btn-orange" onclick="openManageCategoriesModal()">管理分类</button>` : ''}
         ${isAdmin(CURRENT_USER) ? `<button class="btn btn-green" onclick="openAddTopicModal()">＋ 新增题单</button>` : ''}
       </div>
       <div class="topic-banner">
@@ -1773,49 +1917,134 @@ function pageTopics() {
       <div style="margin-top:8px;font-size:12px;color:#888">点击任意题单卡片，将跳转到题库页面并只显示该题单下的题目。</div>
     </div>`;
 }
-function openAddTopicModal() {
-  const catOpts = STD_CATEGORIES.map(c => `<option value="${escapeAttr(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+function openManageCategoriesModal() {
+  if (!isAdmin(CURRENT_USER)) return;
+  ensureCategories();
+  const cats = getAllCategoryNames();
+  const rows = cats.map(c => {
+    const tlCount = DB.topicLists.filter(t => t.category === c).length;
+    const pCount = DB.problems.filter(p => p.category === c).length;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0">
+      <div><b>${escapeHtml(c)}</b> <span style="font-size:12px;color:#888">（${tlCount} 个题单 / ${pCount} 道题）</span></div>
+      ${c !== UNASSIGNED_CATEGORY ? `<button class="btn btn-xs btn-danger" onclick="deleteCategoryFromModal('${escapeAttr(c)}')">删除</button>` : `<span style="font-size:12px;color:#aaa">保留</span>`}
+    </div>`;
+  }).join('');
   showModal(`
-    <h3>新增题单</h3>
-    <div class="section-title">所属分类</div>
-    <select id="ntCategory">${catOpts}</select>
-    <div class="section-title">题单名称</div>
-    <input type="text" id="ntName" placeholder="如：递推 / 深度优先搜索-DFS">
-    <div class="section-title">学习顺序</div>
-    <input type="text" id="ntOrder" value="1" placeholder="数字越小越靠前">
-    <div style="text-align:right;margin-top:12px">
-      <button class="btn btn-gray" onclick="closeModal()">取消</button>
-      <button class="btn btn-green" onclick="saveTopicList()">保存</button>
+    <h3>管理分类</h3>
+    <div class="section-title">新增分类</div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <input type="text" id="mcNewName" placeholder="输入新分类名称" style="margin:0;flex:1">
+      <button class="btn btn-green" onclick="addCategoryFromModal()">添加</button>
+    </div>
+    <div class="section-title">现有分类</div>
+    <div style="max-height:300px;overflow-y:auto">${rows || '<p style="color:#999">暂无分类</p>'}</div>
+    <div style="text-align:right;margin-top:14px">
+      <button class="btn" onclick="closeModal();renderPage(currentPage)">关闭</button>
     </div>`);
 }
-function saveTopicList() {
-  const category = document.getElementById('ntCategory').value.trim() || '基础进阶';
+function addCategoryFromModal() {
+  const inp = document.getElementById('mcNewName');
+  const nm = inp ? inp.value.trim() : '';
+  if (!nm) { showToast('请输入分类名称', 'warn'); return; }
+  addCategoryName(nm);
+  if (cloudSyncEnabled) pushCloud(true);
+  showToast('分类已添加', 'success');
+  openManageCategoriesModal();
+}
+function deleteCategoryFromModal(name) {
+  deleteCategoryName(name);
+  openManageCategoriesModal();
+  if (currentPage === 'topics') renderPage('topics');
+  else if (currentPage === 'problems') renderPage('problems');
+}
+function openAddTopicModal(tlId) {
+  if (!isAdmin(CURRENT_USER)) return;
+  ensureCategories();
+  let tl = null;
+  if (tlId) tl = DB.topicLists.find(t => t.id === tlId);
+  const cats = getAllCategoryNames();
+  const curCat = tl ? tl.category : (cats[0] || '基础进阶');
+  const curName = tl ? tl.name : '';
+  const curOrder = tl ? (tl.order || 1) : 1;
+  const catOptions = cats.map(c => `<option value="${escapeAttr(c)}">`).join('');
+  const catChips = cats.map(c =>
+    `<span class="cat-chip-edit" onclick="pickTopicCategory('${escapeAttr(c)}')">${escapeHtml(c)} <span class="x" onclick="event.stopPropagation();deleteCategoryInline('${escapeAttr(c)}')">×</span></span>`
+  ).join('');
+  showModal(`
+    <h3>${tl ? '编辑题单' : '新增题单'}</h3>
+    <div class="section-title">所属分类（可自由输入或选择）</div>
+    <input type="text" id="ntCategory" list="ntCatDatalist" value="${escapeAttr(curCat)}" placeholder="输入或选择分类；输入新名称将自动创建">
+    <datalist id="ntCatDatalist">${catOptions}</datalist>
+    <div style="font-size:12px;color:#888;margin:-4px 0 8px">点击下方分类可填入；点 × 可删除该分类：</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${catChips || '<span style="color:#999;font-size:12px">暂无分类</span>'}</div>
+    <div class="section-title">题单名称</div>
+    <input type="text" id="ntName" value="${escapeAttr(curName)}" placeholder="如：递推 / 深度优先搜索-DFS">
+    <div class="section-title">学习顺序</div>
+    <input type="text" id="ntOrder" value="${curOrder}" placeholder="数字越小越靠前">
+    <div style="text-align:right;margin-top:12px">
+      <button class="btn btn-gray" onclick="closeModal()">取消</button>
+      <button class="btn btn-green" onclick="saveTopicList(${tl ? tl.id : 'null'})">保存</button>
+    </div>`);
+}
+function pickTopicCategory(name) {
+  const el = document.getElementById('ntCategory');
+  if (el) el.value = name;
+}
+function deleteCategoryInline(name) {
+  if (!isAdmin(CURRENT_USER)) return;
+  deleteCategoryName(name);
+  openAddTopicModal(null);
+}
+function saveTopicList(tlId) {
+  if (!isAdmin(CURRENT_USER)) return;
+  const category = document.getElementById('ntCategory').value.trim() || UNASSIGNED_CATEGORY;
   const name = document.getElementById('ntName').value.trim();
   const order = parseInt(document.getElementById('ntOrder').value) || 1;
-  if (!name) { alert('请填写题单名称'); return; }
-  if (DB.topicLists.some(t => t.category === category && t.name === name)) {
-    alert('该分类下已存在同名题单'); return;
+  if (!name) { showToast('请填写题单名称', 'warn'); return; }
+  addCategoryName(category);
+  if (tlId) {
+    const tl = DB.topicLists.find(t => t.id === tlId);
+    if (!tl) return;
+    if (DB.topicLists.some(t => t.id !== tlId && t.category === category && t.name === name)) {
+      showToast('该分类下已存在同名题单', 'warn'); return;
+    }
+    // 同步更新该题单下题目的分类/题单名
+    const oldCat = tl.category, oldName = tl.name;
+    DB.problems.forEach(p => {
+      if ((p.topic || '') === oldName && (p.category || '') === oldCat) {
+        p.category = category;
+        p.topic = name;
+      }
+    });
+    tl.category = category;
+    tl.name = name;
+    tl.order = order;
+    showToast('题单已更新', 'success');
+  } else {
+    if (DB.topicLists.some(t => t.category === category && t.name === name)) {
+      showToast('该分类下已存在同名题单', 'warn'); return;
+    }
+    DB.topicLists.push({ id: DB.nextId.topicList++, category, name, order });
+    showToast('题单已新增', 'success');
   }
-  DB.topicLists.push({ id: DB.nextId.topicList++, category, name, order });
   DB.topicListsUpdatedAt = Date.now();
   saveDB(DB);
   if (cloudSyncEnabled) pushCloud(true);
   closeModal();
-  alert('题单已新增');
   renderPage('topics');
 }
 function deleteTopicList(id) {
+  if (!isAdmin(CURRENT_USER)) return;
   const tl = DB.topicLists.find(t => t.id === id);
   if (!tl) return;
   const related = DB.problems.filter(p => (p.topic || '') === tl.name && ((p.category || '') === tl.category || !p.category));
-  if (!confirm(`确定删除题单「${tl.category} / ${tl.name}」吗？\n该题单下有 ${related.length} 道题目，题目不会被删除，但会变为“未分类”。`)) return;
   related.forEach(p => { p.topic = UNASSIGNED_TOPIC; });
   DB.topicLists = DB.topicLists.filter(t => t.id !== id);
   DB.topicListsUpdatedAt = Date.now();
   markDeleted('topicLists', id);
   saveDB(DB);
   if (cloudSyncEnabled) pushCloud(true);
-  alert('题单已删除');
+  showToast('题单已删除（题目已移到未分类）', 'success');
   renderPage('topics');
 }
 
@@ -1854,6 +2083,7 @@ function clearTopicFilter() {
 function pageProblems() {
   sanitizeAllProblems();
   ensureTopicLists();
+  ensureCategories();
   const acSet = getACProblemIdSet();
   const searched = DB.problems.filter(p => problemMatchesSearch(p, problemSearchKeyword));
 
@@ -1863,7 +2093,7 @@ function pageProblems() {
     catCountMap[c] = (catCountMap[c] || 0) + 1;
   });
   const catNames = [];
-  STD_CATEGORIES.forEach(c => { if (catCountMap[c.name]) catNames.push(c.name); });
+  getAllCategoryNames().forEach(c => { if (catCountMap[c]) catNames.push(c); });
   Object.keys(catCountMap).forEach(c => { if (!catNames.includes(c)) catNames.push(c); });
   if (problemFilterCategory !== '全部' && !catNames.includes(problemFilterCategory)) {
     problemFilterCategory = '全部';
@@ -1919,11 +2149,16 @@ function pageProblems() {
 }
 
 /* =========================================================
-   题目详情
+   题目详情 & 图7风格代码编辑器
    ========================================================= */
+function renderProblemDetailView() {
+  const main = document.getElementById('mainContent');
+  main.innerHTML = pageProblemDetail();
+  if (currentProblemId) initCodeEditor(currentProblemId);
+}
 function openProblemDetail(id) {
   currentProblemId = id; currentPage = 'problemDetail'; renderNav();
-  document.getElementById('mainContent').innerHTML = pageProblemDetail();
+  renderProblemDetailView();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function buildMyProblemSubsHtml(problemId) {
@@ -1987,15 +2222,16 @@ function pageProblemDetail() {
       <div>
         <div class="card">
           <h3>💻 提交代码（C++）</h3>
-          <textarea class="code-editor" id="codeInput" spellcheck="false">#include &lt;iostream&gt;
-using namespace std;
-
-int main() {
-    // 你的代码
-    return 0;
-}</textarea>
+          <div style="font-size:12px;color:#666;margin-bottom:6px">代码</div>
+          <div class="code-editor-wrap">
+            <div class="code-line-numbers" id="codeLineNumbers">1</div>
+            <textarea class="code-editor" id="codeInput" spellcheck="false" wrap="off"
+              oninput="onCodeInput(${p.id})"
+              onkeydown="handleCodeKeydown(event, ${p.id})"
+              onscroll="syncCodeScroll()"></textarea>
+          </div>
           <div style="display:flex;gap:8px;justify-content:flex-end">
-            <button class="btn btn-gray" onclick="resetCodeEditor()">清空</button>
+            <button class="btn btn-gray" onclick="resetCodeEditor(${p.id})">清空</button>
             <button class="btn" onclick="submitCode(${p.id})">提交判题</button>
           </div>
         </div>
@@ -2026,13 +2262,111 @@ int main() {
       </div>
     </div>`;
 }
-function resetCodeEditor() {
-  document.getElementById('codeInput').value = '#include <iostream>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n';
+
+/* 编辑器初始化与行号 / Tab 缩进 */
+function initCodeEditor(problemId) {
+  const ta = document.getElementById('codeInput');
+  if (!ta) return;
+  ta.value = getDraftCode(problemId);
+  updateLineNumbers();
 }
+function updateLineNumbers() {
+  const ta = document.getElementById('codeInput');
+  const ln = document.getElementById('codeLineNumbers');
+  if (!ta || !ln) return;
+  const lines = Math.max(1, ta.value.split('\n').length);
+  const arr = [];
+  for (let i = 1; i <= lines; i++) arr.push(String(i));
+  ln.textContent = arr.join('\n');
+  ln.scrollTop = ta.scrollTop;
+}
+function syncCodeScroll() {
+  const ta = document.getElementById('codeInput');
+  const ln = document.getElementById('codeLineNumbers');
+  if (ta && ln) ln.scrollTop = ta.scrollTop;
+}
+function onCodeInput(problemId) {
+  const ta = document.getElementById('codeInput');
+  if (!ta) return;
+  saveDraftCode(problemId, ta.value);
+  updateLineNumbers();
+}
+function resetCodeEditor(problemId) {
+  const ta = document.getElementById('codeInput');
+  if (!ta) return;
+  ta.value = '';
+  saveDraftCode(problemId, '');
+  updateLineNumbers();
+  ta.focus();
+}
+function handleCodeKeydown(e, problemId) {
+  const ta = e.target;
+  const start = ta.selectionStart;
+  const end = ta.selectionEnd;
+  const val = ta.value;
+
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    if (!e.shiftKey) {
+      const insert = '    ';
+      ta.value = val.slice(0, start) + insert + val.slice(end);
+      ta.selectionStart = ta.selectionEnd = start + insert.length;
+    } else {
+      const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+      const before = val.slice(lineStart, start);
+      const m = before.match(/^( {1,4})/);
+      if (m) {
+        const rem = m[1].length;
+        ta.value = val.slice(0, lineStart) + val.slice(lineStart + rem);
+        ta.selectionStart = ta.selectionEnd = Math.max(lineStart, start - rem);
+      }
+    }
+    onCodeInput(problemId);
+    return;
+  }
+
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    const curLine = val.slice(lineStart, start);
+    const indentMatch = curLine.match(/^[ \t]*/);
+    const baseIndent = indentMatch ? indentMatch[0] : '';
+    const trimmed = curLine.trimEnd();
+    const prevChar = trimmed.slice(-1);
+    const nextChar = val.slice(end, end + 1);
+    let indent = baseIndent;
+    if (prevChar === '{' || prevChar === '(' || prevChar === '[') indent += '    ';
+    if (nextChar === '}' && prevChar === '{') {
+      const inserted = '\n' + indent + '\n' + baseIndent;
+      ta.value = val.slice(0, start) + inserted + val.slice(end);
+      ta.selectionStart = ta.selectionEnd = start + 1 + indent.length;
+    } else {
+      const inserted = '\n' + indent;
+      ta.value = val.slice(0, start) + inserted + val.slice(end);
+      ta.selectionStart = ta.selectionEnd = start + 1 + indent.length;
+    }
+    onCodeInput(problemId);
+    return;
+  }
+
+  if (e.key === '}' && start === end) {
+    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    const before = val.slice(lineStart, start);
+    if (/^    $/.test(before)) {
+      e.preventDefault();
+      ta.value = val.slice(0, lineStart) + '}' + val.slice(end);
+      ta.selectionStart = ta.selectionEnd = lineStart + 1;
+      onCodeInput(problemId);
+    }
+  }
+}
+
 async function submitCode(problemId) {
   const codeEl = document.getElementById('codeInput');
   const code = codeEl ? codeEl.value : '';
-  if (!code.trim()) { alert('代码不能为空'); return; }
+  if (!code.trim()) { showToast('代码不能为空', 'warn'); return; }
+  saveDraftCode(problemId, code);
+
   if (DB.backendUrl) {
     try {
       const res = await fetch(DB.backendUrl + '/api/submissions', {
@@ -2044,8 +2378,9 @@ async function submitCode(problemId) {
       const sid = data.submission_id;
       const localSub = { id: DB.nextId.submission++, userId: CURRENT_USER.id, problemId, code, status: 'Pending', timeMs: 0, memoryKb: 0, createdAt: Date.now() };
       DB.submissions.push(localSub); saveDB(DB);
-      if (currentPage === 'problemDetail') document.getElementById('mainContent').innerHTML = pageProblemDetail();
+      if (currentPage === 'problemDetail') renderProblemDetailView();
       else renderPage('submissions');
+      showToast('已提交到判题后端，等待判题...', 'info');
       const timer = setInterval(async () => {
         try {
           const r = await fetch(DB.backendUrl + '/api/submissions/' + sid);
@@ -2054,24 +2389,28 @@ async function submitCode(problemId) {
             clearInterval(timer);
             localSub.status = result.status; localSub.timeMs = result.time_ms || 0; localSub.memoryKb = result.memory_kb || 0;
             saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
-            if (currentPage === 'problemDetail') document.getElementById('mainContent').innerHTML = pageProblemDetail();
+            showToast('判题完成：' + result.status, result.status === 'AC' ? 'success' : 'warn');
+            if (currentPage === 'problemDetail') renderProblemDetailView();
             else if (currentPage === 'submissions') renderPage('submissions');
             else if (currentPage === 'home') renderPage('home');
           }
         } catch (e) { clearInterval(timer); }
       }, 1000);
       return;
-    } catch (e) { alert('后端提交失败：' + e.message + '\n将使用本地模拟判题'); }
+    } catch (e) {
+      showToast('后端提交失败：' + e.message + '，将使用本地模拟判题', 'warn');
+    }
   }
+
   const sub = { id: DB.nextId.submission++, userId: CURRENT_USER.id, problemId, code, status: 'Pending', timeMs: 0, memoryKb: 0, createdAt: Date.now() };
   DB.submissions.push(sub); saveDB(DB);
-  if (currentPage === 'problemDetail') document.getElementById('mainContent').innerHTML = pageProblemDetail();
+  if (currentPage === 'problemDetail') renderProblemDetailView();
   else renderPage('submissions');
   setTimeout(() => {
     const result = simulateJudge(sub, DB.problems.find(x => x.id === problemId));
     sub.status = result.status; sub.timeMs = result.timeMs; sub.memoryKb = result.memoryKb;
     saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
-    if (currentPage === 'problemDetail') document.getElementById('mainContent').innerHTML = pageProblemDetail();
+    if (currentPage === 'problemDetail') renderProblemDetailView();
     else if (currentPage === 'submissions') renderPage('submissions');
     else if (currentPage === 'home') renderPage('home');
   }, 1500);
@@ -2086,7 +2425,7 @@ function simulateJudge(sub, problem) {
 }
 
 /* =========================================================
-   提交记录 / 统计
+   提交记录 / 统计 / 管理
    ========================================================= */
 function pageSubmissions() {
   let list = DB.submissions;
@@ -2164,10 +2503,6 @@ function renderStatsChart() {
   });
   window.addEventListener('resize', () => chart.resize());
 }
-
-/* =========================================================
-   管理页
-   ========================================================= */
 function pageAdmin() {
   if (!isAdmin(CURRENT_USER)) return `<div class="card"><h3>无权限</h3></div>`;
   const users = [...DB.users].sort((a, b) => {
@@ -2232,23 +2567,23 @@ function openAddUserModal(defaultRole) {
     </div>`);
 }
 function saveUser() {
-  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
   const username = document.getElementById('newUserName').value.trim();
   const className = document.getElementById('newUserClass').value.trim();
   const password = document.getElementById('newUserPass').value.trim() || '123456';
   const role = document.getElementById('newUserRole').value || 'student';
-  if (!username) { alert('请输入用户名'); return; }
-  if (DB.users.some(u => u.username === username)) { alert('用户名已存在'); return; }
+  if (!username) { showToast('请输入用户名', 'warn'); return; }
+  if (DB.users.some(u => u.username === username)) { showToast('用户名已存在', 'warn'); return; }
   const newUser = { id: DB.nextId.user++, username, password, role, className };
   DB.users.push(newUser);
   saveDB(DB);
   if (cloudSyncEnabled) pushCloud(true);
   closeModal();
-  alert(role === 'teacher' ? '管理员账号已添加' : '学生账号已添加');
+  showToast(role === 'teacher' ? '管理员账号已添加' : '学生账号已添加', 'success');
   renderPage('admin');
 }
 function openResetUserPasswordModal(userId) {
-  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
   const u = DB.users.find(x => x.id === userId);
   if (!u) return;
   showModal(`
@@ -2264,13 +2599,13 @@ function openResetUserPasswordModal(userId) {
     </div>`);
 }
 function saveResetUserPassword(userId) {
-  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
   const u = DB.users.find(x => x.id === userId);
   if (!u) return;
   const p1 = document.getElementById('rpNew').value.trim();
   const p2 = document.getElementById('rpNew2').value.trim();
-  if (!p1) { alert('新密码不能为空'); return; }
-  if (p1 !== p2) { alert('两次输入不一致'); return; }
+  if (!p1) { showToast('新密码不能为空', 'warn'); return; }
+  if (p1 !== p2) { showToast('两次输入不一致', 'warn'); return; }
   u.password = p1;
   if (Number(u.id) === Number(CURRENT_USER.id)) {
     CURRENT_USER.password = p1;
@@ -2280,70 +2615,89 @@ function saveResetUserPassword(userId) {
   saveRecentAccount({ ...u });
   if (cloudSyncEnabled) pushCloud(true);
   closeModal();
-  alert('密码已重置');
+  showToast('密码已重置', 'success');
   renderPage('admin');
 }
 function toggleUserRole(userId) {
-  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
   const u = DB.users.find(x => x.id === userId);
   if (!u) return;
   const newRole = u.role === 'teacher' ? 'student' : 'teacher';
   if (u.role === 'teacher' && newRole === 'student') {
     const teacherCount = DB.users.filter(x => x.role === 'teacher').length;
-    if (teacherCount <= 1) {
-      alert('系统至少需要保留一个管理员账号，不能降级最后一个管理员。');
-      return;
-    }
+    if (teacherCount <= 1) { showToast('系统至少需要保留一个管理员账号', 'warn'); return; }
   }
-  const label = newRole === 'teacher' ? '管理员/教师' : '学生';
-  if (!confirm(`确定将账号「${u.username}」改为「${label}」吗？`)) return;
   u.role = newRole;
   saveDB(DB);
-  if (Number(u.id) === Number(CURRENT_USER.id)) {
-    refreshCurrentUserRef();
-    renderNav();
-  }
+  if (Number(u.id) === Number(CURRENT_USER.id)) { refreshCurrentUserRef(); renderNav(); }
   if (cloudSyncEnabled) pushCloud(true);
-  alert('角色已更新');
+  showToast('角色已更新', 'success');
   if (!isAdmin(CURRENT_USER) && currentPage === 'admin') renderPage('home');
   else renderPage('admin');
 }
 function deleteUser(userId) {
-  if (!isAdmin(CURRENT_USER)) { alert('无权限'); return; }
+  if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
   const u = DB.users.find(x => x.id === userId);
   if (!u) return;
-  if (Number(u.id) === Number(CURRENT_USER.id)) {
-    alert('不能删除当前正在登录的账号'); return;
-  }
+  if (Number(u.id) === Number(CURRENT_USER.id)) { showToast('不能删除当前正在登录的账号', 'warn'); return; }
   if (u.role === 'teacher' && DB.users.filter(x => x.role === 'teacher').length <= 1) {
-    alert('系统至少需要保留一个管理员账号，不能删除最后一个管理员。'); return;
+    showToast('系统至少需要保留一个管理员账号', 'warn'); return;
   }
-  if (!confirm(`确定删除账号「${u.username}」吗？其历史提交/聊天记录会保留但显示原用户名。`)) return;
   DB.users = DB.users.filter(x => x.id !== userId);
   markDeleted('users', userId);
   saveDB(DB);
   if (cloudSyncEnabled) pushCloud(true);
-  alert('账号已删除');
+  showToast('账号已删除', 'success');
   renderPage('admin');
 }
 
 /* =========================================================
-   导入题库 & 编辑题目
+   导入题库（保留表单状态 + 自由分类/题单 + 无弹窗）
    ========================================================= */
-function onImportTopicChange() {
-  const sel = document.getElementById('importTopic');
-  const catSel = document.getElementById('importCategory');
-  if (!sel || !catSel) return;
-  const d = decodeTopicVal(sel.value);
-  if (d) catSel.value = d.category;
+function onImportTopicChange(val) {
+  importFormState.topicVal = val || '';
+  if (!val) return;
+  const d = decodeTopicVal(val);
+  if (d) {
+    importFormState.category = d.category;
+    const catSel = document.getElementById('importCategory');
+    if (catSel) catSel.value = d.category;
+  }
+}
+function buildImportTableHtml() {
+  ensureCategories();
+  return `<table><thead><tr><th>题号</th><th>标题</th><th>分类</th><th>题单</th><th>来源</th><th>难度</th><th>操作</th></tr></thead><tbody>
+    ${DB.problems.map(p => `<tr>
+      <td>${escapeHtml(getProblemNo(p))}</td><td>${escapeHtml(p.title)}</td>
+      <td>${escapeHtml(p.category||'-')}</td><td>${escapeHtml(p.topic||UNASSIGNED_TOPIC)}</td>
+      <td>${escapeHtml(p.source||'-')}</td><td>${p.difficulty}</td>
+      <td>
+        <button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteProblem(${p.id})">删除</button>
+      </td>
+    </tr>`).join('')}
+  </tbody></table>`;
 }
 function pageImport() {
   sanitizeAllProblems();
   ensureTopicLists();
-  const catOptions = STD_CATEGORIES.map(c => `<option value="${escapeAttr(c.name)}">${escapeHtml(c.name)}</option>`).join('');
-  const topicOptions = `<option value="">-- 不指定 / 未分类 --</option>` + DB.topicLists.map(tl =>
-    `<option value="${escapeAttr(encodeTopicVal(tl))}">[${escapeHtml(tl.category)}] ${escapeHtml(tl.name)}</option>`
+  ensureCategories();
+  const cats = getAllCategoryNames();
+  if (!importFormState.category || !cats.includes(importFormState.category)) {
+    importFormState.category = cats[0] || UNASSIGNED_CATEGORY;
+  }
+  const validTopicVals = new Set(DB.topicLists.map(tl => encodeTopicVal(tl)));
+  if (importFormState.topicVal && !validTopicVals.has(importFormState.topicVal)) {
+    importFormState.topicVal = '';
+  }
+  const catOptions = cats.map(c =>
+    `<option value="${escapeAttr(c)}" ${c===importFormState.category?'selected':''}>${escapeHtml(c)}</option>`
   ).join('');
+  const topicOptions = `<option value="">-- 不指定 / 未分类 --</option>` + DB.topicLists.map(tl => {
+    const val = encodeTopicVal(tl);
+    return `<option value="${escapeAttr(val)}" ${val===importFormState.topicVal?'selected':''}>[${escapeHtml(tl.category)}] ${escapeHtml(tl.name)}</option>`;
+  }).join('');
+
   return `
     <div class="card">
       <h3>📥 导入题库</h3>
@@ -2351,40 +2705,33 @@ function pageImport() {
         <b>支持两种方式：</b><br>
         1. 直接粘贴东方博宜 OJ 题面纯文本：自动提取题号、清洗公式重复与“输入复制/输出复制”、拆分样例。<br>
         2. 粘贴 JSON 数组批量导入（支持 category、topic、problem_no）。<br>
-        <b>导入时请先选择题目所属分类和题单</b>（不再强制自动推断分类；如填自定义题单名会自动创建）。
+        <b>导入时请先选择题目所属分类和题单</b>（输入自定义题单名会自动创建）。
       </p>
       <div class="section-title">导入时指定分类与题单</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
-        <div style="min-width:160px"><div style="font-size:12px;color:#888;margin-bottom:4px">题目分类</div>
-          <select id="importCategory">${catOptions}</select>
+        <div style="min-width:170px"><div style="font-size:12px;color:#888;margin-bottom:4px">题目分类</div>
+          <select id="importCategory" onchange="importFormState.category=this.value">${catOptions}</select>
         </div>
-        <div style="min-width:220px"><div style="font-size:12px;color:#888;margin-bottom:4px">题单</div>
-          <select id="importTopic" onchange="onImportTopicChange()">${topicOptions}</select>
+        <div style="min-width:230px"><div style="font-size:12px;color:#888;margin-bottom:4px">题单</div>
+          <select id="importTopic" onchange="onImportTopicChange(this.value)">${topicOptions}</select>
         </div>
         <div style="min-width:180px"><div style="font-size:12px;color:#888;margin-bottom:4px">或自定义题单名（可选）</div>
-          <input type="text" id="importCustomTopic" placeholder="填了则用自定义题单">
+          <input type="text" id="importCustomTopic" placeholder="填了则用自定义题单" value="${escapeAttr(importFormState.customTopic)}" oninput="importFormState.customTopic=this.value">
         </div>
+        <button class="btn btn-sm btn-orange" style="margin-bottom:10px" onclick="openManageCategoriesModal()">管理分类</button>
       </div>
       <div class="section-title">粘贴题目文本或 JSON</div>
-      <textarea id="importJson" rows="14" style="font-family:monospace;font-size:12px" placeholder="直接粘贴东方博宜题面，或粘贴 JSON 数组..."></textarea>
+      <textarea id="importJson" rows="14" style="font-family:monospace;font-size:12px"
+        placeholder="直接粘贴东方博宜题面，或粘贴 JSON 数组..."
+        oninput="importFormState.text=this.value">${escapeHtml(importFormState.text)}</textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" onclick="doImport()">导入 / 更新</button>
         <button class="btn btn-gray" onclick="fillExample()">填入 JSON 示例</button>
         <button class="btn btn-gray" onclick="fillPlainExample()">填入东方博宜纯文本示例</button>
         <button class="btn btn-gray" onclick="exportCurrent()">导出当前题库 JSON</button>
       </div>
-      <div class="section-title">当前题库（${DB.problems.length} 题）</div>
-      <table><thead><tr><th>题号</th><th>标题</th><th>分类</th><th>题单</th><th>来源</th><th>难度</th><th>操作</th></tr></thead><tbody>
-        ${DB.problems.map(p => `<tr>
-          <td>${escapeHtml(getProblemNo(p))}</td><td>${escapeHtml(p.title)}</td>
-          <td>${escapeHtml(p.category||'-')}</td><td>${escapeHtml(p.topic||UNASSIGNED_TOPIC)}</td>
-          <td>${escapeHtml(p.source||'-')}</td><td>${p.difficulty}</td>
-          <td>
-            <button class="btn btn-sm btn-gray" onclick="openEditProblemModal(${p.id})">编辑</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteProblem(${p.id})">删除</button>
-          </td>
-        </tr>`).join('')}
-      </tbody></table>
+      <div class="section-title" id="importCountTitle">当前题库（${DB.problems.length} 题）</div>
+      <div id="importTableWrap">${buildImportTableHtml()}</div>
     </div>`;
 }
 function fillExample() {
@@ -2400,10 +2747,13 @@ function fillExample() {
     samples: [{ input: "3", output: "1:1,1->1,2->1,3->2,3->3,3\n2:1,1->1,2->1,3->2,3->2,2->3,2->3,3" }],
     test_cases: [{ input: "3", output: "1:1,1->1,2->1,3->2,3->3,3\n2:1,1->1,2->1,3->2,3->2,2->3,2->3,3" }]
   }];
-  document.getElementById('importJson').value = JSON.stringify(example, null, 2);
+  const txt = JSON.stringify(example, null, 2);
+  importFormState.text = txt;
+  const ta = document.getElementById('importJson');
+  if (ta) ta.value = txt;
 }
 function fillPlainExample() {
-  document.getElementById('importJson').value = `1739. 迷宫的所有路径
+  const txt = `1739. 迷宫的所有路径
 
 问题描述
 已知一 N×N 的迷宫，允许往上、下、左、右四个方向行走，且迷宫中没有任何障碍，所有的点都可以走。
@@ -2421,31 +2771,32 @@ function fillPlainExample() {
 输出复制
 1:1,1->1,2->1,3->2,3->3,3
 2:1,1->1,2->1,3->2,3->2,2->3,2->3,3`;
+  importFormState.text = txt;
+  const ta = document.getElementById('importJson');
+  if (ta) ta.value = txt;
 }
 function getImportChosenCategoryTopic() {
-  const catEl = document.getElementById('importCategory');
-  const customEl = document.getElementById('importCustomTopic');
-  const selEl = document.getElementById('importTopic');
-  let category = catEl ? catEl.value : '基础进阶';
+  let category = importFormState.category || UNASSIGNED_CATEGORY;
   let topic = '';
-  if (customEl && customEl.value.trim()) {
-    topic = customEl.value.trim();
-  } else if (selEl && selEl.value) {
-    const d = decodeTopicVal(selEl.value);
+  if (importFormState.customTopic && importFormState.customTopic.trim()) {
+    topic = importFormState.customTopic.trim();
+  } else if (importFormState.topicVal) {
+    const d = decodeTopicVal(importFormState.topicVal);
     if (d) { category = d.category; topic = d.name; }
   }
   if (!topic) topic = UNASSIGNED_TOPIC;
   return { category, topic };
 }
 function doImport() {
-  const raw = document.getElementById('importJson').value.trim();
-  if (!raw) { alert('请粘贴内容'); return; }
+  const raw = (importFormState.text || '').trim();
+  if (!raw) { showToast('请粘贴内容', 'warn'); return; }
   ensureTopicLists();
+  ensureCategories();
   const chosen = getImportChosenCategoryTopic();
   const firstChar = raw[0];
   if (firstChar === '[' || firstChar === '{') {
     let arr;
-    try { arr = JSON.parse(raw); } catch (e) { alert('JSON 解析失败：' + e.message); return; }
+    try { arr = JSON.parse(raw); } catch (e) { showToast('JSON 解析失败：' + e.message, 'error'); return; }
     if (!Array.isArray(arr)) arr = [arr];
     let count = 0;
     arr.forEach(item => {
@@ -2458,6 +2809,7 @@ function doImport() {
         const found = DB.topicLists.find(t => t.name === item.topic);
         if (found) category = found.category;
       }
+      addCategoryName(category);
       if (topicName && topicName !== UNASSIGNED_TOPIC) ensureTopicExists(category, topicName);
       const existing = DB.problems.find(p => String(getProblemNo(p)) === String(no) && (p.source || '') === src)
                     || DB.problems.find(p => p.title.replace(/\s+/g,'') === String(item.title).replace(/\s+/g,'') && extractNoFromSource(p.source) === String(no));
@@ -2485,13 +2837,21 @@ function doImport() {
       count++;
     });
     saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
-    alert('成功导入/更新 ' + count + ' 道题目');
-    renderPage('import'); return;
+    importFormState.text = '';
+    const ta = document.getElementById('importJson');
+    if (ta) ta.value = '';
+    const wrap = document.getElementById('importTableWrap');
+    if (wrap) wrap.innerHTML = buildImportTableHtml();
+    const title = document.getElementById('importCountTitle');
+    if (title) title.textContent = `当前题库（${DB.problems.length} 题）`;
+    showToast('成功导入/更新 ' + count + ' 道题目', 'success');
+    return;
   }
   const parsed = parsePlainProblemText(raw);
   const no = parsed.problemNo || String(DB.nextId.problem);
   const category = chosen.category;
   const topicName = chosen.topic;
+  addCategoryName(category);
   if (topicName && topicName !== UNASSIGNED_TOPIC) ensureTopicExists(category, topicName);
   const existing = DB.problems.find(p => String(getProblemNo(p)) === String(no) && (p.title === parsed.title || p.source === parsed.source));
   if (existing) {
@@ -2508,8 +2868,15 @@ function doImport() {
     sanitizeProblemInPlace(existing);
     unmarkDeleted('problems', existing.id);
     saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
-    alert('已更新题目 ' + problemLabel(existing) + '\n分类：' + existing.category + ' / 题单：' + existing.topic + '\n识别到样例数：' + existing.samples.length);
-    renderPage('import'); return;
+    importFormState.text = '';
+    const ta = document.getElementById('importJson');
+    if (ta) ta.value = '';
+    const wrap = document.getElementById('importTableWrap');
+    if (wrap) wrap.innerHTML = buildImportTableHtml();
+    const title = document.getElementById('importCountTitle');
+    if (title) title.textContent = `当前题库（${DB.problems.length} 题）`;
+    showToast('已更新题目 ' + problemLabel(existing) + '（样例 ' + existing.samples.length + ' 组）', 'success');
+    return;
   }
   const obj = sanitizeProblemInPlace({
     id: DB.nextId.problem++,
@@ -2530,8 +2897,14 @@ function doImport() {
   });
   DB.problems.push(obj);
   saveDB(DB); if (cloudSyncEnabled) pushCloud(true);
-  alert('成功导入题目 ' + problemLabel(obj) + '\n分类：' + obj.category + ' / 题单：' + obj.topic + '\n识别到样例数：' + obj.samples.length);
-  renderPage('import');
+  importFormState.text = '';
+  const ta = document.getElementById('importJson');
+  if (ta) ta.value = '';
+  const wrap = document.getElementById('importTableWrap');
+  if (wrap) wrap.innerHTML = buildImportTableHtml();
+  const title = document.getElementById('importCountTitle');
+  if (title) title.textContent = `当前题库（${DB.problems.length} 题）`;
+  showToast('成功导入题目 ' + problemLabel(obj) + '（样例 ' + obj.samples.length + ' 组）', 'success');
 }
 function exportCurrent() {
   const data = DB.problems.map(p => ({
@@ -2544,19 +2917,28 @@ function exportCurrent() {
     time_limit: p.timeLimit, memory_limit: p.memoryLimit,
     difficulty: p.difficulty, source: p.source, samples: p.samples, test_cases: p.testCases
   }));
-  document.getElementById('importJson').value = JSON.stringify(data, null, 2);
-  alert('已导出到上方文本框，可复制保存');
+  const txt = JSON.stringify(data, null, 2);
+  importFormState.text = txt;
+  const ta = document.getElementById('importJson');
+  if (ta) ta.value = txt;
+  showToast('已导出到上方文本框，可复制保存', 'success');
 }
 function deleteProblem(id) {
   if (!isAdmin(CURRENT_USER)) return;
-  if (!confirm('确定删除该题目？')) return;
   const target = DB.problems.find(p => p.id === id);
   DB.problems = DB.problems.filter(p => p.id !== id);
   markDeleted('problems', id);
   saveDB(DB);
   if (cloudSyncEnabled) pushCloud(true);
-  alert('题目已删除' + (target ? '：' + problemLabel(target) + ' ' + target.title : ''));
-  renderPage('import');
+  showToast('题目已删除' + (target ? '：' + problemLabel(target) + ' ' + target.title : ''), 'success');
+  const wrap = document.getElementById('importTableWrap');
+  if (wrap) {
+    wrap.innerHTML = buildImportTableHtml();
+    const title = document.getElementById('importCountTitle');
+    if (title) title.textContent = `当前题库（${DB.problems.length} 题）`;
+  } else {
+    renderPage('import');
+  }
 }
 function openEditProblemModal(id) {
   if (!isAdmin(CURRENT_USER)) return;
@@ -2564,14 +2946,15 @@ function openEditProblemModal(id) {
   if (!rawP) return;
   sanitizeProblemInPlace(rawP);
   ensureTopicLists();
+  ensureCategories();
   const p = rawP;
   const sampleText = (p.samples || []).map((s,i) =>
     `---样例${i+1}---\n${s.input}\n===输出===\n${s.output}`).join('\n\n');
   const testText = (p.testCases || []).map((s,i) =>
     `---测试${i+1}---\n${s.input}\n===输出===\n${s.output}`).join('\n\n');
   const curCat = p.category || '基础进阶';
-  let catOptions = STD_CATEGORIES.map(c => `<option value="${escapeAttr(c.name)}" ${curCat===c.name?'selected':''}>${escapeHtml(c.name)}</option>`).join('');
-  if (!STD_CATEGORIES.some(c => c.name === curCat)) catOptions += `<option value="${escapeAttr(curCat)}" selected>${escapeHtml(curCat)}</option>`;
+  const cats = getAllCategoryNames();
+  const catOptions = cats.map(c => `<option value="${escapeAttr(c)}" ${curCat===c?'selected':''}>${escapeHtml(c)}</option>`).join('');
   const curTopicVal = p.topic && p.topic !== UNASSIGNED_TOPIC ? encodeTopicVal({ category: curCat, name: p.topic }) : '';
   let topicOptions = `<option value="" ${!curTopicVal?'selected':''}>-- 未分类 --</option>` +
     DB.topicLists.map(tl => {
@@ -2631,6 +3014,7 @@ function saveEditProblem(id) {
     p.category = catSelVal;
     p.topic = UNASSIGNED_TOPIC;
   }
+  addCategoryName(p.category);
   if (p.topic !== UNASSIGNED_TOPIC) ensureTopicExists(p.category, p.topic);
   p.topicOrder = parseInt(document.getElementById('epTopicOrder').value) || 1;
   p.title = document.getElementById('epTitle').value.trim() || p.title;
@@ -2645,10 +3029,14 @@ function saveEditProblem(id) {
   sanitizeProblemInPlace(p);
   unmarkDeleted('problems', p.id);
   saveDB(DB); if (cloudSyncEnabled) pushCloud(true); closeModal();
-  alert('题目已更新');
-  if (currentPage === 'problemDetail' && currentProblemId === id) document.getElementById('mainContent').innerHTML = pageProblemDetail();
+  showToast('题目已更新', 'success');
+  if (currentPage === 'problemDetail' && currentProblemId === id) renderProblemDetailView();
   else if (currentPage === 'problems') renderPage('problems');
-  else if (currentPage === 'import') renderPage('import');
+  else if (currentPage === 'import') {
+    const wrap = document.getElementById('importTableWrap');
+    if (wrap) wrap.innerHTML = buildImportTableHtml();
+    else renderPage('import');
+  }
   else if (currentPage === 'topics') renderPage('topics');
 }
 function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
