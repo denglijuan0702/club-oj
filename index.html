@@ -61,7 +61,6 @@
   .problem-link:hover { text-decoration: underline; color: #1e3c72; }
   .difficulty-easy { color: #27ae60; } .difficulty-medium { color: #e67e22; } .difficulty-hard { color: #e74c3c; }
 
-  /* ===== 图7风格深色代码编辑器 ===== */
   .code-editor-wrap {
     display: flex; background: #1e1e1e; border-radius: 8px; overflow: hidden;
     border: 1px solid #333; margin-bottom: 10px; font-family: "Consolas", "Monaco", monospace;
@@ -95,8 +94,15 @@
   .reply-item .time { font-size: 12px; color: #aaa; margin-left: 8px; }
   .hidden { display: none !important; }
   .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
-  .modal { background: #fff; border-radius: 10px; padding: 24px; width: 92%; max-width: 760px; max-height: 90vh; overflow-y: auto; }
-  .modal h3 { margin-bottom: 14px; }
+  .modal { background: #fff; border-radius: 10px; padding: 24px; width: 92%; max-width: 760px; max-height: 90vh; overflow-y: auto; position: relative; }
+  .modal h3 { margin-bottom: 14px; padding-right: 36px; }
+  .modal-close-x {
+    position: absolute; right: 12px; top: 12px; width: 32px; height: 32px;
+    border: none; background: transparent; color: #555; font-size: 20px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; line-height: 1; z-index: 2;
+  }
+  .modal-close-x:hover { background: #f0f2f5; color: #e74c3c; }
   .section-title { font-size: 15px; font-weight: 600; margin: 14px 0 8px; color: #1e3c72; }
   .backend-bar { background: #fffbe6; border: 1px solid #ffe58f; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .backend-bar input { flex: 1; min-width: 140px; margin: 0; padding: 5px 8px; font-size: 12px; }
@@ -137,7 +143,6 @@
   .param-table td:first-child { color: #888; width: 82px; }
   .param-table td:last-child { font-weight: 600; color: #333; }
 
-  /* 分类 / 题单 / 搜索 */
   .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
   .search-row input { flex: 1; max-width: 340px; margin: 0; }
   .topic-banner { background: linear-gradient(135deg, #f8fafc, #eef3fa); border: 1px solid #e2eaf4; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -179,10 +184,18 @@
   .cat-chip-edit .x { color:#e74c3c; font-weight:700; padding:0 2px; }
   .cat-chip-edit .x:hover { color:#c0392b; }
 
-  /* Toast */
+  /* 课程资料样式 */
+  .course-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .course-item { border: 1px solid #e6ecf4; border-radius: 10px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .course-item .top { display: flex; gap: 10px; align-items: flex-start; }
+  .course-icon { font-size: 28px; line-height: 1.2; }
+  .course-title { font-weight: 700; font-size: 15px; color: #1e3c72; word-break: break-word; }
+  .course-meta { font-size: 12px; color: #888; margin-top: 4px; word-break: break-all; }
+  .course-desc { font-size: 13px; color: #555; white-space: pre-wrap; }
+  .course-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
   #toastWrap { position: fixed; top: 68px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 
-  /* 首页右侧聊天布局 */
   .home-layout { display: grid; grid-template-columns: minmax(0,1fr) 390px; gap: 16px; align-items: start; }
   .home-left { min-width: 0; }
   .home-right { position: sticky; top: 72px; }
@@ -207,7 +220,6 @@
 </head>
 <body>
 
-<!-- Toast 容器 -->
 <div id="toastWrap"></div>
 
 <!-- ================= 登录页 ================= -->
@@ -299,6 +311,12 @@ function showToast(msg, type='info') {
   requestAnimationFrame(()=>el.style.opacity='1');
   setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(), 250); }, 2400);
 }
+function formatFileSize(bytes) {
+  const b = Number(bytes) || 0;
+  if (b < 1024) return b + ' B';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1024 / 1024).toFixed(2) + ' MB';
+}
 
 const STD_CATEGORIES = [
   { name: '编程启航', icon: '💻', desc: '从零开始熟悉输入输出与基础语法。' },
@@ -331,9 +349,7 @@ function buildDefaultTopicLists() {
     { id: 18, category: '竞赛挑战', name: 'CSP-S 综合挑战', order: 1 }
   ];
 }
-function buildDefaultCategories() {
-  return STD_CATEGORIES.map(c => ({ ...c }));
-}
+function buildDefaultCategories() { return STD_CATEGORIES.map(c => ({ ...c })); }
 function inferCategoryAndTopic(title, desc, source) {
   const t = `${title || ''} ${desc || ''} ${source || ''}`;
   if (/迷宫|DFS|深度优先|搜索|路径/.test(t)) return { category: '核心算法', topic: '深度优先搜索-DFS' };
@@ -356,7 +372,7 @@ function isAdmin(u) { return u && u.role === 'teacher'; }
 /* 删除墓碑 */
 function ensureDeletedIds(d) {
   if (!d.deletedIds || typeof d.deletedIds !== 'object') d.deletedIds = {};
-  ['problems', 'users', 'topicLists', 'announcements', 'posts', 'categories'].forEach(k => {
+  ['problems', 'users', 'topicLists', 'announcements', 'posts', 'categories', 'courses'].forEach(k => {
     if (!Array.isArray(d.deletedIds[k])) d.deletedIds[k] = [];
   });
   return d.deletedIds;
@@ -375,21 +391,13 @@ function unmarkDeleted(type, id) {
 
 /* 分类管理 */
 function ensureCategories() {
-  if (!Array.isArray(DB.categories)) {
-    DB.categories = buildDefaultCategories();
-  }
+  if (!Array.isArray(DB.categories)) DB.categories = buildDefaultCategories();
   const names = new Set(DB.categories.map(c => c.name));
   (DB.topicLists || []).forEach(tl => {
-    if (tl.category && !names.has(tl.category)) {
-      DB.categories.push({ name: tl.category, icon: '📘', desc: '' });
-      names.add(tl.category);
-    }
+    if (tl.category && !names.has(tl.category)) { DB.categories.push({ name: tl.category, icon: '📘', desc: '' }); names.add(tl.category); }
   });
   (DB.problems || []).forEach(p => {
-    if (p.category && !names.has(p.category)) {
-      DB.categories.push({ name: p.category, icon: '📘', desc: '' });
-      names.add(p.category);
-    }
+    if (p.category && !names.has(p.category)) { DB.categories.push({ name: p.category, icon: '📘', desc: '' }); names.add(p.category); }
   });
 }
 function getAllCategoryNames() {
@@ -426,17 +434,12 @@ function addCategoryName(name) {
 function deleteCategoryName(name) {
   if (!name) return;
   ensureCategories();
-  if (name === UNASSIGNED_CATEGORY) {
-    showToast('“未分类”是保留分类，不能删除', 'warn');
-    return;
-  }
-  // 将该分类下的题单和题目移到 未分类
+  if (name === UNASSIGNED_CATEGORY) { showToast('“未分类”是保留分类，不能删除', 'warn'); return; }
   const tls = DB.topicLists.filter(t => t.category === name);
   tls.forEach(t => { t.category = UNASSIGNED_CATEGORY; });
   DB.problems.forEach(p => {
     if (p.category === name) { p.category = UNASSIGNED_CATEGORY; p.topic = UNASSIGNED_TOPIC; }
   });
-  DB.topicLists = DB.topicLists.filter(t => !(t.category === name && t.name === UNASSIGNED_TOPIC && false));
   DB.categories = DB.categories.filter(c => c.name !== name);
   markDeleted('categories', name);
   DB.topicListsUpdatedAt = Date.now();
@@ -464,6 +467,12 @@ function loadDB() {
       const d = JSON.parse(raw);
       d.cloudUrl = d.cloudUrl || DEFAULT_CLOUD_URL;
       d.cloudKey = d.cloudKey || DEFAULT_CLOUD_KEY;
+      d.courses = Array.isArray(d.courses) ? d.courses : [];
+      if (!d.nextId) d.nextId = {};
+      if (!d.nextId.course) {
+        const maxC = d.courses.reduce((m, x) => Math.max(m, x.id || 0), 0);
+        d.nextId.course = maxC + 1;
+      }
       ensureDeletedIds(d);
       DB = d;
       ensureTopicLists();
@@ -590,21 +599,30 @@ function loadDB() {
     ],
     submissions: [],
     chats: [],
+    courses: [],
     categories: buildDefaultCategories(),
     topicLists: defaults,
     topicListsUpdatedAt: 0,
-    deletedIds: { problems: [], users: [], topicLists: [], announcements: [], posts: [], categories: [] },
+    deletedIds: { problems: [], users: [], topicLists: [], announcements: [], posts: [], categories: [], courses: [] },
     backendUrl: '', chatWsUrl: '',
     cloudUrl: DEFAULT_CLOUD_URL,
     cloudKey: DEFAULT_CLOUD_KEY,
-    nextId: { user: 3, announcement: 3, post: 2, reply: 2, problem: 11, submission: 1, chat: 1, topicList: 30 }
+    nextId: { user: 3, announcement: 3, post: 2, reply: 2, problem: 11, submission: 1, chat: 1, topicList: 30, course: 1 }
   };
   DB = db;
   saveDB(DB);
   return DB;
 }
-function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], categories: [], topicLists: [], deletedIds: {}, nextId: {} };
+function saveDB(db) {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    return true;
+  } catch(e) {
+    showToast('本地存储空间不足（文件过大），建议压缩后再上传', 'error');
+    return false;
+  }
+}
+let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], courses: [], categories: [], topicLists: [], deletedIds: {}, nextId: {} };
 let CURRENT_USER = null;
 let rankMode = 'week';
 let chatSocket = null;
@@ -623,15 +641,8 @@ let topicFilterCategory = '全部';
 let chatMode = 'room';
 let chatPeerId = null;
 
-/* 导入表单状态（防止云同步/重绘丢失） */
-let importFormState = {
-  category: '',
-  topicVal: '',
-  customTopic: '',
-  text: ''
-};
+let importFormState = { category: '', topicVal: '', customTopic: '', text: '' };
 
-/* 代码草稿 */
 let draftCodes = {};
 try { draftCodes = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch(e) { draftCodes = {}; }
 function getDraftCode(pid) { return draftCodes[String(pid)] || ''; }
@@ -925,7 +936,7 @@ function fillLogin(idx) {
 }
 
 /* =========================================================
-   云同步（含删除墓碑过滤 + 同步排队 + 分类合并）
+   云同步（含课程合并 + 题解保留 + 删除墓碑）
    ========================================================= */
 function saveCloud() {
   DB.cloudUrl = document.getElementById('cloudUrl').value.trim() || DEFAULT_CLOUD_URL;
@@ -949,7 +960,7 @@ function cloudHeaders() {
 }
 function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
 function mergeTombstones(a, b) {
-  const keys = ['problems', 'users', 'topicLists', 'announcements', 'posts', 'categories'];
+  const keys = ['problems', 'users', 'topicLists', 'announcements', 'posts', 'categories', 'courses'];
   const res = {};
   keys.forEach(k => {
     const set = new Set();
@@ -959,33 +970,39 @@ function mergeTombstones(a, b) {
   });
   return res;
 }
-function mergeEntityList(localArr, remoteArr, preferLocal) {
+function mergeEntityList(localArr, remoteArr, preferLocal, isProblem) {
   const map = new Map();
   (remoteArr || []).forEach(item => map.set(item.id, clone(item)));
   (localArr || []).forEach(item => {
     if (!map.has(item.id)) { map.set(item.id, clone(item)); return; }
     const remoteItem = map.get(item.id);
+    let merged;
     if (preferLocal) {
-      const merged = Object.assign({}, remoteItem, clone(item));
-      if (remoteItem.replies && item.replies) {
-        const rm = new Map();
-        remoteItem.replies.forEach(r => rm.set(r.id, r));
-        item.replies.forEach(r => rm.set(r.id, r));
-        merged.replies = Array.from(rm.values());
-      }
-      if (remoteItem.reads && item.reads) merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
-      map.set(item.id, merged);
+      merged = Object.assign({}, remoteItem, clone(item));
     } else {
-      const merged = Object.assign({}, clone(item), remoteItem);
-      if (remoteItem.replies && item.replies) {
-        const rm = new Map();
-        item.replies.forEach(r => rm.set(r.id, r));
-        remoteItem.replies.forEach(r => rm.set(r.id, r));
-        merged.replies = Array.from(rm.values());
-      }
-      if (remoteItem.reads && item.reads) merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
-      map.set(item.id, merged);
+      merged = Object.assign({}, clone(item), remoteItem);
     }
+    if (remoteItem.replies && item.replies) {
+      const rm = new Map();
+      item.replies.forEach(r => rm.set(r.id, r));
+      remoteItem.replies.forEach(r => rm.set(r.id, r));
+      merged.replies = Array.from(rm.values());
+    }
+    if (remoteItem.reads && item.reads) {
+      merged.reads = Array.from(new Set([...remoteItem.reads, ...item.reads]));
+    }
+    if (isProblem) {
+      const solLocal = item.solution;
+      const solRemote = remoteItem.solution;
+      if (solLocal && solRemote) {
+        merged.solution = ((solLocal.updatedAt || 0) >= (solRemote.updatedAt || 0)) ? solLocal : solRemote;
+      } else if (solLocal) {
+        merged.solution = solLocal;
+      } else if (solRemote) {
+        merged.solution = solRemote;
+      }
+    }
+    map.set(item.id, merged);
   });
   return Array.from(map.values());
 }
@@ -1000,16 +1017,16 @@ function mergeDB(localDB, remoteDB, preferLocal) {
   const tombstones = mergeTombstones(localDB.deletedIds, remoteDB.deletedIds);
   res.deletedIds = tombstones;
 
-  res.users = mergeEntityList(localDB.users, remoteDB.users, preferLocal);
-  res.announcements = mergeEntityList(localDB.announcements, remoteDB.announcements, preferLocal);
-  res.posts = mergeEntityList(localDB.posts, remoteDB.posts, preferLocal);
-  res.problems = mergeEntityList(localDB.problems, remoteDB.problems, preferLocal);
+  res.users = mergeEntityList(localDB.users, remoteDB.users, preferLocal, false);
+  res.announcements = mergeEntityList(localDB.announcements, remoteDB.announcements, preferLocal, false);
+  res.posts = mergeEntityList(localDB.posts, remoteDB.posts, preferLocal, false);
+  res.problems = mergeEntityList(localDB.problems, remoteDB.problems, preferLocal, true);
+  res.courses = mergeEntityList(localDB.courses || [], remoteDB.courses || [], preferLocal, false);
   res.submissions = mergeSimpleList(localDB.submissions, remoteDB.submissions);
   res.chats = mergeSimpleList(localDB.chats, remoteDB.chats);
   res.chats.sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
   if (res.chats.length > 500) res.chats = res.chats.slice(-500);
 
-  // 合并分类（按 name）
   const catMap = new Map();
   (remoteDB.categories || []).forEach(c => catMap.set(c.name, clone(c)));
   (localDB.categories || []).forEach(c => catMap.set(c.name, clone(c)));
@@ -1029,17 +1046,19 @@ function mergeDB(localDB, remoteDB, preferLocal) {
   }
   res.topicListsUpdatedAt = Math.max(localT, remoteT);
 
-  // 按删除墓碑过滤
   const delProblemSet = new Set((tombstones.problems || []).map(String));
   const delUserSet = new Set((tombstones.users || []).map(String));
   const delTopicSet = new Set((tombstones.topicLists || []).map(String));
   const delAnnSet = new Set((tombstones.announcements || []).map(String));
   const delPostSet = new Set((tombstones.posts || []).map(String));
+  const delCourseSet = new Set((tombstones.courses || []).map(String));
+
   res.problems = res.problems.filter(x => !delProblemSet.has(String(x.id)));
   res.users = res.users.filter(x => !delUserSet.has(String(x.id)));
   res.topicLists = res.topicLists.filter(x => !delTopicSet.has(String(x.id)));
   res.announcements = res.announcements.filter(x => !delAnnSet.has(String(x.id)));
   res.posts = res.posts.filter(x => !delPostSet.has(String(x.id)));
+  res.courses = res.courses.filter(x => !delCourseSet.has(String(x.id)));
 
   const maxId = arr => (arr || []).reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
   res.nextId = {
@@ -1050,7 +1069,8 @@ function mergeDB(localDB, remoteDB, preferLocal) {
     problem: Math.max(localDB.nextId?.problem || 1, remoteDB.nextId?.problem || 1, maxId(res.problems)),
     submission: Math.max(localDB.nextId?.submission || 1, remoteDB.nextId?.submission || 1, maxId(res.submissions)),
     chat: Math.max(localDB.nextId?.chat || 1, remoteDB.nextId?.chat || 1, maxId(res.chats)),
-    topicList: Math.max(localDB.nextId?.topicList || 1, remoteDB.nextId?.topicList || 1, maxId(res.topicLists))
+    topicList: Math.max(localDB.nextId?.topicList || 1, remoteDB.nextId?.topicList || 1, maxId(res.topicLists)),
+    course: Math.max(localDB.nextId?.course || 1, remoteDB.nextId?.course || 1, maxId(res.courses))
   };
   res.cloudUrl = localDB.cloudUrl || remoteDB.cloudUrl || DEFAULT_CLOUD_URL;
   res.cloudKey = localDB.cloudKey || remoteDB.cloudKey || DEFAULT_CLOUD_KEY;
@@ -1099,7 +1119,7 @@ async function pushCloud(silent = false) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     if (!silent) showToast('已上传到云端', 'success');
   } catch (e) {
-    if (!silent) showToast('上传失败：' + e.message, 'error');
+    if (!silent) showToast('上传失败：' + e.message + '（若上传了较大文件可能超出云端容量）', 'error');
   } finally {
     isSyncing = false;
     if (pendingPush) { pendingPush = false; pushCloud(true); }
@@ -1132,10 +1152,9 @@ async function pullCloud(silent = false) {
           const rl = document.getElementById('rankList');
           if (rl) rl.innerHTML = buildRanking(rankMode);
         } else if (!modalOpen) {
-          if (currentPage === 'problems' || currentPage === 'topics' || currentPage === 'admin') {
+          if (currentPage === 'problems' || currentPage === 'topics' || currentPage === 'admin' || currentPage === 'courses' || currentPage === 'announcements') {
             renderPage(currentPage);
           } else if (currentPage === 'import') {
-            // 关键：只刷新题目表格，不动导入表单，防止选择分类跳回或粘贴文本消失
             const wrap = document.getElementById('importTableWrap');
             if (wrap) wrap.innerHTML = buildImportTableHtml();
             const catSel = document.getElementById('importCategory');
@@ -1339,13 +1358,14 @@ function connectChatSocket() {
 }
 
 /* =========================================================
-   导航
+   导航（新增“课程”）
    ========================================================= */
 let currentPage = 'home';
 const PAGES = [
   { key: 'home', label: '首页', icon: '🏠' },
   { key: 'announcements', label: '公告', icon: '📢' },
   { key: 'posts', label: '讨论', icon: '💬' },
+  { key: 'courses', label: '课程', icon: '🎓' },
   { key: 'topics', label: '题单', icon: '🗂️' },
   { key: 'problems', label: '题库', icon: '📚' },
   { key: 'submissions', label: '提交记录', icon: '📝' },
@@ -1377,6 +1397,7 @@ function renderPage(key) {
   if (key === 'home') { main.innerHTML = pageHome(); bindHomeEvents(); }
   else if (key === 'announcements') main.innerHTML = pageAnnouncements();
   else if (key === 'posts') main.innerHTML = pagePosts();
+  else if (key === 'courses') main.innerHTML = pageCourses();
   else if (key === 'topics') main.innerHTML = pageTopics();
   else if (key === 'problems') main.innerHTML = pageProblems();
   else if (key === 'problemDetail') renderProblemDetailView();
@@ -1612,7 +1633,7 @@ window.addEventListener('storage', e => {
 });
 
 /* =========================================================
-   首页
+   首页 + 最新公告（可增可删）
    ========================================================= */
 function pageHome() {
   const subs = DB.submissions;
@@ -1647,7 +1668,13 @@ function pageHome() {
             </div>
             <div id="rankList">${rankHtml}</div>
           </div>
-          <div class="card"><h3>📢 最新公告</h3>${annHtml}</div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h3 style="margin:0">📢 最新公告</h3>
+              ${isAdmin(CURRENT_USER) ? `<button class="btn btn-xs btn-green" onclick="openAnnouncementModal()">＋ 发布公告</button>` : ''}
+            </div>
+            ${annHtml}
+          </div>
         </div>
       </div>
       <div class="home-right">
@@ -1695,22 +1722,32 @@ function buildRanking(mode) {
   }).join('');
 }
 function buildHomeAnnouncements() {
-  const list = [...DB.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt)).slice(0, 3);
-  if (list.length === 0) return `<p style="color:#999">暂无公告</p>`;
-  return list.map(a => `<div class="announcement">
-    <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
-    <div class="meta">${fmtTime(a.createdAt)}</div>
-    <div class="content">${escapeHtml(a.content)}</div>
-  </div>`).join('') + `<div style="margin-top:10px"><button class="btn btn-sm" onclick="renderPage('announcements')">查看全部公告</button></div>`;
+  const list = [...DB.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt)).slice(0, 5);
+  let html = '';
+  if (list.length === 0) {
+    html = `<p style="color:#999">暂无公告</p>`;
+  } else {
+    html = list.map(a => `<div class="announcement">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+        ${isAdmin(CURRENT_USER) ? `<button class="btn btn-xs btn-danger" onclick="deleteAnnouncement(${a.id})">删除</button>` : ''}
+      </div>
+      <div class="meta">${fmtTime(a.createdAt)}</div>
+      <div class="content">${escapeHtml(a.content)}</div>
+    </div>`).join('');
+  }
+  return html + `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-sm" onclick="renderPage('announcements')">查看全部公告</button>
+  </div>`;
 }
 
 /* =========================================================
-   公告 / 讨论
+   公告 / 讨论 / 删除公告
    ========================================================= */
 function pageAnnouncements() {
   const list = [...DB.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt));
   let html = `<div class="card"><h3>📢 公告通知</h3>`;
-  if (isAdmin(CURRENT_USER)) html += `<button class="btn btn-sm" onclick="openAnnouncementModal()">＋ 发布公告</button><div style="height:12px"></div>`;
+  if (isAdmin(CURRENT_USER)) html += `<button class="btn btn-sm btn-green" onclick="openAnnouncementModal()">＋ 发布公告</button><div style="height:12px"></div>`;
   if (list.length === 0) html += `<p style="color:#999">暂无公告</p>`;
   list.forEach(a => {
     const author = DB.users.find(u => u.id === a.authorId);
@@ -1718,7 +1755,10 @@ function pageAnnouncements() {
     const readCount = a.reads.length;
     const totalStudents = DB.users.filter(u => u.role === 'student').length;
     html += `<div class="announcement">
-      <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+        ${isAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-danger" onclick="deleteAnnouncement(${a.id})">删除</button>` : ''}
+      </div>
       <div class="meta">发布人：${author ? author.username : '未知'} · ${fmtTime(a.createdAt)}
         ${isAdmin(CURRENT_USER) ? ` · 已读 ${readCount}/${totalStudents}` : (read ? ' · 已读' : ' · <span style="color:#e74c3c">未读</span>')}
       </div>
@@ -1727,6 +1767,18 @@ function pageAnnouncements() {
     </div>`;
   });
   html += `</div>`; return html;
+}
+function deleteAnnouncement(id) {
+  if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
+  const a = DB.announcements.find(x => x.id === id);
+  if (!a) return;
+  DB.announcements = DB.announcements.filter(x => x.id !== id);
+  markDeleted('announcements', id);
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  showToast('公告已删除：' + a.title, 'success');
+  if (currentPage === 'home') renderPage('home');
+  else if (currentPage === 'announcements') renderPage('announcements');
 }
 function markRead(id) {
   const a = DB.announcements.find(x => x.id === id);
@@ -1743,8 +1795,10 @@ function saveAnnouncement() {
   const pinned = document.getElementById('annPinned').checked;
   if (!title || !content) { showToast('请填写标题和内容', 'warn'); return; }
   DB.announcements.push({ id: DB.nextId.announcement++, title, content, authorId: CURRENT_USER.id, pinned, createdAt: Date.now(), reads: [CURRENT_USER.id] });
-  saveDB(DB); if (cloudSyncEnabled) pushCloud(true); closeModal(); renderPage('announcements');
+  saveDB(DB); if (cloudSyncEnabled) pushCloud(true); closeModal();
   showToast('公告已发布', 'success');
+  if (currentPage === 'home') renderPage('home');
+  else renderPage('announcements');
 }
 function pagePosts() {
   let html = `<div class="card"><h3>💬 讨论区</h3><button class="btn btn-sm" onclick="openPostModal()">＋ 发帖提问</button><div style="height:12px"></div>`;
@@ -1788,6 +1842,180 @@ function addReply(postId) {
   const post = DB.posts.find(p => p.id === postId);
   post.replies.push({ id: DB.nextId.reply++, authorId: CURRENT_USER.id, content, createdAt: Date.now() });
   saveDB(DB); if (cloudSyncEnabled) pushCloud(true); renderPage('posts');
+}
+
+/* =========================================================
+   课程页（上传/下载/预览多格式资料）
+   ========================================================= */
+function getCourseIcon(ext) {
+  const e = (ext || '').toLowerCase();
+  if (['png','jpg','jpeg','gif','webp','bmp','svg'].includes(e)) return '🖼️';
+  if (['txt','md','doc','docx','pdf'].includes(e)) return '📄';
+  if (['csv','xls','xlsx'].includes(e)) return '📊';
+  if (['ppt','pptx'].includes(e)) return '🎞️';
+  if (['zip','rar','7z','tar','gz'].includes(e)) return '🗜️';
+  if (['cpp','c','h','py','java','js','html','css'].includes(e)) return '💻';
+  return '📎';
+}
+function handleCourseFileChange(e) {
+  const files = e.target.files;
+  const info = document.getElementById('courseFileInfo');
+  if (!info) return;
+  if (!files || !files.length) { info.textContent = '未选择文件'; return; }
+  info.textContent = Array.from(files).map(f => `${f.name}（${formatFileSize(f.size)}）`).join('、');
+}
+function uploadCourseFiles() {
+  if (!isAdmin(CURRENT_USER)) { showToast('仅管理员可上传课程资料', 'warn'); return; }
+  const titleEl = document.getElementById('courseTitle');
+  const descEl = document.getElementById('courseDesc');
+  const catEl = document.getElementById('courseCategory');
+  const fileEl = document.getElementById('courseFileInput');
+  const files = fileEl && fileEl.files ? Array.from(fileEl.files) : [];
+  if (!files.length) { showToast('请先选择要上传的文件', 'warn'); return; }
+  const baseTitle = titleEl ? titleEl.value.trim() : '';
+  const desc = descEl ? descEl.value.trim() : '';
+  const cat = catEl ? catEl.value : '其他资料';
+  if (!Array.isArray(DB.courses)) DB.courses = [];
+  let processed = 0;
+  files.forEach(file => {
+    if (file.size > 1.5 * 1024 * 1024) {
+      showToast(`文件 ${file.name} 较大（${formatFileSize(file.size)}），云端免费额度可能无法同步，建议压缩`, 'warn');
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      const course = {
+        id: DB.nextId.course++,
+        title: baseTitle ? (files.length > 1 ? `${baseTitle} - ${file.name}` : baseTitle) : file.name,
+        desc,
+        category: cat,
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type || '',
+        ext: (file.name.split('.').pop() || '').toLowerCase(),
+        fileData: dataUrl,
+        uploadedBy: CURRENT_USER.username,
+        createdAt: Date.now()
+      };
+      DB.courses.push(course);
+      processed++;
+      if (processed === files.length) {
+        saveDB(DB);
+        if (cloudSyncEnabled) pushCloud(true);
+        showToast(`成功上传 ${files.length} 个课程资料`, 'success');
+        renderPage('courses');
+      }
+    };
+    reader.onerror = () => {
+      showToast('读取文件失败：' + file.name, 'error');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function deleteCourseFile(id) {
+  if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
+  const c = DB.courses.find(x => x.id === id);
+  if (!c) return;
+  DB.courses = DB.courses.filter(x => x.id !== id);
+  markDeleted('courses', id);
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  showToast('已删除资料：' + c.title, 'success');
+  renderPage('courses');
+}
+function downloadCourseFile(id) {
+  const c = DB.courses.find(x => x.id === id);
+  if (!c) return;
+  const a = document.createElement('a');
+  a.href = c.fileData;
+  a.download = c.fileName || 'download';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+function previewCourseFile(id) {
+  const c = DB.courses.find(x => x.id === id);
+  if (!c) return;
+  const ext = (c.ext || '').toLowerCase();
+  if (['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext)) {
+    showModal(`<h3>预览：${escapeHtml(c.title)}</h3><div style="text-align:center"><img src="${c.fileData}" style="max-width:100%;max-height:65vh;border-radius:8px"></div>`);
+    return;
+  }
+  if (['txt','md','csv','json','cpp','c','h','py','html','css','js','xml'].includes(ext)) {
+    try {
+      const base64 = String(c.fileData || '').split(',')[1] || '';
+      const bytes = Uint8Array.from(atob(base64), ch => ch.charCodeAt(0));
+      const text = new TextDecoder('utf-8').decode(bytes);
+      showModal(`<h3>预览：${escapeHtml(c.fileName)}</h3><pre style="background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:8px;max-height:65vh;overflow:auto;white-space:pre-wrap;font-size:13px">${escapeHtml(text.slice(0, 50000))}</pre>`);
+    } catch(e) {
+      showToast('无法预览该文本文件', 'warn');
+    }
+    return;
+  }
+  showToast('该格式不支持在线预览，请直接下载', 'info');
+}
+function pageCourses() {
+  if (!Array.isArray(DB.courses)) DB.courses = [];
+  const list = [...DB.courses].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const adminForm = isAdmin(CURRENT_USER) ? `
+    <div class="card">
+      <h3>⬆️ 上传课程资料</h3>
+      <p style="font-size:12px;color:#666;margin-bottom:10px">支持图片、文本、表格、PPT、PDF、压缩包、代码等任意格式。建议单个文件不要超过 1MB，以免超出免费云端容量。</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-wrap:wrap">
+        <div><div class="section-title" style="margin-top:0">资料名称（可选）</div><input type="text" id="courseTitle" placeholder="如：第一章课件"></div>
+        <div><div class="section-title" style="margin-top:0">资料分类</div>
+          <select id="courseCategory">
+            <option value="课件PPT">课件PPT</option>
+            <option value="讲义文本">讲义文本</option>
+            <option value="表格数据">表格数据</option>
+            <option value="图片素材">图片素材</option>
+            <option value="代码压缩包">代码压缩包</option>
+            <option value="其他资料">其他资料</option>
+          </select>
+        </div>
+      </div>
+      <div class="section-title">资料说明（可选）</div>
+      <input type="text" id="courseDesc" placeholder="补充说明，如适用章节等">
+      <div class="section-title">选择文件（可多选）</div>
+      <input type="file" id="courseFileInput" multiple onchange="handleCourseFileChange(this)">
+      <div id="courseFileInfo" style="font-size:12px;color:#666;margin-bottom:10px">未选择文件</div>
+      <div style="text-align:right"><button class="btn btn-green" onclick="uploadCourseFiles()">上传资料</button></div>
+    </div>` : '';
+  let itemsHtml = '';
+  if (list.length === 0) {
+    itemsHtml = `<p style="color:#999">暂无课程资料</p>`;
+  } else {
+    itemsHtml = `<div class="course-list">` + list.map(c => {
+      const ext = (c.ext || '').toLowerCase();
+      const canPreview = ['png','jpg','jpeg','gif','webp','bmp','svg','txt','md','csv','json','cpp','c','h','py','html','css','js','xml'].includes(ext);
+      return `<div class="course-item">
+        <div class="top">
+          <div class="course-icon">${getCourseIcon(ext)}</div>
+          <div style="flex:1;min-width:0">
+            <div class="course-title">${escapeHtml(c.title || c.fileName)}</div>
+            <div class="course-meta">
+              <span class="cat-badge" style="margin-left:0">${escapeHtml(c.category || '其他资料')}</span>
+              · ${escapeHtml(c.fileName || '')}（${formatFileSize(c.fileSize)}）
+              · 上传者：${escapeHtml(c.uploadedBy || '教师')}
+              · ${fmtTime(c.createdAt)}
+            </div>
+            ${c.desc ? `<div class="course-desc" style="margin-top:6px">${escapeHtml(c.desc)}</div>` : ''}
+          </div>
+        </div>
+        <div class="course-actions">
+          <button class="btn btn-sm btn-green" onclick="downloadCourseFile(${c.id})">下载</button>
+          ${canPreview ? `<button class="btn btn-sm btn-gray" onclick="previewCourseFile(${c.id})">预览</button>` : ''}
+          ${isAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-danger" onclick="deleteCourseFile(${c.id})">删除</button>` : ''}
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
+  }
+  return `
+    ${adminForm}
+    <div class="card">
+      <h3>📖 课程资料（${list.length} 份）</h3>
+      ${itemsHtml}
+    </div>`;
 }
 
 /* =========================================================
@@ -2008,7 +2236,6 @@ function saveTopicList(tlId) {
     if (DB.topicLists.some(t => t.id !== tlId && t.category === category && t.name === name)) {
       showToast('该分类下已存在同名题单', 'warn'); return;
     }
-    // 同步更新该题单下题目的分类/题单名
     const oldCat = tl.category, oldName = tl.name;
     DB.problems.forEach(p => {
       if ((p.topic || '') === oldName && (p.category || '') === oldCat) {
@@ -2149,7 +2376,7 @@ function pageProblems() {
 }
 
 /* =========================================================
-   题目详情 & 图7风格代码编辑器
+   题目详情 & 题解按钮 & 图7风格代码编辑器
    ========================================================= */
 function renderProblemDetailView() {
   const main = document.getElementById('mainContent');
@@ -2198,6 +2425,7 @@ function pageProblemDetail() {
   const dynamicAcCount = acUsers.size;
   const totalSubCount = Math.max(p.submitCount || 0, dynamicSubCount);
   const totalAcCount = Math.max(p.acCount || 0, dynamicAcCount);
+  const hasSol = !!(p.solution && p.solution.content);
 
   return `
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -2211,6 +2439,7 @@ function pageProblemDetail() {
           <span class="${diffClass}">${diffLabel}</span>
           <span class="cat-badge">${escapeHtml(p.category || '基础进阶')}</span>
           <span class="topic-badge">${escapeHtml(p.topic || UNASSIGNED_TOPIC)}</span>
+          ${hasSol ? `<span class="tag tag-AC" style="margin-left:6px">有题解</span>` : ''}
           ${p.source ? ` · 来源：${escapeHtml(p.source)}` : ''}
         </div>
         <div class="section-title">问题描述</div>
@@ -2232,6 +2461,7 @@ function pageProblemDetail() {
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end">
             <button class="btn btn-gray" onclick="resetCodeEditor(${p.id})">清空</button>
+            <button class="btn btn-orange" onclick="openProblemSolutionModal(${p.id})">题解${hasSol ? ' ✓' : ''}</button>
             <button class="btn" onclick="submitCode(${p.id})">提交判题</button>
           </div>
         </div>
@@ -2261,6 +2491,103 @@ function pageProblemDetail() {
         </div>
       </div>
     </div>`;
+}
+
+/* 题解弹窗与 .cpp 上传/下载 */
+function openProblemSolutionModal(pid) {
+  const p = DB.problems.find(x => x.id === pid);
+  if (!p) return;
+  const sol = p.solution || null;
+  if (isAdmin(CURRENT_USER)) {
+    showModal(`
+      <h3>题解管理 - ${problemLabel(p)} ${escapeHtml(p.title)}</h3>
+      <p style="font-size:13px;color:#666;margin-bottom:10px">上传 .cpp 题解文件或直接粘贴代码，学生可在题目页点击“题解”查看并下载。</p>
+      <div class="section-title">选择 .cpp 文件</div>
+      <input type="file" id="solCppFile" accept=".cpp,.cc,.cxx,.c,.txt" onchange="onSolFileSelected(this)">
+      <div id="solFileInfo" style="font-size:12px;color:#666;margin-bottom:10px">${sol && sol.fileName ? '当前已上传：' + escapeHtml(sol.fileName) : '暂未选择文件'}</div>
+      <div class="section-title">题解代码</div>
+      <textarea id="solCodeText" rows="10" style="font-family:monospace;font-size:12px" placeholder="可在此粘贴题解 C++ 代码...">${escapeHtml(sol && sol.content ? sol.content : '')}</textarea>
+      <div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        ${sol ? `<button class="btn btn-danger" onclick="deleteProblemSolution(${p.id})">删除题解</button>` : ''}
+        ${sol ? `<button class="btn btn-green" onclick="downloadProblemSolution(${p.id})">下载 .cpp</button>` : ''}
+        <button class="btn btn-gray" onclick="closeModal()">取消</button>
+        <button class="btn" onclick="saveProblemSolution(${p.id})">保存题解</button>
+      </div>`);
+  } else {
+    if (!sol || !sol.content) {
+      showModal(`<h3>题解</h3><p style="color:#666">老师暂未上传本题题解。</p><div style="text-align:right;margin-top:12px"><button class="btn" onclick="closeModal()">关闭</button></div>`);
+      return;
+    }
+    showModal(`
+      <h3>题解 - ${problemLabel(p)} ${escapeHtml(p.title)}</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:#666;flex-wrap:wrap;gap:8px">
+        <span>文件：${escapeHtml(sol.fileName || '题解.cpp')} · 上传者：${escapeHtml(sol.author || '教师')} · ${sol.updatedAt ? fmtTime(sol.updatedAt) : ''}</span>
+        <button class="btn btn-sm btn-green" onclick="downloadProblemSolution(${p.id})">下载 .cpp</button>
+      </div>
+      <pre style="background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:8px;max-height:55vh;overflow:auto;font-size:13px;line-height:1.5;white-space:pre">${escapeHtml(sol.content)}</pre>
+      <div style="text-align:right;margin-top:12px"><button class="btn" onclick="closeModal()">关闭</button></div>`);
+  }
+}
+function onSolFileSelected(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const info = document.getElementById('solFileInfo');
+  if (info) info.textContent = '已选择：' + file.name + '（' + formatFileSize(file.size) + '）';
+  const reader = new FileReader();
+  reader.onload = () => {
+    const ta = document.getElementById('solCodeText');
+    if (ta) ta.value = String(reader.result || '');
+    input.dataset.fileName = file.name;
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function saveProblemSolution(pid) {
+  if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
+  const p = DB.problems.find(x => x.id === pid);
+  if (!p) return;
+  const ta = document.getElementById('solCodeText');
+  const content = ta ? ta.value : '';
+  const fileInput = document.getElementById('solCppFile');
+  let fileName = (fileInput && fileInput.dataset.fileName) || (p.solution && p.solution.fileName) || `solution_${getProblemNo(p)}.cpp`;
+  if (!content.trim()) { showToast('题解内容不能为空', 'warn'); return; }
+  if (!/\.cpp$/i.test(fileName)) {
+    fileName = fileName.replace(/\.[^.]+$/, '') + '.cpp';
+  }
+  p.solution = {
+    fileName,
+    content,
+    updatedAt: Date.now(),
+    author: CURRENT_USER.username
+  };
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  closeModal();
+  showToast('题解已保存：' + fileName, 'success');
+  if (currentPage === 'problemDetail' && currentProblemId === pid) renderProblemDetailView();
+}
+function deleteProblemSolution(pid) {
+  if (!isAdmin(CURRENT_USER)) return;
+  const p = DB.problems.find(x => x.id === pid);
+  if (!p) return;
+  delete p.solution;
+  saveDB(DB);
+  if (cloudSyncEnabled) pushCloud(true);
+  closeModal();
+  showToast('题解已删除', 'success');
+  if (currentPage === 'problemDetail' && currentProblemId === pid) renderProblemDetailView();
+}
+function downloadProblemSolution(pid) {
+  const p = DB.problems.find(x => x.id === pid);
+  if (!p || !p.solution || !p.solution.content) { showToast('暂无题解可下载', 'warn'); return; }
+  const blob = new Blob([p.solution.content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = p.solution.fileName || `solution_${getProblemNo(p)}.cpp`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /* 编辑器初始化与行号 / Tab 缩进 */
@@ -2652,7 +2979,7 @@ function deleteUser(userId) {
 }
 
 /* =========================================================
-   导入题库（保留表单状态 + 自由分类/题单 + 无弹窗）
+   导入题库
    ========================================================= */
 function onImportTopicChange(val) {
   importFormState.topicVal = val || '';
@@ -3042,12 +3369,19 @@ function saveEditProblem(id) {
 function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 
 /* =========================================================
-   工具函数 & 启动
+   工具函数 & 启动（弹窗带右上角关闭按钮）
    ========================================================= */
 function showModal(html) {
   let mask = document.getElementById('modalMask');
-  if (!mask) { mask = document.createElement('div'); mask.id = 'modalMask'; mask.className = 'modal-mask'; mask.onclick = e => { if (e.target === mask) closeModal(); }; document.body.appendChild(mask); }
-  mask.innerHTML = `<div class="modal">${html}</div>`; mask.style.display = 'flex';
+  if (!mask) {
+    mask = document.createElement('div');
+    mask.id = 'modalMask';
+    mask.className = 'modal-mask';
+    mask.onclick = e => { if (e.target === mask) closeModal(); };
+    document.body.appendChild(mask);
+  }
+  mask.innerHTML = `<div class="modal"><button class="modal-close-x" onclick="closeModal()" title="关闭">✕</button>${html}</div>`;
+  mask.style.display = 'flex';
 }
 function closeModal() { const mask = document.getElementById('modalMask'); if (mask) mask.style.display = 'none'; }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
