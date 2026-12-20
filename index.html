@@ -13,14 +13,23 @@
   .login-box { background: #fff; padding: 32px 36px; border-radius: 12px; width: 400px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
   .login-box h2 { text-align: center; margin-bottom: 8px; color: #1e3c72; }
   .login-box p.sub { text-align: center; color: #888; font-size: 13px; margin-bottom: 20px; }
-  .login-box input { width: 100%; padding: 11px 14px; margin-bottom: 12px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 14px; }
+  .login-box input { width: 100%; padding: 11px 14px; margin-bottom: 12px; border: 1px solid #d0d7de; border-radius: 8px; font-size: 14px; outline: none; }
+  .login-box input:focus { border-color: #2a5298; box-shadow: 0 0 0 2px rgba(42,82,152,.15); }
   .login-box button { width: 100%; padding: 12px; background: #2a5298; color: #fff; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; }
   .login-box button:hover { background: #1e3c72; }
   .login-box .link-btn { background: transparent; color: #2a5298; font-size: 13px; padding: 6px; margin-top: 6px; }
   .login-box .link-btn:hover { background: transparent; text-decoration: underline; }
-  .login-hint { font-size: 12px; color: #999; margin-top: 12px; line-height: 1.6; }
-  .acc-chip { display: inline-block; background: #eef3fc; color: #1e3c72; border: 1px solid #c9d6f0; padding: 4px 10px; border-radius: 14px; font-size: 12px; cursor: pointer; margin: 0 6px 6px 0; transition: all .15s; }
-  .acc-chip:hover { background: #dce8fa; border-color: #2a5298; }
+  .input-wrap { position: relative; }
+  .suggest-dropdown {
+    position: absolute; left: 0; right: 0; top: 42px; background: #fff;
+    border: 1px solid #c9d6f0; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.14);
+    z-index: 50; max-height: 220px; overflow-y: auto; padding: 4px 0;
+  }
+  .suggest-item {
+    padding: 8px 12px; font-size: 13px; cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center; color: #333;
+  }
+  .suggest-item:hover { background: #eef3fc; color: #1e3c72; }
   header { background: #1e3c72; color: #fff; padding: 0 20px; display: flex; align-items: center; height: 56px; justify-content: space-between; }
   header .logo { font-weight: 700; font-size: 18px; cursor: pointer; }
   header nav { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -185,13 +194,14 @@
   .cat-chip-edit .x:hover { color:#c0392b; }
 
   /* 课程资料样式 */
-  .course-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .course-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
   .course-item { border: 1px solid #e6ecf4; border-radius: 10px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-  .course-item .top { display: flex; gap: 10px; align-items: flex-start; }
-  .course-icon { font-size: 28px; line-height: 1.2; }
-  .course-title { font-weight: 700; font-size: 15px; color: #1e3c72; word-break: break-word; }
-  .course-meta { font-size: 12px; color: #888; margin-top: 4px; word-break: break-all; }
-  .course-desc { font-size: 13px; color: #555; white-space: pre-wrap; }
+  .course-item .top { display: flex; gap: 12px; align-items: flex-start; }
+  .course-icon { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .course-title-link { color: #1e3c72; font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; word-break: break-word; }
+  .course-title-link:hover { color: #2a5298; text-decoration: underline; }
+  .course-meta { font-size: 12px; color: #888; margin-top: 4px; word-break: break-all; line-height: 1.6; }
+  .course-desc { font-size: 13px; color: #555; white-space: pre-wrap; margin-top: 4px; }
   .course-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
   #toastWrap { position: fixed; top: 68px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
@@ -227,25 +237,21 @@
   <div class="login-box">
     <h2>社团 OJ 平台</h2>
     <p class="sub">CSP-S 备赛 · 通知 · 讨论 · 判题</p>
-    <input id="loginUser" placeholder="用户名" autocomplete="off">
-    <input id="loginPass" type="password" placeholder="密码">
+    <div class="input-wrap">
+      <input id="loginUser" placeholder="用户名" autocomplete="off" autofocus
+        onfocus="showLoginSuggest()" oninput="showLoginSuggest()" onclick="showLoginSuggest()">
+      <div id="loginUserSuggest" class="suggest-dropdown hidden"></div>
+    </div>
+    <input id="loginPass" type="password" placeholder="密码" autocomplete="new-password" onfocus="hideLoginSuggest()">
     <button onclick="doLogin()">登 录</button>
     <button class="link-btn" onclick="toggleRegister(true)">没有账号？学生注册</button>
-    <div id="recentAccountsWrap" style="margin-top:14px;display:none">
-      <div style="font-size:12px;color:#888;margin-bottom:6px">最近登录账号（点击自动填充）：</div>
-      <div id="recentAccountsList"></div>
-    </div>
-    <div class="login-hint">
-      默认教师管理员：<b>teacher / 123456</b><br>
-      默认学生：<b>student / 123456</b>
-    </div>
   </div>
   <div class="login-box hidden" id="registerBox">
     <h2>学生注册</h2>
     <p class="sub">注册后即可登录使用</p>
     <input id="regUser" placeholder="用户名（唯一）" autocomplete="off">
     <input id="regClass" placeholder="班级（如 高一(1)班）">
-    <input id="regPass" type="password" placeholder="密码">
+    <input id="regPass" type="password" placeholder="密码（不能为 123456）">
     <input id="regPass2" type="password" placeholder="确认密码">
     <button onclick="doRegister()">注 册</button>
     <button class="link-btn" onclick="toggleRegister(false)">已有账号？返回登录</button>
@@ -291,8 +297,9 @@
    ========================================================= */
 const DEFAULT_CLOUD_URL = 'https://api.jsonbin.io/v3/b/6b2223931b791d55a1f72c9e';
 const DEFAULT_CLOUD_KEY = '$2a$10$KdAKe95zf5jilr/EtAYoWuUq6BwUZddkr7MKOGNJv5yWsolKToSu2';
-const DB_KEY = 'oj_platform_db_v16';
-const RECENT_KEY = 'oj_recent_accounts_v1';
+const DB_KEY = 'oj_platform_db_v17';
+const OLD_DB_KEY = 'oj_platform_db_v16';
+const RECENT_KEY = 'oj_recent_accounts_v2';
 const DRAFT_KEY = 'oj_code_drafts_v1';
 const UNASSIGNED_TOPIC = '未分类';
 const UNASSIGNED_CATEGORY = '未分类';
@@ -316,6 +323,10 @@ function formatFileSize(bytes) {
   if (b < 1024) return b + ' B';
   if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
   return (b / 1024 / 1024).toFixed(2) + ' MB';
+}
+function isBadDefaultPassword(pw) {
+  const s = String(pw || '').trim();
+  return !s || s === '123456';
 }
 
 const STD_CATEGORIES = [
@@ -389,6 +400,36 @@ function unmarkDeleted(type, id) {
   DB.deletedIds[type] = DB.deletedIds[type].filter(x => String(x) !== String(id));
 }
 
+/* 清理默认 student 和 123456 密码 */
+function cleanupLegacyDefaults(db) {
+  if (!db) return db;
+  ensureDeletedIds(db);
+  if (!Array.isArray(db.users)) db.users = [];
+  const removedIds = [];
+  db.users = db.users.filter(u => {
+    if (u && u.username === 'student' && (String(u.password) === '123456' || Number(u.id) === 2)) {
+      removedIds.push(u.id);
+      return false;
+    }
+    return true;
+  });
+  removedIds.forEach(id => {
+    if (!db.deletedIds.users.map(String).includes(String(id))) db.deletedIds.users.push(id);
+  });
+  // 若默认 teacher 密码仍为 123456，改成非默认密码，且不再使用 123456
+  db.users.forEach(u => {
+    if (u && String(u.password) === '123456') {
+      if (u.username === 'teacher') u.password = 'T2026#oj';
+      else if (u.username === 'student') { /* handled above */ }
+      else {
+        // 其他已有账号如果是 123456，改为安全初始密码并提示
+        u.password = 'Oj@' + String(u.id) + '2026';
+      }
+    }
+  });
+  return db;
+}
+
 /* 分类管理 */
 function ensureCategories() {
   if (!Array.isArray(DB.categories)) DB.categories = buildDefaultCategories();
@@ -454,12 +495,9 @@ function deleteCategoryName(name) {
 function loadDB() {
   let raw = localStorage.getItem(DB_KEY);
   if (!raw) {
-    const oldKeys = ['oj_platform_db_v15', 'oj_platform_db_v14', 'oj_platform_db_v13', 'oj_platform_db_v12', 'oj_platform_db_v11', 'oj_platform_db_v10'];
-    for (const k of oldKeys) {
-      const old = localStorage.getItem(k);
-      if (old) {
-        try { const d = JSON.parse(old); localStorage.setItem(DB_KEY, JSON.stringify(d)); raw = JSON.stringify(d); break; } catch(e) {}
-      }
+    const old = localStorage.getItem(OLD_DB_KEY);
+    if (old) {
+      try { const d = JSON.parse(old); localStorage.setItem(DB_KEY, JSON.stringify(d)); raw = JSON.stringify(d); } catch(e) {}
     }
   }
   if (raw) {
@@ -474,27 +512,25 @@ function loadDB() {
         d.nextId.course = maxC + 1;
       }
       ensureDeletedIds(d);
+      cleanupLegacyDefaults(d);
       DB = d;
       ensureTopicLists();
       ensureCategories();
       sanitizeAllProblems();
+      saveDB(DB);
       return DB;
     } catch(e) {}
   }
   const defaults = buildDefaultTopicLists();
   const db = {
     users: [
-      { id: 1, username: 'teacher', password: '123456', role: 'teacher', className: '' },
-      { id: 2, username: 'student', password: '123456', role: 'student', className: '高一(1)班' }
+      { id: 1, username: 'teacher', password: 'T2026#oj', role: 'teacher', className: '' }
     ],
     announcements: [
       { id: 1, title: '本周训练安排', content: '本周三下午 4:30 机房集中训练，主题：动态规划入门。请提前完成题库 #1 和 #2。', authorId: 1, pinned: true, createdAt: Date.now() - 86400000*2, reads: [1] },
       { id: 2, title: 'CSP-S 模拟赛通知', content: '下周六上午 9:00 进行 CSP-S 模拟赛，时长 3.5 小时，请准时参加。', authorId: 1, pinned: false, createdAt: Date.now() - 86400000, reads: [] }
     ],
-    posts: [
-      { id: 1, title: '这道题的边界条件怎么处理？', content: '题目 #1 当 n=0 的时候应该输出什么？', authorId: 2, problemId: 1, createdAt: Date.now() - 3600000*5,
-        replies: [ { id: 1, authorId: 1, content: 'n=0 时直接输出 0 即可。', createdAt: Date.now() - 3600000*2 } ] }
-    ],
+    posts: [],
     problems: [
       {
         id: 1, problemNo: '1001', title: 'A + B Problem', category: '编程启航', topic: '顺序结构', topicOrder: 1,
@@ -603,7 +639,7 @@ function loadDB() {
     categories: buildDefaultCategories(),
     topicLists: defaults,
     topicListsUpdatedAt: 0,
-    deletedIds: { problems: [], users: [], topicLists: [], announcements: [], posts: [], categories: [], courses: [] },
+    deletedIds: { problems: [], users: [2], topicLists: [], announcements: [], posts: [], categories: [], courses: [] },
     backendUrl: '', chatWsUrl: '',
     cloudUrl: DEFAULT_CLOUD_URL,
     cloudKey: DEFAULT_CLOUD_KEY,
@@ -642,6 +678,7 @@ let chatMode = 'room';
 let chatPeerId = null;
 
 let importFormState = { category: '', topicVal: '', customTopic: '', text: '' };
+let currentSuggestList = [];
 
 let draftCodes = {};
 try { draftCodes = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch(e) { draftCodes = {}; }
@@ -897,46 +934,68 @@ function parsePlainProblemText(text) {
 }
 
 /* =========================================================
-   最近登录账号
+   最近登录账号（只存账号不存密码，下拉选择填充）
    ========================================================= */
 function getRecentAccounts() {
-  try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch(e) { return []; }
+  try {
+    let list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    if (!Array.isArray(list)) list = [];
+    // 迁移旧版可能带密码的数据：只保留用户名/角色/班级，且过滤掉默认 student
+    list = list
+      .filter(x => x && x.username && x.username !== 'student')
+      .map(x => ({ username: x.username, role: x.role || 'student', className: x.className || '' }));
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+    return list;
+  } catch(e) { return []; }
 }
 function saveRecentAccount(user) {
+  if (!user || !user.username || user.username === 'student') return;
   let list = getRecentAccounts();
   list = list.filter(x => x.username !== user.username);
-  list.unshift({ username: user.username, password: user.password || '', role: user.role, className: user.className || '' });
+  list.unshift({ username: user.username, role: user.role || 'student', className: user.className || '' });
   list = list.slice(0, 8);
   localStorage.setItem(RECENT_KEY, JSON.stringify(list));
-  renderRecentAccounts();
 }
-function renderRecentAccounts() {
+function showLoginSuggest() {
+  const box = document.getElementById('loginUserSuggest');
+  const input = document.getElementById('loginUser');
+  if (!box || !input) return;
   const list = getRecentAccounts();
-  const wrap = document.getElementById('recentAccountsWrap');
-  const box = document.getElementById('recentAccountsList');
-  if (!wrap || !box) return;
-  if (list.length === 0) { wrap.style.display = 'none'; return; }
-  wrap.style.display = 'block';
-  box.innerHTML = list.map((a, idx) =>
-    `<span class="acc-chip" onclick="fillLogin(${idx})">${a.role === 'teacher' ? '👑' : '🎓'} ${escapeHtml(a.username)}</span>`
-  ).join('');
+  if (!list.length) { box.classList.add('hidden'); return; }
+  const kw = (input.value || '').trim().toLowerCase();
+  const filtered = list.filter(a => !kw || a.username.toLowerCase().includes(kw));
+  if (!filtered.length) { box.classList.add('hidden'); return; }
+  currentSuggestList = filtered;
+  box.innerHTML = `<div style="font-size:11px;color:#888;padding:4px 10px">最近登录过的账号（点击自动填入用户名，密码请手动输入）</div>` +
+    filtered.map((a, idx) =>
+      `<div class="suggest-item" onclick="pickRecentAccount(${idx})">
+        <span>${a.role === 'teacher' ? '👑' : '🎓'} ${escapeHtml(a.username)}</span>
+        <span style="font-size:11px;color:#999">${escapeHtml(a.className || (a.role === 'teacher' ? '管理员/教师' : '学生'))}</span>
+      </div>`
+    ).join('');
+  box.classList.remove('hidden');
+}
+function hideLoginSuggest() {
+  const box = document.getElementById('loginUserSuggest');
+  if (box) box.classList.add('hidden');
+}
+function pickRecentAccount(idx) {
+  const a = currentSuggestList[idx];
+  if (!a) return;
   const uEl = document.getElementById('loginUser');
   const pEl = document.getElementById('loginPass');
-  if (uEl && !uEl.value && list[0]) {
-    uEl.value = list[0].username;
-    pEl.value = list[0].password || '';
-  }
+  uEl.value = a.username;
+  pEl.value = '';
+  hideLoginSuggest();
+  pEl.focus();
 }
-function fillLogin(idx) {
-  const list = getRecentAccounts();
-  const a = list[idx];
-  if (!a) return;
-  document.getElementById('loginUser').value = a.username;
-  document.getElementById('loginPass').value = a.password || '';
-}
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('#loginPage .input-wrap');
+  if (wrap && !wrap.contains(e.target)) hideLoginSuggest();
+});
 
 /* =========================================================
-   云同步（含课程合并 + 题解保留 + 删除墓碑）
+   云同步
    ========================================================= */
 function saveCloud() {
   DB.cloudUrl = document.getElementById('cloudUrl').value.trim() || DEFAULT_CLOUD_URL;
@@ -977,11 +1036,8 @@ function mergeEntityList(localArr, remoteArr, preferLocal, isProblem) {
     if (!map.has(item.id)) { map.set(item.id, clone(item)); return; }
     const remoteItem = map.get(item.id);
     let merged;
-    if (preferLocal) {
-      merged = Object.assign({}, remoteItem, clone(item));
-    } else {
-      merged = Object.assign({}, clone(item), remoteItem);
-    }
+    if (preferLocal) merged = Object.assign({}, remoteItem, clone(item));
+    else merged = Object.assign({}, clone(item), remoteItem);
     if (remoteItem.replies && item.replies) {
       const rm = new Map();
       item.replies.forEach(r => rm.set(r.id, r));
@@ -1060,6 +1116,8 @@ function mergeDB(localDB, remoteDB, preferLocal) {
   res.posts = res.posts.filter(x => !delPostSet.has(String(x.id)));
   res.courses = res.courses.filter(x => !delCourseSet.has(String(x.id)));
 
+  cleanupLegacyDefaults(res);
+
   const maxId = arr => (arr || []).reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
   res.nextId = {
     user: Math.max(localDB.nextId?.user || 1, remoteDB.nextId?.user || 1, maxId(res.users)),
@@ -1082,7 +1140,7 @@ function refreshCurrentUserRef() {
   if (!CURRENT_USER) return;
   const fresh = DB.users.find(u => u.id === CURRENT_USER.id);
   if (!fresh) {
-    showToast('当前账号已被管理员删除，请重新登录', 'error');
+    showToast('当前账号已被删除，请重新登录', 'error');
     doLogout();
     return;
   }
@@ -1195,6 +1253,7 @@ function startCloudPolling() {
 function toggleRegister(show) {
   document.querySelectorAll('.login-box')[0].classList.toggle('hidden', show);
   document.getElementById('registerBox').classList.toggle('hidden', !show);
+  hideLoginSuggest();
 }
 function doLogin() {
   const u = document.getElementById('loginUser').value.trim();
@@ -1204,6 +1263,7 @@ function doLogin() {
   CURRENT_USER = user;
   sessionStorage.setItem('oj_current_user', JSON.stringify(user));
   saveRecentAccount(user);
+  hideLoginSuggest();
   enterApp();
 }
 function doRegister() {
@@ -1211,22 +1271,26 @@ function doRegister() {
   const c = document.getElementById('regClass').value.trim();
   const p = document.getElementById('regPass').value;
   const p2 = document.getElementById('regPass2').value;
-  if (!u || !p) { showToast('请填写用户名和密码', 'warn'); return; }
+  if (!u) { showToast('请填写用户名', 'warn'); return; }
+  if (u === 'student') { showToast('默认账号 student 已停用，请使用其他用户名', 'warn'); return; }
+  if (isBadDefaultPassword(p)) { showToast('密码不能为空且不能使用默认密码 123456', 'warn'); return; }
   if (p !== p2) { showToast('两次密码不一致', 'warn'); return; }
   if (DB.users.some(x => x.username === u)) { showToast('用户名已存在', 'warn'); return; }
   const newUser = { id: DB.nextId.user++, username: u, password: p, role: 'student', className: c };
   DB.users.push(newUser);
+  unmarkDeleted('users', newUser.id);
   saveDB(DB);
   saveRecentAccount(newUser);
   if (cloudSyncEnabled) pushCloud(true);
-  showToast('注册成功，已填入账号，请点击登录', 'success');
+  showToast('注册成功，请登录', 'success');
   document.getElementById('regUser').value = '';
   document.getElementById('regClass').value = '';
   document.getElementById('regPass').value = '';
   document.getElementById('regPass2').value = '';
   toggleRegister(false);
   document.getElementById('loginUser').value = u;
-  document.getElementById('loginPass').value = p;
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginPass').focus();
 }
 function doLogout() {
   CURRENT_USER = null; currentProblemId = null;
@@ -1235,7 +1299,11 @@ function doLogout() {
   document.title = '社团 OJ 与通知平台';
   document.getElementById('app').style.display = 'none';
   document.getElementById('loginPage').style.display = 'flex';
-  renderRecentAccounts();
+  const uEl = document.getElementById('loginUser');
+  const pEl = document.getElementById('loginPass');
+  if (uEl) uEl.value = '';
+  if (pEl) pEl.value = '';
+  if (uEl) { uEl.focus(); showLoginSuggest(); }
 }
 function enterApp() {
   document.getElementById('loginPage').style.display = 'none';
@@ -1267,7 +1335,7 @@ function openChangeMyPasswordModal() {
     <div class="section-title">原密码</div>
     <input type="password" id="cpOld" placeholder="请输入当前密码">
     <div class="section-title">新密码</div>
-    <input type="password" id="cpNew" placeholder="请输入新密码">
+    <input type="password" id="cpNew" placeholder="请输入新密码（不能为 123456）">
     <div class="section-title">确认新密码</div>
     <input type="password" id="cpNew2" placeholder="请再次输入新密码">
     <div style="text-align:right;margin-top:12px">
@@ -1281,7 +1349,7 @@ function saveMyPassword() {
   const newP = document.getElementById('cpNew').value.trim();
   const newP2 = document.getElementById('cpNew2').value.trim();
   if (String(CURRENT_USER.password || '') !== String(oldP)) { showToast('原密码不正确', 'error'); return; }
-  if (!newP) { showToast('新密码不能为空', 'warn'); return; }
+  if (isBadDefaultPassword(newP)) { showToast('新密码不能为空且不能使用默认密码 123456', 'warn'); return; }
   if (newP !== newP2) { showToast('两次输入的新密码不一致', 'warn'); return; }
   const u = DB.users.find(x => x.id === CURRENT_USER.id);
   if (!u) return;
@@ -1358,7 +1426,7 @@ function connectChatSocket() {
 }
 
 /* =========================================================
-   导航（新增“课程”）
+   导航
    ========================================================= */
 let currentPage = 'home';
 const PAGES = [
@@ -1621,7 +1689,7 @@ function bindHomeEvents() {
   updateChatBadges();
 }
 window.addEventListener('storage', e => {
-  if (e.key !== DB_KEY) return;
+  if (e.key !== DB_KEY && e.key !== OLD_DB_KEY) return;
   DB = loadDB();
   refreshCurrentUserRef();
   if (currentPage === 'home') {
@@ -1633,7 +1701,7 @@ window.addEventListener('storage', e => {
 });
 
 /* =========================================================
-   首页 + 最新公告（可增可删）
+   首页 + 最新公告
    ========================================================= */
 function pageHome() {
   const subs = DB.submissions;
@@ -1742,7 +1810,7 @@ function buildHomeAnnouncements() {
 }
 
 /* =========================================================
-   公告 / 讨论 / 删除公告
+   公告 / 讨论
    ========================================================= */
 function pageAnnouncements() {
   const list = [...DB.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt));
@@ -1845,17 +1913,103 @@ function addReply(postId) {
 }
 
 /* =========================================================
-   课程页（上传/下载/预览多格式资料）
+   课程页（准确文件 SVG 图标 + 名称超链接）
    ========================================================= */
-function getCourseIcon(ext) {
+function getCourseIconHtml(ext) {
   const e = (ext || '').toLowerCase();
-  if (['png','jpg','jpeg','gif','webp','bmp','svg'].includes(e)) return '🖼️';
-  if (['txt','md','doc','docx','pdf'].includes(e)) return '📄';
-  if (['csv','xls','xlsx'].includes(e)) return '📊';
-  if (['ppt','pptx'].includes(e)) return '🎞️';
-  if (['zip','rar','7z','tar','gz'].includes(e)) return '🗜️';
-  if (['cpp','c','h','py','java','js','html','css'].includes(e)) return '💻';
-  return '📎';
+  // 表格文件：图2风格绿色 S / 表格图标
+  if (['xls', 'xlsx', 'csv', 'ods', 'et'].includes(e)) {
+    return `<svg width="40" height="40" viewBox="0 0 40 40" aria-label="表格文件">
+      <path d="M9 4 H25 L32 11 V35 H9 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M25 4 V11 H32" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.2"/>
+      <rect x="4" y="12" width="22" height="22" rx="4" fill="#1aa260"/>
+      <path d="M20 18.5 C18.8 16.8 15.5 17 14.7 18.8 C14 20.5 15.8 21.4 17.8 22.1 C19.8 22.8 21 23.8 20.2 25.5 C19.4 27.2 16 27.3 14.7 25.5" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>`;
+  }
+  // PPT 演示文稿
+  if (['ppt', 'pptx', 'dps'].includes(e)) {
+    return `<svg width="40" height="40" viewBox="0 0 40 40">
+      <path d="M9 4 H25 L32 11 V35 H9 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M25 4 V11 H32" fill="#e2e8f0"/>
+      <rect x="4" y="12" width="22" height="22" rx="4" fill="#d24726"/>
+      <text x="15" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Arial">P</text>
+    </svg>`;
+  }
+  // Word 文档
+  if (['doc', 'docx', 'wps', 'rtf'].includes(e)) {
+    return `<svg width="40" height="40" viewBox="0 0 40 40">
+      <path d="M9 4 H25 L32 11 V35 H9 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M25 4 V11 H32" fill="#e2e8f0"/>
+      <rect x="4" y="12" width="22" height="22" rx="4" fill="#2b579a"/>
+      <text x="15" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Arial">W</text>
+    </svg>`;
+  }
+  // PDF
+  if (e === 'pdf') {
+    return `<svg width="40" height="40" viewBox="0 0 40 40">
+      <path d="M9 4 H25 L32 11 V35 H9 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M25 4 V11 H32" fill="#e2e8f0"/>
+      <rect x="4" y="12" width="22" height="22" rx="4" fill="#d93025"/>
+      <text x="15" y="27" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Arial">PDF</text>
+    </svg>`;
+  }
+  // 图片
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'].includes(e)) {
+    return `<svg width="40" height="40" viewBox="0 0 40 40">
+      <path d="M9 4 H25 L32 11 V35 H9 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M25 4 V11 H32" fill="#e2e8f0"/>
+      <rect x="4" y="13" width="24" height="20" rx="3" fill="#3b82f6"/>
+      <circle cx="11" cy="19" r="2.2" fill="#fde68a"/>
+      <path d="M5 31 L12 23 L17 28 L21 24 L27 31 Z" fill="#bfdbfe"/>
+    </svg>`;
+  }
+  // 压缩包
+  if (['zip', 'rar', '7z', 'tar', 'gz'].includes(e)) {
+    return `<svg width="40" height="40" viewBox="0 0 40 40">
+      <rect x="7" y="6" width="26" height="28" rx="4" fill="#f59e0b"/>
+      <rect x="7" y="6" width="26" height="7" rx="3" fill="#d97706"/>
+      <rect x="18" y="10" width="4" height="14" fill="#fff"/>
+      <rect x="18" y="14" width="4" height="2" fill="#f59e0b"/>
+      <rect x="18" y="18" width="4" height="2" fill="#f59e0b"/>
+      <rect x="17" y="24" width="6" height="7" rx="1.5" fill="#92400e"/>
+    </svg>`;
+  }
+  // 代码
+  if (['cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'py', 'java', 'js', 'html', 'css', 'json', 'xml'].includes(e)) {
+    return `<svg width="40" height="40" viewBox="0 0 40 40">
+      <path d="M9 4 H25 L32 11 V35 H9 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M25 4 V11 H32" fill="#e2e8f0"/>
+      <rect x="4" y="12" width="24" height="22" rx="4" fill="#334155"/>
+      <text x="16" y="27" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8" font-family="Consolas,monospace">&lt;/&gt;</text>
+    </svg>`;
+  }
+  // 文本
+  if (['txt', 'md', 'log'].includes(e)) {
+    return `<svg width="40" height="40" viewBox="0 0 40 40">
+      <path d="M9 4 H25 L32 11 V35 H9 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M25 4 V11 H32" fill="#e2e8f0"/>
+      <line x1="14" y1="16" x2="27" y2="16" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+      <line x1="14" y1="21" x2="27" y2="21" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+      <line x1="14" y1="26" x2="23" y2="26" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  // 默认文件
+  return `<svg width="40" height="40" viewBox="0 0 40 40">
+    <path d="M9 4 H25 L32 11 V35 H9 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <path d="M25 4 V11 H32" fill="#e2e8f0"/>
+    <rect x="14" y="17" width="13" height="10" rx="2" fill="#94a3b8"/>
+  </svg>`;
+}
+function isCoursePreviewable(ext) {
+  const e = (ext || '').toLowerCase();
+  return ['png','jpg','jpeg','gif','webp','bmp','svg','txt','md','csv','json','cpp','cc','cxx','c','h','hpp','py','html','css','js','xml'].includes(e);
+}
+function openCourseItem(id) {
+  const c = DB.courses.find(x => x.id === id);
+  if (!c) return;
+  const ext = (c.ext || c.fileName.split('.').pop() || '').toLowerCase();
+  if (isCoursePreviewable(ext)) previewCourseFile(id);
+  else downloadCourseFile(id);
 }
 function handleCourseFileChange(e) {
   const files = e.target.files;
@@ -1898,6 +2052,7 @@ function uploadCourseFiles() {
         createdAt: Date.now()
       };
       DB.courses.push(course);
+      unmarkDeleted('courses', course.id);
       processed++;
       if (processed === files.length) {
         saveDB(DB);
@@ -1906,9 +2061,7 @@ function uploadCourseFiles() {
         renderPage('courses');
       }
     };
-    reader.onerror = () => {
-      showToast('读取文件失败：' + file.name, 'error');
-    };
+    reader.onerror = () => { showToast('读取文件失败：' + file.name, 'error'); };
     reader.readAsDataURL(file);
   });
 }
@@ -1936,23 +2089,32 @@ function downloadCourseFile(id) {
 function previewCourseFile(id) {
   const c = DB.courses.find(x => x.id === id);
   if (!c) return;
-  const ext = (c.ext || '').toLowerCase();
+  const ext = (c.ext || c.fileName.split('.').pop() || '').toLowerCase();
   if (['png','jpg','jpeg','gif','webp','bmp','svg'].includes(ext)) {
-    showModal(`<h3>预览：${escapeHtml(c.title)}</h3><div style="text-align:center"><img src="${c.fileData}" style="max-width:100%;max-height:65vh;border-radius:8px"></div>`);
+    showModal(`<h3>预览：${escapeHtml(c.title || c.fileName)}</h3><div style="text-align:center"><img src="${c.fileData}" style="max-width:100%;max-height:65vh;border-radius:8px"></div>
+      <div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-green" onclick="downloadCourseFile(${c.id})">下载文件</button>
+        <button class="btn" onclick="closeModal()">关闭</button>
+      </div>`);
     return;
   }
-  if (['txt','md','csv','json','cpp','c','h','py','html','css','js','xml'].includes(ext)) {
+  if (['txt','md','csv','json','cpp','cc','cxx','c','h','hpp','py','html','css','js','xml'].includes(ext)) {
     try {
       const base64 = String(c.fileData || '').split(',')[1] || '';
       const bytes = Uint8Array.from(atob(base64), ch => ch.charCodeAt(0));
       const text = new TextDecoder('utf-8').decode(bytes);
-      showModal(`<h3>预览：${escapeHtml(c.fileName)}</h3><pre style="background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:8px;max-height:65vh;overflow:auto;white-space:pre-wrap;font-size:13px">${escapeHtml(text.slice(0, 50000))}</pre>`);
+      showModal(`<h3>预览：${escapeHtml(c.fileName)}</h3><pre style="background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:8px;max-height:60vh;overflow:auto;white-space:pre-wrap;font-size:13px">${escapeHtml(text.slice(0, 50000))}</pre>
+        <div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn btn-green" onclick="downloadCourseFile(${c.id})">下载文件</button>
+          <button class="btn" onclick="closeModal()">关闭</button>
+        </div>`);
     } catch(e) {
-      showToast('无法预览该文本文件', 'warn');
+      showToast('无法预览该文本文件，将直接下载', 'warn');
+      downloadCourseFile(id);
     }
     return;
   }
-  showToast('该格式不支持在线预览，请直接下载', 'info');
+  downloadCourseFile(id);
 }
 function pageCourses() {
   if (!Array.isArray(DB.courses)) DB.courses = [];
@@ -1986,20 +2148,21 @@ function pageCourses() {
     itemsHtml = `<p style="color:#999">暂无课程资料</p>`;
   } else {
     itemsHtml = `<div class="course-list">` + list.map(c => {
-      const ext = (c.ext || '').toLowerCase();
-      const canPreview = ['png','jpg','jpeg','gif','webp','bmp','svg','txt','md','csv','json','cpp','c','h','py','html','css','js','xml'].includes(ext);
+      const ext = (c.ext || (c.fileName || '').split('.').pop() || '').toLowerCase();
+      const canPreview = isCoursePreviewable(ext);
+      const titleText = c.title || c.fileName || '未命名资料';
       return `<div class="course-item">
         <div class="top">
-          <div class="course-icon">${getCourseIcon(ext)}</div>
+          <div class="course-icon">${getCourseIconHtml(ext)}</div>
           <div style="flex:1;min-width:0">
-            <div class="course-title">${escapeHtml(c.title || c.fileName)}</div>
+            <a class="course-title-link" onclick="openCourseItem(${c.id})" title="点击${canPreview ? '预览' : '下载'}">${escapeHtml(titleText)}</a>
             <div class="course-meta">
               <span class="cat-badge" style="margin-left:0">${escapeHtml(c.category || '其他资料')}</span>
               · ${escapeHtml(c.fileName || '')}（${formatFileSize(c.fileSize)}）
               · 上传者：${escapeHtml(c.uploadedBy || '教师')}
               · ${fmtTime(c.createdAt)}
             </div>
-            ${c.desc ? `<div class="course-desc" style="margin-top:6px">${escapeHtml(c.desc)}</div>` : ''}
+            ${c.desc ? `<div class="course-desc">${escapeHtml(c.desc)}</div>` : ''}
           </div>
         </div>
         <div class="course-actions">
@@ -2376,7 +2539,7 @@ function pageProblems() {
 }
 
 /* =========================================================
-   题目详情 & 题解按钮 & 图7风格代码编辑器
+   题目详情 & 题解 & 图7风格代码编辑器
    ========================================================= */
 function renderProblemDetailView() {
   const main = document.getElementById('mainContent');
@@ -2878,7 +3041,7 @@ function openAddUserModal(defaultRole) {
   showModal(`
     <h3>${role === 'teacher' ? '添加管理员/教师' : '添加学生'}</h3>
     <div class="section-title">用户名</div>
-    <input type="text" id="newUserName" placeholder="请输入唯一用户名">
+    <input type="text" id="newUserName" placeholder="请输入唯一用户名（不能为 student）">
     <div class="section-title">角色</div>
     <select id="newUserRole">
       <option value="student" ${role==='student'?'selected':''}>学生</option>
@@ -2886,8 +3049,8 @@ function openAddUserModal(defaultRole) {
     </select>
     <div class="section-title">班级（可选）</div>
     <input type="text" id="newUserClass" placeholder="如：高一(1)班">
-    <div class="section-title">密码</div>
-    <input type="text" id="newUserPass" placeholder="默认 123456" value="123456">
+    <div class="section-title">初始密码</div>
+    <input type="password" id="newUserPass" placeholder="请输入初始密码（不能为空或 123456）">
     <div style="text-align:right;margin-top:12px">
       <button class="btn btn-gray" onclick="closeModal()">取消</button>
       <button class="btn btn-green" onclick="saveUser()">添加</button>
@@ -2897,12 +3060,15 @@ function saveUser() {
   if (!isAdmin(CURRENT_USER)) { showToast('无权限', 'error'); return; }
   const username = document.getElementById('newUserName').value.trim();
   const className = document.getElementById('newUserClass').value.trim();
-  const password = document.getElementById('newUserPass').value.trim() || '123456';
+  const password = document.getElementById('newUserPass').value.trim();
   const role = document.getElementById('newUserRole').value || 'student';
   if (!username) { showToast('请输入用户名', 'warn'); return; }
+  if (username === 'student') { showToast('默认账号 student 已停用，请换一个用户名', 'warn'); return; }
+  if (isBadDefaultPassword(password)) { showToast('密码不能为空且不能使用默认密码 123456', 'warn'); return; }
   if (DB.users.some(u => u.username === username)) { showToast('用户名已存在', 'warn'); return; }
   const newUser = { id: DB.nextId.user++, username, password, role, className };
   DB.users.push(newUser);
+  unmarkDeleted('users', newUser.id);
   saveDB(DB);
   if (cloudSyncEnabled) pushCloud(true);
   closeModal();
@@ -2917,7 +3083,7 @@ function openResetUserPasswordModal(userId) {
     <h3>重置账号密码</h3>
     <p style="font-size:13px;color:#666;margin-bottom:12px">账号：<b>${escapeHtml(u.username)}</b>（${u.role === 'teacher' ? '管理员/教师' : '学生'}）</p>
     <div class="section-title">新密码</div>
-    <input type="password" id="rpNew" placeholder="请输入新密码">
+    <input type="password" id="rpNew" placeholder="请输入新密码（不能为 123456）">
     <div class="section-title">确认新密码</div>
     <input type="password" id="rpNew2" placeholder="请再次输入新密码">
     <div style="text-align:right;margin-top:12px">
@@ -2931,7 +3097,7 @@ function saveResetUserPassword(userId) {
   if (!u) return;
   const p1 = document.getElementById('rpNew').value.trim();
   const p2 = document.getElementById('rpNew2').value.trim();
-  if (!p1) { showToast('新密码不能为空', 'warn'); return; }
+  if (isBadDefaultPassword(p1)) { showToast('新密码不能为空且不能使用默认密码 123456', 'warn'); return; }
   if (p1 !== p2) { showToast('两次输入不一致', 'warn'); return; }
   u.password = p1;
   if (Number(u.id) === Number(CURRENT_USER.id)) {
@@ -2939,7 +3105,6 @@ function saveResetUserPassword(userId) {
     sessionStorage.setItem('oj_current_user', JSON.stringify(CURRENT_USER));
   }
   saveDB(DB);
-  saveRecentAccount({ ...u });
   if (cloudSyncEnabled) pushCloud(true);
   closeModal();
   showToast('密码已重置', 'success');
@@ -3388,9 +3553,22 @@ function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;'
 function fmtTime(ts) { const d = new Date(ts); const pad = n => String(n).padStart(2,'0'); return `${d.getMonth()+1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 (function init() {
   DB = loadDB();
-  renderRecentAccounts();
+  getRecentAccounts();
   const saved = sessionStorage.getItem('oj_current_user');
-  if (saved) { try { const u = JSON.parse(saved); const user = DB.users.find(x => x.id === u.id); if (user) { CURRENT_USER = user; enterApp(); } } catch(e){} }
+  if (saved) {
+    try {
+      const u = JSON.parse(saved);
+      const user = DB.users.find(x => x.id === u.id);
+      if (user) { CURRENT_USER = user; enterApp(); return; }
+    } catch(e) {}
+  }
+  const uEl = document.getElementById('loginUser');
+  const pEl = document.getElementById('loginPass');
+  if (uEl) { uEl.value = ''; }
+  if (pEl) { pEl.value = ''; }
+  setTimeout(() => {
+    if (uEl) { uEl.focus(); showLoginSuggest(); }
+  }, 80);
   document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 })();
 </script>
