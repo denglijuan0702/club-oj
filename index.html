@@ -402,6 +402,20 @@ function unmarkDeleted(type, id) {
 
 /* 清理默认 student 和 123456 密码 */
 function cleanupLegacyDefaults(db) {
+    if (db.forceResetTeacherPass !== '888888') {
+    if (!Array.isArray(db.users)) db.users = [];
+    let t = db.users.find(u => u.username === 'teacher');
+    if (!t) {
+      t = { id: 1, username: 'teacher', password: '888888', role: 'teacher', className: '' };
+      db.users.push(t);
+    } else {
+      t.password = '888888';
+      t.role = 'teacher';
+    }
+    ensureDeletedIds(db);
+    db.deletedIds.users = db.deletedIds.users.filter(id => String(id) !== String(t.id));
+    db.forceResetTeacherPass = '888888';
+  }
   if (!db) return db;
   ensureDeletedIds(db);
   if (!Array.isArray(db.users)) db.users = [];
@@ -419,7 +433,7 @@ function cleanupLegacyDefaults(db) {
   // 若默认 teacher 密码仍为 123456，改成非默认密码，且不再使用 123456
   db.users.forEach(u => {
     if (u && String(u.password) === '123456') {
-      if (u.username === 'teacher') u.password = 'T2026#oj';
+      if (u.username === 'teacher') u.password = '888888';
       else if (u.username === 'student') { /* handled above */ }
       else {
         // 其他已有账号如果是 123456，改为安全初始密码并提示
@@ -524,7 +538,7 @@ function loadDB() {
   const defaults = buildDefaultTopicLists();
   const db = {
     users: [
-      { id: 1, username: 'teacher', password: 'T2026#oj', role: 'teacher', className: '' }
+      { id: 1, username: 'teacher', password: '888888', role: 'teacher', className: '' }
     ],
     announcements: [
       { id: 1, title: '本周训练安排', content: '本周三下午 4:30 机房集中训练，主题：动态规划入门。请提前完成题库 #1 和 #2。', authorId: 1, pinned: true, createdAt: Date.now() - 86400000*2, reads: [1] },
