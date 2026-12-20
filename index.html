@@ -672,6 +672,14 @@ function saveDB(db) {
     return false;
   }
 }
+function genUserId() {
+  if (!DB.nextId) DB.nextId = {};
+  const used = new Set((DB.users || []).map(u => Number(u.id)));
+  let id = Math.max(Date.now(), Number(DB.nextId.user) || 1);
+  while (used.has(id)) id++;
+  DB.nextId.user = id + 1;
+  return id;
+}
 let DB = { users: [], announcements: [], posts: [], problems: [], submissions: [], chats: [], courses: [], categories: [], topicLists: [], deletedIds: {}, nextId: {} };
 let CURRENT_USER = null;
 let rankMode = 'week';
@@ -1082,12 +1090,42 @@ function mergeSimpleList(localArr, remoteArr) {
   (localArr || []).forEach(item => { if (!map.has(item.id)) map.set(item.id, clone(item)); });
   return Array.from(map.values());
 }
+function mergeUsersList(localArr, remoteArr, preferLocal) {
+  const byName = new Map();
+  (remoteArr || []).forEach(u => { if (u && u.username) byName.set(String(u.username), clone(u)); });
+  (localArr || []).forEach(u => {
+    if (!u || !u.username) return;
+    const key = String(u.username);
+    if (!byName.has(key)) {
+      byName.set(key, clone(u));
+    } else {
+      const remoteU = byName.get(key);
+      const merged = preferLocal
+        ? Object.assign({}, remoteU, clone(u))
+        : Object.assign({}, clone(u), remoteU);
+      byName.set(key, merged);
+    }
+  });
+  const list = Array.from(byName.values());
+  const seenIds = new Set();
+  list.forEach(u => {
+    let nid = Number(u.id);
+    if (!nid || seenIds.has(nid)) {
+      let candidate = Date.now() + Math.floor(Math.random() * 100000);
+      while (seenIds.has(candidate)) candidate++;
+      u.id = candidate;
+      nid = candidate;
+    }
+    seenIds.add(nid);
+  });
+  return list;
+}
 function mergeDB(localDB, remoteDB, preferLocal) {
   const res = clone(localDB);
   const tombstones = mergeTombstones(localDB.deletedIds, remoteDB.deletedIds);
   res.deletedIds = tombstones;
 
-  res.users = mergeEntityList(localDB.users, remoteDB.users, preferLocal, false);
+  res.users = mergeUsersList(localDB.users, remoteDB.users, preferLocal);
   res.announcements = mergeEntityList(localDB.announcements, remoteDB.announcements, preferLocal, false);
   res.posts = mergeEntityList(localDB.posts, remoteDB.posts, preferLocal, false);
   res.problems = mergeEntityList(localDB.problems, remoteDB.problems, preferLocal, true);
@@ -1290,7 +1328,7 @@ function doRegister() {
   if (isBadDefaultPassword(p)) { showToast('密码不能为空且不能使用默认密码 123456', 'warn'); return; }
   if (p !== p2) { showToast('两次密码不一致', 'warn'); return; }
   if (DB.users.some(x => x.username === u)) { showToast('用户名已存在', 'warn'); return; }
-  const newUser = { id: DB.nextId.user++, username: u, password: p, role: 'student', className: c };
+  const newUser = { id: genUserId(), username: u, password: p, role: 'student', className: c };
   DB.users.push(newUser);
   unmarkDeleted('users', newUser.id);
   saveDB(DB);
@@ -3080,7 +3118,7 @@ function saveUser() {
   if (username === 'student') { showToast('默认账号 student 已停用，请换一个用户名', 'warn'); return; }
   if (isBadDefaultPassword(password)) { showToast('密码不能为空且不能使用默认密码 123456', 'warn'); return; }
   if (DB.users.some(u => u.username === username)) { showToast('用户名已存在', 'warn'); return; }
-  const newUser = { id: DB.nextId.user++, username, password, role, className };
+  const newUser = { id: genUserId(), username, password, role, className };
   DB.users.push(newUser);
   unmarkDeleted('users', newUser.id);
   saveDB(DB);
