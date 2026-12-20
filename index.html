@@ -1103,6 +1103,15 @@ function mergeUsersList(localArr, remoteArr, preferLocal) {
       const merged = preferLocal
         ? Object.assign({}, remoteU, clone(u))
         : Object.assign({}, clone(u), remoteU);
+      const lt = Number(u.passwordUpdatedAt || 0);
+      const rt = Number(remoteU.passwordUpdatedAt || 0);
+      if (lt > rt) {
+        merged.password = u.password;
+        merged.passwordUpdatedAt = lt;
+      } else if (rt > lt) {
+        merged.password = remoteU.password;
+        merged.passwordUpdatedAt = rt;
+      }
       byName.set(key, merged);
     }
   });
@@ -1405,7 +1414,9 @@ function saveMyPassword() {
   if (newP !== newP2) { showToast('两次输入的新密码不一致', 'warn'); return; }
   const u = DB.users.find(x => x.id === CURRENT_USER.id);
   if (!u) return;
+  if (String(u.password || '') !== String(oldP)) { showToast('原密码不正确', 'error'); return; }
   u.password = newP;
+  u.passwordUpdatedAt = Date.now();
   CURRENT_USER.password = newP;
   saveDB(DB);
   saveRecentAccount(CURRENT_USER);
@@ -3152,6 +3163,7 @@ function saveResetUserPassword(userId) {
   if (isBadDefaultPassword(p1)) { showToast('新密码不能为空且不能使用默认密码 123456', 'warn'); return; }
   if (p1 !== p2) { showToast('两次输入不一致', 'warn'); return; }
   u.password = p1;
+  u.passwordUpdatedAt = Date.now();
   if (Number(u.id) === Number(CURRENT_USER.id)) {
     CURRENT_USER.password = p1;
     sessionStorage.setItem('oj_current_user', JSON.stringify(CURRENT_USER));
