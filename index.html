@@ -1212,7 +1212,7 @@ function refreshCurrentUserRef() {
   const bar = document.getElementById('backendBar');
   if (bar) bar.style.display = isAdmin(CURRENT_USER) ? 'flex' : 'none';
 }
-async function pushCloud(silent = false) {
+  async function pushCloud(silent = false) {
   if (!DB.cloudUrl) return;
   if (isSyncing) { pendingPush = true; return; }
   isSyncing = true;
@@ -1369,8 +1369,6 @@ function doLogout() {
   if (uEl) { uEl.focus(); showLoginSuggest(); }
 }
 function enterApp() {
-  const bar = document.getElementById('backendBar');
-  if (bar) bar.style.display = isAdmin(CURRENT_USER) ? 'flex' : 'none';
   document.getElementById('loginPage').style.display = 'none';
   document.getElementById('app').style.display = 'block';
   document.getElementById('currentUserLabel').textContent =
@@ -1386,24 +1384,15 @@ function enterApp() {
   if (!importFormState.category) {
     const names = getAllCategoryNames();
     importFormState.category = names[0] || UNASSIGNED_CATEGORY;
-    function enterApp() {
-       document.getElementById('loginPage').style.display = 'none';
-       document.getElementById('app').style.display = 'block';
-        ...
-       const bar = document.getElementById('backendBar');
-       if (bar) bar.style.display = isAdmin(CURRENT_USER) ? 'flex' : 'none';
-
-       renderNav();
-       renderPage('home');
-       ...
-    }
   }
+  const bar = document.getElementById('backendBar');
+  if (bar) bar.style.display = isAdmin(CURRENT_USER) ? 'flex' : 'none';
   renderNav();
   renderPage('home');
   if (DB.chatWsUrl) connectChatSocket();
   if (DB.cloudUrl) { cloudSyncEnabled = true; startCloudPolling(); pullCloud(true); }
 }
-function openChangeMyPasswordModal() {
+  function openChangeMyPasswordModal() {
   if (!CURRENT_USER) return;
   showModal(`
     <h3>修改我的密码</h3>
@@ -1820,7 +1809,7 @@ function pageHome() {
             </div>
             ${annHtml}
           </div>
-          </div>
+        </div>
       </div>
       <div class="home-right">
         <div class="card chat-card" id="chatCard">
@@ -1829,7 +1818,7 @@ function pageHome() {
       </div>
     </div>`;
 }
-function setRankMode(mode) {
+  function setRankMode(mode) {
   rankMode = mode;
   document.getElementById('rankList').innerHTML = buildRanking(mode);
   document.querySelectorAll('.rank-tabs button').forEach(b => b.classList.remove('active'));
