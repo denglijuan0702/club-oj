@@ -6,6 +6,12 @@
 <title>社团 OJ 与通知平台</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <style>
+.course-list-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.course-list-table th, .course-list-table td { padding: 10px 8px; border-bottom: 1px solid #eef2f7; vertical-align: middle; text-align: left; }
+.course-list-table th { background: #f7f9fc; color: #555; font-weight: 600; }
+.course-list-table .course-icon { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.course-list-table .course-title-link { display: inline-block; vertical-align: middle; }
+.course-list-table .course-meta-inline { font-size: 12px; color: #888; margin-top: 2px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; }
   #app { display: none; }
@@ -1311,8 +1317,10 @@ async function pullCloud(silent = false) {
           const rl = document.getElementById('rankList');
           if (rl) rl.innerHTML = buildRanking(rankMode);
         } else if (!modalOpen) {
-          if (currentPage === 'problems' || currentPage === 'topics' || currentPage === 'admin' || currentPage === 'courses' || currentPage === 'announcements') {
+          if (currentPage === 'problems' || currentPage === 'topics' || currentPage === 'admin' || currentPage === 'announcements') {
             renderPage(currentPage);
+          } else if (currentPage === 'courses') {
+            refreshCourseListOnly();
           } else if (currentPage === 'import') {
             const wrap = document.getElementById('importTableWrap');
             if (wrap) wrap.innerHTML = buildImportTableHtml();
@@ -2254,6 +2262,72 @@ function deleteCourseFile(id) {
   showToast('已删除资料：' + c.title, 'success');
   renderPage('courses');
 }
+function openEditCourseModal(id) {
+  if (!isAdmin(CURRENT_USER)) { showToast('仅管理员可编辑课程资料', 'warn'); return; }
+  const c = (DB.courses || []).find(x => x.id === id);
+  if (!c) return;
+  const cats = ['课件PPT','讲义文本','表格数据','图片素材','代码压缩包','其他资料'];
+  const curCat = c.category || '其他资料';
+  const catOptions = cats.map(cat => `<option value="${escapeAttr(cat)}" ${curCat===cat?'selected':''}>${escapeHtml(cat)}</option>`).join('');
+  showModal(`
+    <h3>编辑课程资料</h3>
+    <div class="section-title">资料名称</div>
+    <input type="text" id="editCourseTitle" value="${escapeAttr(c.title || c.fileName || '')}" placeholder="资料名称">
+    <div class="section-title">资料分类</div>
+    <select id="editCourseCategory">${catOptions}</select>
+    <div class="section-title">资料说明</div>
+    <input type="text" id="editCourseDesc" value="${escapeAttr(c.desc || '')}" placeholder="补充说明">
+    <div class="section-title">替换文件（可选，不选则保留原文件）</div>
+    <div style="font-size:12px;color:#666;margin-bottom:6px">当前文件：${escapeHtml(c.fileName || '')}（${formatFileSize(c.fileSize)}）</div>
+    <input type="file" id="editCourseFile">
+    <div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-gray" onclick="closeModal()">取消</button>
+      <button class="btn btn-green" onclick="saveCourseEdit(${c.id})">保存修改</button>
+    </div>`);
+}
+
+function saveCourseEdit(id) {
+  if (!isAdmin(CURRENT_USER)) { showToast('仅管理员可编辑课程资料', 'warn'); return; }
+  const c = (DB.courses || []).find(x => x.id === id);
+  if (!c) return;
+  const title = document.getElementById('editCourseTitle').value.trim();
+  const category = document.getElementById('editCourseCategory').value || '其他资料';
+  const desc = document.getElementById('editCourseDesc').value.trim();
+  const fileInput = document.getElementById('editCourseFile');
+  const newFile = fileInput && fileInput.files && fileInput.files[0];
+
+  const applyMeta = () => {
+    c.title = title || c.title || c.fileName || '未命名资料';
+    c.category = category;
+    c.desc = desc;
+    saveDB(DB);
+    if (cloudSyncEnabled) pushCloud(true);
+    closeModal();
+    showToast('课程资料已更新', 'success');
+    if (currentPage === 'courses') refreshCourseListOnly();
+  };
+
+  if (newFile) {
+    if (newFile.size > 1.5 * 1024 * 1024) {
+      showToast(`文件 ${newFile.name} 较大（${formatFileSize(newFile.size)}），云端可能无法同步`, 'warn');
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      c.fileName = newFile.name;
+      c.fileSize = newFile.size;
+      c.fileType = newFile.type || '';
+      c.ext = (newFile.name.split('.').pop() || '').toLowerCase();
+      c.fileData = reader.result;
+      c.uploadedBy = CURRENT_USER.username;
+      c.createdAt = Date.now();
+      applyMeta();
+    };
+    reader.onerror = () => showToast('读取新文件失败', 'error');
+    reader.readAsDataURL(newFile);
+  } else {
+    applyMeta();
+  }
+}
 function downloadCourseFile(id) {
   const c = DB.courses.find(x => x.id === id);
   if (!c) return;
@@ -2294,9 +2368,60 @@ function previewCourseFile(id) {
   }
   downloadCourseFile(id);
 }
-function pageCourses() {
+function refreshCourseListOnly() {
+  const wrap = document.getElementById('courseListWrap');
+  if (wrap) wrap.innerHTML = buildCourseListHtml();
+  const title = document.getElementById('courseCountTitle');
+  if (title) title.textContent = `📖 课程资料（${(DB.courses || []).length} 份）`;
+}
+function buildCourseListHtml() {
   if (!Array.isArray(DB.courses)) DB.courses = [];
   const list = [...DB.courses].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (!list.length) return `<p style="color:#999">暂无课程资料</p>`;
+  return `<table class="course-list-table">
+    <thead>
+      <tr>
+        <th style="width:220px">资料名称</th>
+        <th style="width:110px">分类</th>
+        <th>文件</th>
+        <th style="width:150px">上传者 / 时间</th>
+        <th style="width:240px">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${list.map(c => {
+        const ext = (c.ext || (c.fileName || '').split('.').pop() || '').toLowerCase();
+        const canPreview = isCoursePreviewable(ext);
+        const titleText = c.title || c.fileName || '未命名资料';
+        return `<tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="course-icon">${getCourseIconHtml(ext)}</div>
+              <div style="min-width:0">
+                <a class="course-title-link" onclick="openCourseItem(${c.id})" title="点击${canPreview ? '预览' : '下载'}">${escapeHtml(titleText)}</a>
+                ${c.desc ? `<div class="course-meta-inline">${escapeHtml(c.desc)}</div>` : ''}
+              </div>
+            </div>
+          </td>
+          <td><span class="cat-badge" style="margin-left:0">${escapeHtml(c.category || '其他资料')}</span></td>
+          <td style="font-size:13px;color:#555">${escapeHtml(c.fileName || '')}<span style="color:#888">（${formatFileSize(c.fileSize)}）</span></td>
+          <td style="font-size:12px;color:#666">${escapeHtml(c.uploadedBy || '教师')}<br>${fmtTime(c.createdAt)}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-sm btn-green" onclick="downloadCourseFile(${c.id})">下载</button>
+              ${canPreview ? `<button class="btn btn-sm btn-gray" onclick="previewCourseFile(${c.id})">预览</button>` : ''}
+              ${isAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-orange" onclick="openEditCourseModal(${c.id})">编辑</button>` : ''}
+              ${isAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-danger" onclick="deleteCourseFile(${c.id})">删除</button>` : ''}
+            </div>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+function pageCourses() {
+  if (!Array.isArray(DB.courses)) DB.courses = [];
+  const listCount = DB.courses.length;
   const adminForm = isAdmin(CURRENT_USER) ? `
     <div class="card">
       <h3>⬆️ 上传课程资料</h3>
@@ -2321,44 +2446,13 @@ function pageCourses() {
       <div id="courseFileInfo" style="font-size:12px;color:#666;margin-bottom:10px">未选择文件</div>
       <div style="text-align:right"><button class="btn btn-green" onclick="uploadCourseFiles()">上传资料</button></div>
     </div>` : '';
-  let itemsHtml = '';
-  if (list.length === 0) {
-    itemsHtml = `<p style="color:#999">暂无课程资料</p>`;
-  } else {
-    itemsHtml = `<div class="course-list">` + list.map(c => {
-      const ext = (c.ext || (c.fileName || '').split('.').pop() || '').toLowerCase();
-      const canPreview = isCoursePreviewable(ext);
-      const titleText = c.title || c.fileName || '未命名资料';
-      return `<div class="course-item">
-        <div class="top">
-          <div class="course-icon">${getCourseIconHtml(ext)}</div>
-          <div style="flex:1;min-width:0">
-            <a class="course-title-link" onclick="openCourseItem(${c.id})" title="点击${canPreview ? '预览' : '下载'}">${escapeHtml(titleText)}</a>
-            <div class="course-meta">
-              <span class="cat-badge" style="margin-left:0">${escapeHtml(c.category || '其他资料')}</span>
-              · ${escapeHtml(c.fileName || '')}（${formatFileSize(c.fileSize)}）
-              · 上传者：${escapeHtml(c.uploadedBy || '教师')}
-              · ${fmtTime(c.createdAt)}
-            </div>
-            ${c.desc ? `<div class="course-desc">${escapeHtml(c.desc)}</div>` : ''}
-          </div>
-        </div>
-        <div class="course-actions">
-          <button class="btn btn-sm btn-green" onclick="downloadCourseFile(${c.id})">下载</button>
-          ${canPreview ? `<button class="btn btn-sm btn-gray" onclick="previewCourseFile(${c.id})">预览</button>` : ''}
-          ${isAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-danger" onclick="deleteCourseFile(${c.id})">删除</button>` : ''}
-        </div>
-      </div>`;
-    }).join('') + `</div>`;
-  }
   return `
     ${adminForm}
     <div class="card">
-      <h3>📖 课程资料（${list.length} 份）</h3>
-      ${itemsHtml}
+      <h3 id="courseCountTitle">📖 课程资料（${listCount} 份）</h3>
+      <div id="courseListWrap">${buildCourseListHtml()}</div>
     </div>`;
 }
-
 /* =========================================================
    题单页 + 分类/题单管理
    ========================================================= */
