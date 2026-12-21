@@ -1209,6 +1209,8 @@ function refreshCurrentUserRef() {
   sessionStorage.setItem('oj_current_user', JSON.stringify(CURRENT_USER));
   const label = document.getElementById('currentUserLabel');
   if (label) label.textContent = CURRENT_USER.username + '（' + (isAdmin(CURRENT_USER) ? '管理员/教师' : '学生') + '）';
+  const bar = document.getElementById('backendBar');
+  if (bar) bar.style.display = isAdmin(CURRENT_USER) ? 'flex' : 'none';
 }
 async function pushCloud(silent = false) {
   if (!DB.cloudUrl) return;
@@ -1367,6 +1369,8 @@ function doLogout() {
   if (uEl) { uEl.focus(); showLoginSuggest(); }
 }
 function enterApp() {
+  const bar = document.getElementById('backendBar');
+  if (bar) bar.style.display = isAdmin(CURRENT_USER) ? 'flex' : 'none';
   document.getElementById('loginPage').style.display = 'none';
   document.getElementById('app').style.display = 'block';
   document.getElementById('currentUserLabel').textContent =
@@ -1382,6 +1386,17 @@ function enterApp() {
   if (!importFormState.category) {
     const names = getAllCategoryNames();
     importFormState.category = names[0] || UNASSIGNED_CATEGORY;
+    function enterApp() {
+       document.getElementById('loginPage').style.display = 'none';
+       document.getElementById('app').style.display = 'block';
+        ...
+       const bar = document.getElementById('backendBar');
+       if (bar) bar.style.display = isAdmin(CURRENT_USER) ? 'flex' : 'none';
+
+       renderNav();
+       renderPage('home');
+       ...
+    }
   }
   renderNav();
   renderPage('home');
@@ -1802,11 +1817,10 @@ function pageHome() {
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
               <h3 style="margin:0">📢 最新公告</h3>
-              ${isAdmin(CURRENT_USER) ? `<button class="btn btn-xs btn-green" onclick="openAnnouncementModal()">＋ 发布公告</button>` : ''}
             </div>
             ${annHtml}
           </div>
-        </div>
+          </div>
       </div>
       <div class="home-right">
         <div class="card chat-card" id="chatCard">
@@ -1859,10 +1873,7 @@ function buildHomeAnnouncements() {
     html = `<p style="color:#999">暂无公告</p>`;
   } else {
     html = list.map(a => `<div class="announcement">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-        <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
-        ${isAdmin(CURRENT_USER) ? `<button class="btn btn-xs btn-danger" onclick="deleteAnnouncement(${a.id})">删除</button>` : ''}
-      </div>
+      <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
       <div class="meta">${fmtTime(a.createdAt)}</div>
       <div class="content">${escapeHtml(a.content)}</div>
     </div>`).join('');
