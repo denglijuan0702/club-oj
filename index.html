@@ -193,6 +193,41 @@
   .cat-chip-edit .x { color:#e74c3c; font-weight:700; padding:0 2px; }
   .cat-chip-edit .x:hover { color:#c0392b; }
 
+ .announcement-latest {
+  background: #fffbe6;
+  border-left: 4px solid #e67e22;
+  padding: 10px 12px 10px 10px;
+  border-radius: 6px;
+}
+.latest-badge {
+  display: inline-block;
+  background: #e74c3c;
+  color: #fff;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  margin-left: 6px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.more-link {
+  color: #2a5298;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  font-weight: 600;
+}
+.more-link:hover { color: #1e3c72; }
+.online-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.online-dot.on { background: #27ae60; }
+.online-dot.off { background: #bdc3c7; }
+
   /* 课程资料样式 */
   .course-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
   .course-item { border: 1px solid #e6ecf4; border-radius: 10px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
@@ -1112,6 +1147,9 @@ function mergeUsersList(localArr, remoteArr, preferLocal) {
         merged.password = remoteU.password;
         merged.passwordUpdatedAt = rt;
       }
+      merged.lastLoginAt = Math.max(Number(remoteU.lastLoginAt || 0), Number(u.lastLoginAt || 0));
+      merged.lastActiveAt = Math.max(Number(remoteU.lastActiveAt || 0), Number(u.lastActiveAt || 0));
+      merged.lastLogoutAt = Math.max(Number(remoteU.lastLogoutAt || 0), Number(u.lastLogoutAt || 0));
       byName.set(key, merged);
     }
   });
@@ -1323,10 +1361,15 @@ function doLogin() {
   const p = document.getElementById('loginPass').value;
   const user = DB.users.find(x => x.username === u && String(x.password) === String(p));
   if (!user) { showToast('用户名或密码错误', 'error'); return; }
+  user.lastLoginAt = Date.now();
+  user.lastActiveAt = Date.now();
+  user.lastLogoutAt = 0;
+  saveDB(DB);
   CURRENT_USER = user;
   sessionStorage.setItem('oj_current_user', JSON.stringify(user));
   saveRecentAccount(user);
   hideLoginSuggest();
+  if (cloudSyncEnabled) pushCloud(true);
   enterApp();
 }
 function doRegister() {
@@ -1356,6 +1399,16 @@ function doRegister() {
   document.getElementById('loginPass').focus();
 }
 function doLogout() {
+    if (CURRENT_USER) {
+    const u = DB.users.find(x => x.id === CURRENT_USER.id);
+    if (u) {
+      u.lastLogoutAt = Date.now();
+      u.lastActiveAt = 0;
+      saveDB(DB);
+      if (cloudSyncEnabled) pushCloud(true);
+    }
+  }
+  if (window._ojActiveTimer) { clearInterval(window._ojActiveTimer); window._ojActiveTimer = null; }
   CURRENT_USER = null; currentProblemId = null;
   sessionStorage.removeItem('oj_current_user');
   if (chatSocket) { try { chatSocket.close(); } catch(e){} chatSocket = null; }
@@ -1391,6 +1444,21 @@ function enterApp() {
   renderPage('home');
   if (DB.chatWsUrl) connectChatSocket();
   if (DB.cloudUrl) { cloudSyncEnabled = true; startCloudPolling(); pullCloud(true); }
+  if (CURRENT_USER) {
+    const me = DB.users.find(x => x.id === CURRENT_USER.id);
+    if (me) { me.lastActiveAt = Date.now(); saveDB(DB); }
+  }
+  if (window._ojActiveTimer) clearInterval(window._ojActiveTimer);
+  window._ojActiveTimer = setInterval(() => {
+    if (CURRENT_USER) {
+      const u = DB.users.find(x => x.id === CURRENT_USER.id);
+      if (u) {
+        u.lastActiveAt = Date.now();
+        saveDB(DB);
+        if (cloudSyncEnabled) pushCloud(true);
+      }
+    }
+  }, 60000);
 }
   function openChangeMyPasswordModal() {
   if (!CURRENT_USER) return;
@@ -1689,6 +1757,10 @@ function updateChatBadges() {
     sel.innerHTML = buildChatTargetOptions();
     if ([...sel.options].some(o => o.value === expected)) sel.value = expected;
   }
+   const op = document.getElementById('onlineStudentsPanel');
+   if (op && CURRENT_USER && isAdmin(CURRENT_USER)) {
+   op.innerHTML = buildOnlineStudentsPanelInnerHtml();
+  }
 }
 function switchChatTarget(val) {
   if (val === 'room') { chatMode = 'room'; chatPeerId = null; }
@@ -1806,6 +1878,7 @@ function pageHome() {
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
               <h3 style="margin:0">📢 最新公告</h3>
+              <span class="more-link" onclick="renderPage('announcements')">more</span>
             </div>
             ${annHtml}
           </div>
@@ -1815,6 +1888,7 @@ function pageHome() {
         <div class="card chat-card" id="chatCard">
           <div id="chatPanelContainer">${buildChatPanelHtml()}</div>
         </div>
+        ${isAdmin(CURRENT_USER) ? `<div class="card" id="onlineStudentsCard" style="margin-top:16px"><div id="onlineStudentsPanel">${buildOnlineStudentsPanelInnerHtml()}</div></div>` : ''}
       </div>
     </div>`;
 }
@@ -1855,21 +1929,60 @@ function buildRanking(mode) {
     </div>`;
   }).join('');
 }
+function isStudentOnline(u) {
+  if (!u) return false;
+  const now = Date.now();
+  const active = Number(u.lastActiveAt || 0);
+  const logout = Number(u.lastLogoutAt || 0);
+  return active > 0 && (now - active < 120000) && active > logout;
+}
+
+function buildOnlineStudentsPanelInnerHtml() {
+  if (!isAdmin(CURRENT_USER)) return '';
+  const students = (DB.users || []).filter(u => u.role === 'student');
+  students.sort((a, b) => {
+    const oa = isStudentOnline(a) ? 0 : 1;
+    const ob = isStudentOnline(b) ? 0 : 1;
+    if (oa !== ob) return oa - ob;
+    return String(a.username).localeCompare(String(b.username));
+  });
+  const onlineCount = students.filter(isStudentOnline).length;
+  if (!students.length) return `<p style="color:#999;font-size:13px">暂无学生账号</p>`;
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0">👥 学生在线状态</h3>
+      <span style="font-size:12px;color:#666">在线 ${onlineCount} / ${students.length}</span>
+    </div>
+    <table style="font-size:13px">
+      <thead><tr><th>学生</th><th>班级</th><th>最近登录</th><th>状态</th></tr></thead>
+      <tbody>
+        ${students.map(u => {
+          const on = isStudentOnline(u);
+          const loginTxt = u.lastLoginAt ? fmtTime(u.lastLoginAt) : '从未';
+          return `<tr>
+            <td><b>${escapeHtml(u.username)}</b></td>
+            <td>${escapeHtml(u.className || '-')}</td>
+            <td style="font-size:12px">${loginTxt}</td>
+            <td><span class="online-dot ${on?'on':'off'}"></span>${on?'在线':'离线'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+}
 function buildHomeAnnouncements() {
-  const list = [...DB.announcements].sort((a,b) => (b.pinned - a.pinned) || (b.createdAt - a.createdAt)).slice(0, 5);
-  let html = '';
-  if (list.length === 0) {
-    html = `<p style="color:#999">暂无公告</p>`;
-  } else {
-    html = list.map(a => `<div class="announcement">
-      <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+  const list = [...DB.announcements]
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .slice(0, 2);
+  if (!list.length) return `<p style="color:#999">暂无公告</p>`;
+  const latestTs = Math.max(...DB.announcements.map(a => Number(a.createdAt || 0)));
+  return list.map(a => {
+    const isLatest = Number(a.createdAt || 0) === latestTs;
+    return `<div class="announcement ${isLatest ? 'announcement-latest' : ''}">
+      <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}${isLatest ? '<span class="latest-badge">最新</span>' : ''}</div>
       <div class="meta">${fmtTime(a.createdAt)}</div>
       <div class="content">${escapeHtml(a.content)}</div>
-    </div>`).join('');
-  }
-  return html + `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn btn-sm" onclick="renderPage('announcements')">查看全部公告</button>
-  </div>`;
+    </div>`;
+  }).join('');
 }
 
 /* =========================================================
@@ -1880,14 +1993,16 @@ function pageAnnouncements() {
   let html = `<div class="card"><h3>📢 公告通知</h3>`;
   if (isAdmin(CURRENT_USER)) html += `<button class="btn btn-sm btn-green" onclick="openAnnouncementModal()">＋ 发布公告</button><div style="height:12px"></div>`;
   if (list.length === 0) html += `<p style="color:#999">暂无公告</p>`;
+  const latestTs = Math.max(...DB.announcements.map(a => Number(a.createdAt || 0)));
   list.forEach(a => {
     const author = DB.users.find(u => u.id === a.authorId);
     const read = a.reads.includes(CURRENT_USER.id);
     const readCount = a.reads.length;
     const totalStudents = DB.users.filter(u => u.role === 'student').length;
-    html += `<div class="announcement">
+    const isLatest = Number(a.createdAt || 0) === latestTs;
+    html += `<div class="announcement ${isLatest ? 'announcement-latest' : ''}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-        <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}</div>
+        <div class="title">${a.pinned ? '📌 ' : ''}${escapeHtml(a.title)}${isLatest ? '<span class="latest-badge">最新</span>' : ''}</div>
         ${isAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-danger" onclick="deleteAnnouncement(${a.id})">删除</button>` : ''}
       </div>
       <div class="meta">发布人：${author ? author.username : '未知'} · ${fmtTime(a.createdAt)}
